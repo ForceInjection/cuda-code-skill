@@ -1,6 +1,6 @@
 # 7.13. cudaDevWorkqueueConfigResource
 
-**Source:** structcudaDevWorkqueueConfigResource.html#structcudaDevWorkqueueConfigResource
+**Source:** structcudaDevWorkqueueConfigResource.html
 
 
 ### Public Variables
@@ -30,8 +30,3 @@ unsigned int cudaDevWorkqueueConfigResource::wqConcurrencyLimit
 The expected maximum number of concurrent stream-ordered workloads
 
 * * *
-
-!
-
-
-Copyright © 2025 NVIDIA Corporation

@@ -1,6 +1,6 @@
 # 7.21. cudaExternalMemoryHandleDesc
 
-**Source:** structcudaExternalMemoryHandleDesc.html#structcudaExternalMemoryHandleDesc
+**Source:** structcudaExternalMemoryHandleDesc.html
 
 
 ### Public Variables
@@ -21,7 +21,7 @@ unsigned long long size
 
 enumcudaExternalMemoryHandleType type
 
-cudaExternalMemoryHandleDesc::@11::@12 win32
+cudaExternalMemoryHandleDesc::@13::@14 win32
 
 
 ### Variables
@@ -66,7 +66,7 @@ enumcudaExternalMemoryHandleTypecudaExternalMemoryHandleDesc::type
 
 Type of the handle
 
-cudaExternalMemoryHandleDesc::@11::@12 cudaExternalMemoryHandleDesc::win32
+cudaExternalMemoryHandleDesc::@13::@14 cudaExternalMemoryHandleDesc::win32
 
 
 Win32 handle referencing the semaphore object. Valid when type is one of the following:
@@ -85,8 +85,3 @@ Win32 handle referencing the semaphore object. Valid when type is one of the fol
 
 
 * * *
-
-!
-
-
-Copyright © 2025 NVIDIA Corporation

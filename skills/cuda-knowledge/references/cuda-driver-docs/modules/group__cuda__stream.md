@@ -1,4 +1,4 @@
-# Stream Management
+# 6.19. Stream Management
 
 **Source:** group__CUDA__STREAM.html
 

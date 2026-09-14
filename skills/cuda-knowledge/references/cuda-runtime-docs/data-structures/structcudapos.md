@@ -1,6 +1,6 @@
-# 7.63. cudaPos
+# 7.64. cudaPos
 
-**Source:** structcudaPos.html#structcudaPos
+**Source:** structcudaPos.html
 
 
 ### Public Variables
@@ -30,8 +30,3 @@ size_t cudaPos::z
 z
 
 * * *
-
-!
-
-
-Copyright © 2025 NVIDIA Corporation

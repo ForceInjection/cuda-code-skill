@@ -216,22 +216,22 @@ nvcc program.cu -lnvToolsExt -o program
 
 Complete reference documentation available for grep-based search:
 
-**PTX ISA 9.4** — `references/ptx-docs/` (870 files, 10MB)
+**PTX ISA 9.4** — `references/ptx-docs/` (505 files, 6.8MB)
 
 - Search guide: `references/ptx-isa.md`
 - Use for: Instruction-level optimization, inline PTX, TensorCore operations (WMMA, WGMMA, TMA), memory swizzling
 
-**CUDA Runtime API 13.4** — `references/cuda-runtime-docs/` (104 files, 1.1MB)
+**CUDA Runtime API 13.4** — `references/cuda-runtime-docs/` (101 files, 1.2MB)
 
 - Search guide: `references/cuda-runtime.md`
 - Use for: Error codes, API parameters, device properties (`cudaDeviceProp`), memory management, stream behavior
 
-**CUDA Driver API 13.4** — `references/cuda-driver-docs/` (129 files, 1.2MB)
+**CUDA Driver API 13.4** — `references/cuda-driver-docs/` (135 files, 2.0MB)
 
 - Search guide: `references/cuda-driver.md`
 - Use for: Context management (`cuCtxCreate`), module loading (`cuModuleLoad`), virtual memory, Driver errors (`CUDA_ERROR_*`), advanced features
 
-**cuBLAS 13.4** — `references/cublas-docs/` (357 files, 3.0MB)
+**cuBLAS 13.4** — `references/cublas-docs/` (320 files, 2.9MB)
 
 - Search guide: `references/cublas.md`
 - Chapters: `1-introduction/`, `2-using-the-cublas-api/`, `3-using-the-cublaslt-api/`, `4-using-the-cublasxt-api/`

@@ -1,11 +1,13 @@
-# 7.37. cudaHostNodeParamsV2
+# 7.38. cudaHostNodeParamsV2
 
-**Source:** structcudaHostNodeParamsV2.html#structcudaHostNodeParamsV2
+**Source:** structcudaHostNodeParamsV2.html
 
 
 ### Public Variables
 
 cudaHostFn_t fn
+
+unsigned int syncMode
 
 void * userData
 
@@ -17,14 +19,14 @@ cudaHostFn_tcudaHostNodeParamsV2::fn
 
 The function to call when the node executes
 
+unsigned int cudaHostNodeParamsV2::syncMode
+
+
+The synchronization mode to use for the host task
+
 void * cudaHostNodeParamsV2::userData
 
 
 Argument to pass to the function
 
 * * *
-
-!
-
-
-Copyright © 2025 NVIDIA Corporation

@@ -1,6 +1,6 @@
-# 7.62. cudaPointerAttributes
+# 7.63. cudaPointerAttributes
 
-**Source:** structcudaPointerAttributes.html#structcudaPointerAttributes
+**Source:** structcudaPointerAttributes.html
 
 
 ### Public Variables
@@ -46,8 +46,3 @@ enumcudaMemoryTypecudaPointerAttributes::type
 The type of memory - cudaMemoryTypeUnregistered, cudaMemoryTypeHost, cudaMemoryTypeDevice or cudaMemoryTypeManaged.
 
 * * *
-
-!
-
-
-Copyright © 2025 NVIDIA Corporation

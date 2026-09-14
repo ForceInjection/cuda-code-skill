@@ -1,6 +1,6 @@
-# 7.67. CUuuid_st
+# 7.68. CUuuid_st
 
-**Source:** structCUuuid__st.html#structCUuuid__st
+**Source:** structCUuuid__st.html
 
 
 ### Public Variables
@@ -16,8 +16,3 @@ char CUuuid_st::bytes[16]
 < CUDA definition of UUID
 
 * * *
-
-!
-
-
-Copyright © 2025 NVIDIA Corporation

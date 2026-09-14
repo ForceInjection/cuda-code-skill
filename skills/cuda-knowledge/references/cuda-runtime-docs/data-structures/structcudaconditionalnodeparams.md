@@ -1,6 +1,6 @@
 # 7.8. cudaConditionalNodeParams
 
-**Source:** structcudaConditionalNodeParams.html#structcudaConditionalNodeParams
+**Source:** structcudaConditionalNodeParams.html
 
 
 ### Public Variables
@@ -51,8 +51,3 @@ enumcudaGraphConditionalNodeTypecudaConditionalNodeParams::type
 Type of conditional node.
 
 * * *
-
-!
-
-
-Copyright © 2025 NVIDIA Corporation

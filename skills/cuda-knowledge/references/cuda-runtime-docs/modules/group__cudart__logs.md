@@ -1,4 +1,4 @@
-# Error Log Management Functions
+# 6.29. Error Log Management Functions
 
 **Source:** group__CUDART__LOGS.html
 

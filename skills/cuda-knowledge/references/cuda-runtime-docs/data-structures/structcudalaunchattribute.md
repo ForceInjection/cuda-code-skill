@@ -1,6 +1,6 @@
-# 7.42. cudaLaunchAttribute
+# 7.43. cudaLaunchAttribute
 
-**Source:** structcudaLaunchAttribute.html#structcudaLaunchAttribute
+**Source:** structcudaLaunchAttribute.html
 
 
 ### Public Variables
@@ -23,8 +23,3 @@ union cudaLaunchAttributeValuecudaLaunchAttribute::val
 Value of the attribute
 
 * * *
-
-!
-
-
-Copyright © 2025 NVIDIA Corporation

@@ -1,6 +1,6 @@
-# 7.64. cudaResourceDesc
+# 7.65. cudaResourceDesc
 
-**Source:** structcudaResourceDesc.html#structcudaResourceDesc
+**Source:** structcudaResourceDesc.html
 
 
 ### Public Variables
@@ -79,8 +79,3 @@ size_t cudaResourceDesc::width
 Width of the array in elements
 
 * * *
-
-!
-
-
-Copyright © 2025 NVIDIA Corporation

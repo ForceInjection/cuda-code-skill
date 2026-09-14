@@ -1,4 +1,4 @@
-# Next >
+# 6.1. Data types used by CUDA driver
 
 **Source:** group__CUDA__TYPES.html
 

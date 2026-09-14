@@ -1,6 +1,6 @@
 # 7.4. cudaArraySparseProperties
 
-**Source:** structcudaArraySparseProperties.html#structcudaArraySparseProperties
+**Source:** structcudaArraySparseProperties.html
 
 
 ### Public Variables
@@ -51,8 +51,3 @@ unsigned int cudaArraySparseProperties::width
 Tile width in elements
 
 * * *
-
-!
-
-
-Copyright © 2025 NVIDIA Corporation

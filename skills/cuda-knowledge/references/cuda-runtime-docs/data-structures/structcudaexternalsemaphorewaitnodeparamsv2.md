@@ -1,6 +1,6 @@
 # 7.28. cudaExternalSemaphoreWaitNodeParamsV2
 
-**Source:** structcudaExternalSemaphoreWaitNodeParamsV2.html#structcudaExternalSemaphoreWaitNodeParamsV2
+**Source:** structcudaExternalSemaphoreWaitNodeParamsV2.html
 
 
 ### Public Variables
@@ -30,8 +30,3 @@ cudaExternalSemaphoreWaitParams * cudaExternalSemaphoreWaitNodeParamsV2::paramsA
 Array of external semaphore wait parameters.
 
 * * *
-
-!
-
-
-Copyright © 2025 NVIDIA Corporation

@@ -1,6 +1,6 @@
 # 7.32. cudaGraphExecUpdateResultInfo
 
-**Source:** structcudaGraphExecUpdateResultInfo.html#structcudaGraphExecUpdateResultInfo
+**Source:** structcudaGraphExecUpdateResultInfo.html
 
 
 ### Public Variables
@@ -30,8 +30,3 @@ enumcudaGraphExecUpdateResultcudaGraphExecUpdateResultInfo::result
 Gives more specific detail when a cuda graph update fails.
 
 * * *
-
-!
-
-
-Copyright © 2025 NVIDIA Corporation

@@ -1,6 +1,6 @@
 # 6.13. Unified Addressing
 
-**Source:** group__CUDART__UNIFIED.html#group__CUDART__UNIFIED
+**Source:** group__CUDART__UNIFIED.html
 
 
 ### Functions
@@ -54,14 +54,5 @@ In this structure, the individual fields mean
 
   * Note that this function may also return cudaErrorInitializationError, cudaErrorInsufficientDriver or cudaErrorNoDevice if this call tries to initialize internal CUDA RT state.
 
+  * Note that as specified by cudaStreamAddCallback no CUDA function may be called from callback. cudaErrorNotPermitted may, but is not guaranteed to, be returned as a diagnostic in such case.
 
-**See also:**
-
-cudaGetDeviceCount, cudaGetDevice, cudaSetDevice, cudaChooseDevice, cudaInitDevice, cuPointerGetAttributes
-
-* * *
-
-!
-
-
-Copyright © 2025 NVIDIA Corporation

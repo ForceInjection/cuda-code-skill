@@ -1,6 +1,6 @@
-# 7.53. cudaMemcpyNodeParams
+# 7.54. cudaMemcpyNodeParams
 
-**Source:** structcudaMemcpyNodeParams.html#structcudaMemcpyNodeParams
+**Source:** structcudaMemcpyNodeParams.html
 
 
 ### Public Variables
@@ -37,8 +37,3 @@ int cudaMemcpyNodeParams::reserved
 Must be zero
 
 * * *
-
-!
-
-
-Copyright © 2025 NVIDIA Corporation

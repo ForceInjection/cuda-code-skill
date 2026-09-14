@@ -1,6 +1,6 @@
-# 7.61. cudaPitchedPtr
+# 7.62. cudaPitchedPtr
 
-**Source:** structcudaPitchedPtr.html#structcudaPitchedPtr
+**Source:** structcudaPitchedPtr.html
 
 
 ### Public Variables
@@ -37,8 +37,3 @@ size_t cudaPitchedPtr::ysize
 Logical height of allocation in elements
 
 * * *
-
-!
-
-
-Copyright © 2025 NVIDIA Corporation

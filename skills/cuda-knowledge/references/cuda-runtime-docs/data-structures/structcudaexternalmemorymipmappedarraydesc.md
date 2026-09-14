@@ -1,6 +1,6 @@
 # 7.22. cudaExternalMemoryMipmappedArrayDesc
 
-**Source:** structcudaExternalMemoryMipmappedArrayDesc.html#structcudaExternalMemoryMipmappedArrayDesc
+**Source:** structcudaExternalMemoryMipmappedArrayDesc.html
 
 
 ### Public Variables
@@ -51,8 +51,3 @@ unsigned int cudaExternalMemoryMipmappedArrayDesc::reserved[16]
 Must be zero
 
 * * *
-
-!
-
-
-Copyright © 2025 NVIDIA Corporation

@@ -1,6 +1,6 @@
-# 7.52. cudaMemcpyAttributes
+# 7.53. cudaMemcpyAttributes
 
-**Source:** structcudaMemcpyAttributes.html#structcudaMemcpyAttributes
+**Source:** structcudaMemcpyAttributes.html
 
 
 ### Public Variables
@@ -37,8 +37,3 @@ struct cudaMemLocationcudaMemcpyAttributes::srcLocHint
 Hint location for the source operand. Ignored when the pointers are not managed memory or memory allocated outside CUDA.
 
 * * *
-
-!
-
-
-Copyright © 2025 NVIDIA Corporation

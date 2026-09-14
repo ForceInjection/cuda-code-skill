@@ -38,8 +38,8 @@ GUIDE_DIR = {
 }
 
 SKILL_MD_CHECKS = [
-    ("PTX ISA", "ptx-docs", 870, "10MB"), ("CUDA Runtime API", "cuda-runtime-docs", 104, "1.1MB"),
-    ("CUDA Driver API", "cuda-driver-docs", 129, "1.2MB"), ("cuBLAS", "cublas-docs", 357, "3.0MB"),
+    ("PTX ISA", "ptx-docs", 505, "6.8MB"), ("CUDA Runtime API", "cuda-runtime-docs", 101, "1.2MB"),
+    ("CUDA Driver API", "cuda-driver-docs", 135, "2.0MB"), ("cuBLAS", "cublas-docs", 320, "2.9MB"),
     ("CUDA Math API", "cuda-math-docs", 45, "548K"), ("NCCL", "nccl-docs", 61, "876K"),
 ]
 

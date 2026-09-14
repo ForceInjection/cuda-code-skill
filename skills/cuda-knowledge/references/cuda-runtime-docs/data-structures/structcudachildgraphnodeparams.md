@@ -1,6 +1,6 @@
 # 7.7. cudaChildGraphNodeParams
 
-**Source:** structcudaChildGraphNodeParams.html#structcudaChildGraphNodeParams
+**Source:** structcudaChildGraphNodeParams.html
 
 
 ### Public Variables
@@ -23,8 +23,3 @@ enumcudaGraphChildGraphNodeOwnershipcudaChildGraphNodeParams::ownership
 The ownership relationship of the child graph node.
 
 * * *
-
-!
-
-
-Copyright © 2025 NVIDIA Corporation

@@ -1,6 +1,6 @@
-# 7.48. cudaMemAllocNodeParamsV2
+# 7.49. cudaMemAllocNodeParamsV2
 
-**Source:** structcudaMemAllocNodeParamsV2.html#structcudaMemAllocNodeParamsV2
+**Source:** structcudaMemAllocNodeParamsV2.html
 
 
 ### Public Variables
@@ -44,8 +44,3 @@ struct cudaMemPoolPropscudaMemAllocNodeParamsV2::poolProps
 in: location where the allocation should reside (specified in location). handleTypes must be cudaMemHandleTypeNone. IPC is not supported. in: array of memory access descriptors. Used to describe peer GPU access
 
 * * *
-
-!
-
-
-Copyright © 2025 NVIDIA Corporation

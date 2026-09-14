@@ -1,6 +1,6 @@
-# 7.46. cudaMemAccessDesc
+# 7.47. cudaMemAccessDesc
 
-**Source:** structcudaMemAccessDesc.html#structcudaMemAccessDesc
+**Source:** structcudaMemAccessDesc.html
 
 
 ### Public Variables
@@ -23,8 +23,3 @@ struct cudaMemLocationcudaMemAccessDesc::location
 Location on which the request is to change it's accessibility
 
 * * *
-
-!
-
-
-Copyright © 2025 NVIDIA Corporation

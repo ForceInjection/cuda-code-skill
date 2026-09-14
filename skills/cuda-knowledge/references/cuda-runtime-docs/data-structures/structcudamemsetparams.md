@@ -1,6 +1,6 @@
-# 7.58. cudaMemsetParams
+# 7.59. cudaMemsetParams
 
-**Source:** structcudaMemsetParams.html#structcudaMemsetParams
+**Source:** structcudaMemsetParams.html
 
 
 ### Public Variables
@@ -51,8 +51,3 @@ size_t cudaMemsetParams::width
 Width of the row in elements
 
 * * *
-
-!
-
-
-Copyright © 2025 NVIDIA Corporation

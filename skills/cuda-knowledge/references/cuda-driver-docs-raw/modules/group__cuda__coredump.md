@@ -1,4 +1,4 @@
-# Coredump Attributes Control API
+# 6.35. Coredump Attributes Control API
 
 **Source:** [group__CUDA__COREDUMP.html](https://docs.nvidia.com/cuda/cuda-driver-api/group__CUDA__COREDUMP.html)
 
@@ -742,4 +742,4 @@ CU_COREDUMP_GENERATION_FLAGS replaces all previously set coredump flags. Mixing 
 
 Copyright © 2026 NVIDIA Corporation
 
-![](https://docs.nvidia.com/akam/13/pixel_6b113556?a=dD1lNzc5ZTcxYjBjOTJjYzExZTc4MDc1NmJmYjdmNGEyNDkwM2Y1MjdkJmpzPW9mZg==)
+![](https://docs.nvidia.com/akam/13/pixel_6b113568?a=dD1lNzc5ZTcxYjBjOTJjYzExZTc4MDc1NmJmYjdmNGEyNDkwM2Y1MjdkJmpzPW9mZg==)

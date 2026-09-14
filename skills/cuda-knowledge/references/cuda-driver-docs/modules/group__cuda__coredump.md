@@ -1,4 +1,4 @@
-# Coredump Attributes Control API
+# 6.35. Coredump Attributes Control API
 
 **Source:** group__CUDA__COREDUMP.html
 

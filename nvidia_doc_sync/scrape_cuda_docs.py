@@ -171,6 +171,69 @@ class DocumentationScraper:
 
         return "\n".join(cleaned_lines)
 
+    @staticmethod
+    def has_body(content: str) -> bool:
+        """True if content has anything beyond title/Source-header/separator lines.
+
+        Detects Doxygen stub pages whose upstream HTML is a bare heading
+        (e.g. structCUtensorMap).
+        """
+        for line in content.splitlines():
+            line = line.strip()
+            if not line or line == "---":
+                continue
+            if line.startswith("#") or line.startswith("**Source:"):
+                continue
+            return True
+        return False
+
+    def prune_stale(self, keep: set[Path]) -> list[Path]:
+        """Delete *.md files under output_dir that were not (re)written this run.
+
+        Without this, upstream renames/renumbers leave orphan files behind:
+        chapter 12 of the PTX ISA exists as two dirs (12-descriptions-of
+        .pragmastrings/ and 12-descriptions-ofpragmastrings/) because a
+        sanitization change renamed the dir while the old copy stayed.
+        Empty directories are removed after pruning.
+
+        Safety guards: never prune when nothing was written (e.g. a failed
+        download or an empty --skip-download cache), and refuse to delete
+        more than half of the existing corpus — that indicates a broken
+        run, not an upstream restructure.
+        """
+        existing = sorted(self.output_dir.rglob("*.md"))
+        if not keep:
+            print("  Prune skipped: nothing was written this run")
+            return []
+        keep_resolved = {p.resolve() for p in keep}
+        stale = [f for f in existing if f.resolve() not in keep_resolved]
+        if existing and len(stale) > len(existing) * 0.5 and len(existing) > 20:
+            print(
+                f"  Prune REFUSED: would delete {len(stale)}/{len(existing)} files "
+                f"(>50%) — this looks like a broken run, not an upstream restructure"
+            )
+            return []
+        deleted = []
+        for f in stale:
+            f.unlink()
+            deleted.append(f)
+        for d in sorted(
+            (p for p in self.output_dir.rglob("*") if p.is_dir()),
+            key=lambda p: len(p.parts),
+            reverse=True,
+        ):
+            try:
+                next(d.iterdir())
+            except StopIteration:
+                d.rmdir()
+        if deleted:
+            print(f"  Pruned {len(deleted)} stale files:")
+            for f in deleted[:10]:
+                print(f"    - {f.relative_to(self.output_dir)}")
+            if len(deleted) > 10:
+                print(f"    ... and {len(deleted) - 10} more")
+        return deleted
+
 
 class APIScraper(DocumentationScraper):
     """Scraper for CUDA Runtime, Driver, and Math API documentation."""
@@ -252,13 +315,17 @@ class APIScraper(DocumentationScraper):
         for link in soup.find_all("a", href=re.compile(modules_pattern)):
             href = link.get("href")
             title = link.get_text(strip=True)
-            # Skip anchored links (e.g. page.html#func) — we want page-level granularity
-            if href and title and "#" not in href and href not in seen:
-                seen.add(href)
+            # Reduce to page-level granularity: strip the anchor and dedupe.
+            # NVIDIA 13.x Doxygen lists entries as self-anchored links
+            # (group__X.html#group__X); skipping all '#' links silently
+            # dropped nearly every module/struct page.
+            page_href = href.split("#")[0] if href else ""
+            if href and title and page_href and page_href not in seen:
+                seen.add(page_href)
                 modules.append(
                     {
-                        "url": urljoin(page_url, href),
-                        "filename": Path(href).name,
+                        "url": urljoin(page_url, page_href),
+                        "filename": Path(page_href).name,
                         "title": title,
                     }
                 )
@@ -285,13 +352,14 @@ class APIScraper(DocumentationScraper):
         for link in soup.find_all("a", href=re.compile(structs_pattern)):
             href = link.get("href")
             title = link.get_text(strip=True)
-            # Skip anchored links — we want page-level granularity
-            if href and title and "#" not in href and href not in seen:
-                seen.add(href)
+            # Reduce to page-level granularity (see note in _discover_modules)
+            page_href = href.split("#")[0] if href else ""
+            if href and title and page_href and page_href not in seen:
+                seen.add(page_href)
                 structures.append(
                     {
-                        "url": urljoin(page_url, href),
-                        "filename": Path(href).name,
+                        "url": urljoin(page_url, page_href),
+                        "filename": Path(page_href).name,
                         "title": title,
                     }
                 )
@@ -388,11 +456,21 @@ class APIScraper(DocumentationScraper):
         seen_functions_header = False
 
         for line in lines:
-            # Detect TOC lines (Driver API pattern)
+            # Detect TOC lines (Driver API pattern). Struct member
+            # declarations — "struct [Type](url#anchor) [field](#anchor)",
+            # "[cudaGraph_t](url#anchor) [graph](#anchor)" — also match
+            # these link-shape heuristics. Exclude them: they either start
+            # with a C declaration keyword/linkified type, or END with a
+            # pure field-anchor link (TOC lines end with a full URL or a
+            # "( args )" signature). Without this, struct pages lose their
+            # entire member list — they have no second "### Functions"
+            # heading to turn the TOC state off.
             if (
                 ") [" in line
                 and "](#" in line
                 and any(x in line for x in ["](https://", "CUresult", "CUdeviceptr"])
+                and not re.match(r"\s*(struct|union|enum)\b", line)
+                and not re.search(r"\[[^\]]+\]\(#[^)]*\)\s*$", line)
             ):
                 in_toc = True
                 continue
@@ -481,23 +559,48 @@ class APIScraper(DocumentationScraper):
         cache_structures_dir = self.cache_dir / "data-structures"
         out_modules_dir = self.output_dir / "modules"
         out_structures_dir = self.output_dir / "data-structures"
+
+        # Abort if the raw cache is clearly incomplete (e.g. --skip-download
+        # after a partial download): cleaning would shrink the corpus and
+        # overwrite INDEX.md with a near-empty listing.
+        cached_count = len(list(cache_modules_dir.glob("*.md"))) + len(
+            list(cache_structures_dir.glob("*.md"))
+        )
+        existing_count = len(list(self.output_dir.rglob("*.md")))
+        if self.skip_download and existing_count > 20 and cached_count < existing_count * 0.5:
+            print(
+                f"  ABORT: raw cache has {cached_count} pages but output has "
+                f"{existing_count} files — cache looks incomplete. Re-run "
+                f"without --skip-download."
+            )
+            return
+
         out_modules_dir.mkdir(exist_ok=True)
         out_structures_dir.mkdir(exist_ok=True)
 
         total_original = 0
         total_new = 0
         files_cleaned = 0
+        written: set[Path] = set()
 
         for md_file in sorted(cache_modules_dir.glob("*.md")):
             content, orig_size, new_size = self.clean_markdown_file(md_file)
+            if not self.has_body(content):
+                print(f"  Skipped empty page: {md_file.name}")
+                continue
             (out_modules_dir / md_file.name).write_text(content, encoding="utf-8")
+            written.add(out_modules_dir / md_file.name)
             total_original += orig_size
             total_new += new_size
             files_cleaned += 1
 
         for md_file in sorted(cache_structures_dir.glob("*.md")):
             content, orig_size, new_size = self.clean_markdown_file(md_file)
+            if not self.has_body(content):
+                print(f"  Skipped empty page: {md_file.name}")
+                continue
             (out_structures_dir / md_file.name).write_text(content, encoding="utf-8")
+            written.add(out_structures_dir / md_file.name)
             total_original += orig_size
             total_new += new_size
             files_cleaned += 1
@@ -515,6 +618,8 @@ class APIScraper(DocumentationScraper):
         # Create index
         print(f"\n{'5' if not self.skip_download else '2'}. Creating index...")
         self._create_index(out_modules_dir, out_structures_dir)
+        written.add(self.output_dir / "INDEX.md")
+        self.prune_stale(written)
 
         print("\n" + "=" * 70)
         print("COMPLETE")
@@ -609,6 +714,7 @@ class SphinxScraper(DocumentationScraper):
 
         # Organize by top-level (h1) chapters
         current_chapter_dir = self.output_dir
+        written: set[Path] = set()
         for section in sections:
             title_lower = section["title"].lower()
             if section["level"] == 0 and any(
@@ -624,7 +730,17 @@ class SphinxScraper(DocumentationScraper):
                 current_chapter_dir.mkdir(parents=True, exist_ok=True)
                 print(f"\nChapter: {section['title']}")
 
-            self._save_section(section, current_chapter_dir)
+            output_file = self._save_section(section, current_chapter_dir)
+            if output_file:
+                written.add(output_file)
+
+        # Preserve a hand-maintained top-level INDEX.md (e.g. PTX ISA's
+        # complete TOC) — the scraper itself does not generate one here
+        hand_index = self.output_dir / "INDEX.md"
+        if hand_index.exists():
+            written.add(hand_index)
+
+        self.prune_stale(written)
 
         print(f"\n✓ Complete! Documentation saved to: {self.output_dir}")
 
@@ -723,6 +839,7 @@ class SphinxScraper(DocumentationScraper):
         output_file = parent_dir / f"{filename}.md"
         output_file.write_text(markdown, encoding="utf-8")
         print(f"  Saved: {output_file.name}")
+        return output_file
 
 
 class SphinxMultiPageScraper(DocumentationScraper):
@@ -816,6 +933,7 @@ class SphinxMultiPageScraper(DocumentationScraper):
 
         print("\n2. Scraping pages...")
         all_pages: list[dict] = []
+        written: set[Path] = set()
         for i, page in enumerate(pages, 1):
             output_path = self.output_dir / Path(page["href"]).with_suffix(".md")
 
@@ -825,6 +943,7 @@ class SphinxMultiPageScraper(DocumentationScraper):
                 first_line = output_path.read_text(encoding="utf-8").split("\n")[0]
                 title = first_line.lstrip("# ").strip() or page["toc_title"]
                 all_pages.append({"href": page["href"], "title": title})
+                written.add(output_path)
                 continue
 
             soup = self.fetch_page(page["url"])
@@ -847,6 +966,7 @@ class SphinxMultiPageScraper(DocumentationScraper):
 
             output_path.parent.mkdir(parents=True, exist_ok=True)
             output_path.write_text(content, encoding="utf-8")
+            written.add(output_path)
             print(
                 f"  [{i}/{len(pages)}] ✓ {page['href']} ({len(content):,} bytes)"
             )
@@ -854,6 +974,8 @@ class SphinxMultiPageScraper(DocumentationScraper):
 
         print("\n3. Creating index...")
         self._create_index(all_pages)
+        written.add(self.output_dir / "INDEX.md")
+        self.prune_stale(written)
 
         all_files = list(self.output_dir.rglob("*.md"))
         total_size = sum(f.stat().st_size for f in all_files)

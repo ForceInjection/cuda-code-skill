@@ -1,6 +1,6 @@
-# 7.51. cudaMemcpy3DPeerParms
+# 7.52. cudaMemcpy3DPeerParms
 
-**Source:** structcudaMemcpy3DPeerParms.html#structcudaMemcpy3DPeerParms
+**Source:** structcudaMemcpy3DPeerParms.html
 
 
 ### Public Variables
@@ -72,8 +72,3 @@ struct cudaPitchedPtrcudaMemcpy3DPeerParms::srcPtr
 Pitched source memory address
 
 * * *
-
-!
-
-
-Copyright © 2025 NVIDIA Corporation

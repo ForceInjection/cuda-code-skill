@@ -1,6 +1,6 @@
 # 7.10. cudaDevResource
 
-**Source:** structcudaDevResource.html#structcudaDevResource
+**Source:** structcudaDevResource.html
 
 
 ### Public Variables
@@ -37,8 +37,3 @@ struct cudaDevWorkqueueConfigResourcecudaDevResource::wqConfig
 Resource corresponding to cudaDevResourceTypeWorkqueueConfig `type`.
 
 * * *
-
-!
-
-
-Copyright © 2025 NVIDIA Corporation

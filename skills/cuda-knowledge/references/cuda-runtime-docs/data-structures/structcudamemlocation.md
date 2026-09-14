@@ -1,6 +1,6 @@
-# 7.55. cudaMemLocation
+# 7.56. cudaMemLocation
 
-**Source:** structcudaMemLocation.html#structcudaMemLocation
+**Source:** structcudaMemLocation.html
 
 
 ### Public Variables
@@ -15,7 +15,7 @@ enumcudaMemLocationType type
 int cudaMemLocation::id
 
 
-identifier for a given this location's CUmemLocationType.
+Identifier for cudaMemLocationType::cudaMemLocationTypeDevice, cudaMemLocationType::cudaMemLocationTypeHost, or cudaMemLocationType::cudaMemLocationTypeHostNuma.
 
 enumcudaMemLocationTypecudaMemLocation::type
 
@@ -23,8 +23,3 @@ enumcudaMemLocationTypecudaMemLocation::type
 Specifies the location type, which modifies the meaning of id.
 
 * * *
-
-!
-
-
-Copyright © 2025 NVIDIA Corporation

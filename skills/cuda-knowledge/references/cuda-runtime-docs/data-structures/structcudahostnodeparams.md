@@ -1,6 +1,6 @@
-# 7.36. cudaHostNodeParams
+# 7.37. cudaHostNodeParams
 
-**Source:** structcudaHostNodeParams.html#structcudaHostNodeParams
+**Source:** structcudaHostNodeParams.html
 
 
 ### Public Variables
@@ -23,8 +23,3 @@ void * cudaHostNodeParams::userData
 Argument to pass to the function
 
 * * *
-
-!
-
-
-Copyright © 2025 NVIDIA Corporation

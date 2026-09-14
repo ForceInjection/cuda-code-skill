@@ -1,6 +1,6 @@
 # 7.18. cudaEventWaitNodeParams
 
-**Source:** structcudaEventWaitNodeParams.html#structcudaEventWaitNodeParams
+**Source:** structcudaEventWaitNodeParams.html
 
 
 ### Public Variables
@@ -16,8 +16,3 @@ cudaEvent_tcudaEventWaitNodeParams::event
 The event to wait on from the node
 
 * * *
-
-!
-
-
-Copyright © 2025 NVIDIA Corporation

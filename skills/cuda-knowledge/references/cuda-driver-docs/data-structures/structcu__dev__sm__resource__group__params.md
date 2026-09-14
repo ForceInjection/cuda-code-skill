@@ -1,4 +1,4 @@
-# Next >
+# 7.1. CU_DEV_SM_RESOURCE_GROUP_PARAMS
 
 **Source:** structCU__DEV__SM__RESOURCE__GROUP__PARAMS.html
 

@@ -1,6 +1,6 @@
 # 7.12. cudaDevSmResourceGroupParams
 
-**Source:** structcudaDevSmResourceGroupParams.html#structcudaDevSmResourceGroupParams
+**Source:** structcudaDevSmResourceGroupParams.html
 
 
 ### Public Variables
@@ -36,7 +36,7 @@ When possible, combine co-scheduled groups together into larger groups of this s
 unsigned int cudaDevSmResourceGroupParams::reserved[12]
 
 
-Reserved for future use - ensure this is is zero initialized.
+Reserved for future use - ensure this is zero initialized.
 
 unsigned int cudaDevSmResourceGroupParams::smCount
 
@@ -44,8 +44,3 @@ unsigned int cudaDevSmResourceGroupParams::smCount
 The amount of SMs available in this resource.
 
 * * *
-
-!
-
-
-Copyright © 2025 NVIDIA Corporation

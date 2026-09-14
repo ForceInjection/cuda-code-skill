@@ -188,7 +188,7 @@ cuda-optimizer (orchestrator)
     └── cuda-code-generator  → generate/rewrite .cu files with optimizations
 ```
 
-`cuda-knowledge` (~1570 markdown files) provides API reference based on CUDA Toolkit 13.4 (PTX ISA 9.4, cuBLAS 13.4, Runtime/Driver/Math API 13.4); `cuda-samples` (SKILL.md ~13 KB, 10 reference files 48 KB; ~50 curated entries) provides concrete working code patterns from official NVIDIA samples with GitHub permalinks and key snippets. Both follow progressive disclosure: lightweight SKILL.md stays in context, detailed references load on demand. All three action skills ground their work in both to reduce hallucination. The optimizer drives this loop: **benchmark → evaluate exit conditions → NCU profile → implement optimizations → repeat** until performance converges (<2% improvement over 2 consecutive rounds).
+`cuda-knowledge` (~1170 markdown files) provides API reference based on CUDA Toolkit 13.4 (PTX ISA 9.4, cuBLAS 13.4, Runtime/Driver/Math API 13.4); `cuda-samples` (SKILL.md ~13 KB, 10 reference files 48 KB; ~50 curated entries) provides concrete working code patterns from official NVIDIA samples with GitHub permalinks and key snippets. Both follow progressive disclosure: lightweight SKILL.md stays in context, detailed references load on demand. All three action skills ground their work in both to reduce hallucination. The optimizer drives this loop: **benchmark → evaluate exit conditions → NCU profile → implement optimizations → repeat** until performance converges (<2% improvement over 2 consecutive rounds).
 
 ### Kernel Interface Convention
 
@@ -220,8 +220,8 @@ A single-file script with three scraper classes for different NVIDIA doc formats
 
 ```text
 skills/
-  cuda-knowledge/references/     # ~1570 .md files, CUDA Toolkit 13.4 (PTX ISA 9.4)
-    *-docs/                      # Scraped documentation: ptx(870), cublas(357), runtime(104), driver(129), math(45), nccl(61)
+  cuda-knowledge/references/     # ~1170 .md files, CUDA Toolkit 13.4 (PTX ISA 9.4)
+    *-docs/                      # Scraped documentation: ptx(505), cublas(320), runtime(101), driver(135), math(45), nccl(61)
     *.md                         # 11 search guides with grep patterns per API
   cuda-samples/
     SKILL.md                     # Quick reference table, optimization mapping, arch compatibility

@@ -1,6 +1,6 @@
 # 7.16. cudaEglPlaneDesc
 
-**Source:** structcudaEglPlaneDesc.html#structcudaEglPlaneDesc
+**Source:** structcudaEglPlaneDesc.html
 
 
 ### Public Variables
@@ -58,8 +58,3 @@ unsigned int cudaEglPlaneDesc::width
 Width of plane
 
 * * *
-
-!
-
-
-Copyright © 2025 NVIDIA Corporation

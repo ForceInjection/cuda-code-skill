@@ -4,7 +4,7 @@
 
 ## Table of Contents
 
-- [Local Documentation](#local-documentation) — 357 markdown files, 3.0MB
+- [Local Documentation](#local-documentation) — 320 markdown files, 2.9MB
 - [When to Use cuBLAS Documentation](#when-to-use-cublas-documentation) — GEMM, batched ops, cuBLASLt, FP8
 - [Quick Search Examples](#quick-search-examples) — GEMM, epilogues, compute types, FP8
 - [cuBLAS vs cuBLASLt vs cuBLASXt](#cublas-vs-cublaslt-vs-cublasxt) — Which API to use
@@ -21,7 +21,7 @@
 The documentation has been converted to markdown with:
 
 - ✅ All function signatures, parameters, and return values preserved
-- ✅ 357 files organized by chapter (3.0 MB)
+- ✅ 320 files organized by chapter (2.9 MB)
 - ✅ Full searchability with grep/ripgrep
 - ✅ Type, enum, and function names preserved (redundant URLs removed)
 - ✅ Detailed descriptions, notes, and caveats
@@ -253,5 +253,5 @@ grep -A 5 "workspace" cublas-docs/2-using-the-cublas-api/2.4.8-cublassetworkspac
 
 - **cuBLAS Version**: 13.4
 - **Total Size**: 3.0 MB
-- **Files**: 357 files across 8 chapters
+- **Files**: 320 files across 8 chapters
 - **Source**: https://docs.nvidia.com/cuda/cublas/index.html

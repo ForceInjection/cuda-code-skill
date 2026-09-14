@@ -1,6 +1,6 @@
-# 7.45. cudaLaunchMemSyncDomainMap
+# 7.46. cudaLaunchMemSyncDomainMap
 
-**Source:** structcudaLaunchMemSyncDomainMap.html#structcudaLaunchMemSyncDomainMap
+**Source:** structcudaLaunchMemSyncDomainMap.html
 
 
 ### Public Variables
@@ -23,8 +23,3 @@ unsigned char cudaLaunchMemSyncDomainMap::remote
 The remote domain ID to use for designated kernels
 
 * * *
-
-!
-
-
-Copyright © 2025 NVIDIA Corporation

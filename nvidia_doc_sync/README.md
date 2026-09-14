@@ -54,12 +54,12 @@ usage: scrape_cuda_docs.py [-h] [--output-dir OUTPUT_DIR] [--skip-download] [--f
 
 | 参数      | 描述                                                                    |
 | --------- | ----------------------------------------------------------------------- |
-| `ptx`     | 抓取 PTX ISA 文档（单页面结构，会被拆分为约 679 个文件）                |
+| `ptx`     | 抓取 PTX ISA 文档（单页面结构，会被拆分为约 505 个文件）                |
 | `runtime` | 抓取 CUDA Runtime API 文档（多页面结构：包含模块和数据结构）            |
 | `driver`  | 抓取 CUDA Driver API 文档（多页面结构：包含模块和数据结构）             |
-| `math`    | 抓取 CUDA Math API 文档（多页面结构：包含模块和数据结构，约 41 个文件） |
-| `cublas`  | 抓取 cuBLAS 文档（单页面 Sphinx 结构，按章节拆分为约 354 个文件）       |
-| `nccl`    | 抓取 NCCL 文档（多页面 Sphinx 站点，约 57 个文件，按主题组织）          |
+| `math`    | 抓取 CUDA Math API 文档（多页面结构：包含模块和数据结构，约 45 个文件） |
+| `cublas`  | 抓取 cuBLAS 文档（单页面 Sphinx 结构，按章节拆分为约 320 个文件）       |
+| `nccl`    | 抓取 NCCL 文档（多页面 Sphinx 站点，约 61 个文件，按主题组织）          |
 
 ### 3.2 选项参数
 
@@ -71,6 +71,13 @@ usage: scrape_cuda_docs.py [-h] [--output-dir OUTPUT_DIR] [--skip-download] [--f
 | `--skip-download`   | `false`                                       | 跳过网络下载；仅对缓存的原始文件重新运行清理流程 |
 | `--force`           | `false`                                       | 强制重新下载所有页面，即使文件已被缓存           |
 | `-h, --help`        | —                                             | 显示帮助信息并退出                               |
+
+### 3.3 行为说明（重抓时的自愈逻辑）
+
+- **链接发现**：Doxygen 列表页（`modules.html` / `annotated.html`）中的链接会先剥离 `#锚点` 再按页面去重——NVIDIA 13.x 将列表条目渲染为自锚定链接（`group__X.html#group__X`），直接跳过带 `#` 的链接会导致几乎漏掉全部模块页。
+- **空页过滤**：清理阶段会跳过仅有标题和 Source 头、无正文的 Doxygen 占位页（如 `structCUtensorMap`）。
+- **孤儿清理（prune）**：每次抓取结束后，输出目录中未被本次重新写入的 `*.md` 会被删除，空目录一并移除——上游重命名/重编号章节时不再留下旧文件副本（PTX 第 12 章的双目录、9.7.x 重编号残留即由此产生）。PTX 顶层手工维护的 `INDEX.md` 会被保留。
+- **安全护栏**：本次运行一个文件都没写入时跳过清理；待删文件超过现有 corpus 一半时拒绝执行（更可能是抓取失败而非上游重构）；`--skip-download` 检测到原始缓存明显少于现有输出（不完整缓存）时直接中止，避免用残缺缓存缩小语料库并覆盖 `INDEX.md`。
 
 ---
 
@@ -88,7 +95,7 @@ skills/cuda-knowledge/references/ptx-docs/
 ├── 1-introduction/
 ├── 2-programming-model/
 ├── ...
-└── 9-instruction-set/      # 约 186 个文件
+└── 9-instruction-set/      # 约 228 个文件
 ```
 
 内容按照标题层级进行拆分，并组织在带编号的章节目录中。
@@ -104,7 +111,7 @@ skills/cuda-knowledge/references/cublas-docs/
 ├── 2-using-the-cublas-api/
 ├── 3-using-the-cublaslt-api/
 ├── 4-using-the-cublasxt-api/
-└── ...                     # 总计约 354 个文件
+└── ...                     # 总计约 320 个文件
 ```
 
 与 PTX ISA 采用相同的按标题拆分策略 —— cuBLAS 文档也是一个单页面的 Sphinx HTML 文件。
@@ -131,7 +138,7 @@ skills/cuda-knowledge/references/cuda-{runtime,driver}-docs/
 # Math API 文档输出结构示例
 skills/cuda-knowledge/references/cuda-math-docs/
 ├── modules/                # 14 个文件 —— 单/双精度、半精度、bfloat16、FP8/FP6/FP4、SIMD、类型转换、整数等
-├── data-structures/        # 26 个文件 —— __half、__nv_bfloat16、__nv_fp8_*、__nv_fp6_*、__nv_fp4_*
+├── data-structures/        # 30 个文件 —— __half、__nv_bfloat16、__nv_fp8_*、__nv_fp6_*、__nv_fp4_*、__nv_tf32
 └── INDEX.md
 ```
 
@@ -144,9 +151,9 @@ skills/cuda-knowledge/references/cuda-math-docs/
 ```text
 # NCCL 文档输出结构示例
 skills/cuda-knowledge/references/nccl-docs/
-├── usage/                  # 11 个文件 —— 通信器、集合通信、流、P2P、CUDA 图等
-├── api/                    # 12 个文件 —— 集合通信、通信器、P2P、类型、操作、标志、设备 API 等
-├── troubleshooting/        # 1 个文件  —— RAS 子系统
+├── usage/                  # 12 个文件 —— 通信器、集合通信、流、P2P、CUDA 图、CFT 等
+├── api/                    # 14 个文件 —— 集合通信、通信器、P2P、类型、操作、标志、参数、设备 API 等
+├── troubleshooting/        # 7 个文件  —— 诊断、GPU/网络/运行时问题、调优、日志、RAS
 ├── overview.md             # NCCL 概念与拓扑结构
 ├── setup.md                # 安装指南
 ├── env.md                  # 完整的环境变量参考

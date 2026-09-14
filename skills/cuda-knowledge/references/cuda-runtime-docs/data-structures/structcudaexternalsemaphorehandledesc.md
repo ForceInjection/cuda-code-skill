@@ -1,6 +1,6 @@
 # 7.23. cudaExternalSemaphoreHandleDesc
 
-**Source:** structcudaExternalSemaphoreHandleDesc.html#structcudaExternalSemaphoreHandleDesc
+**Source:** structcudaExternalSemaphoreHandleDesc.html
 
 
 ### Public Variables
@@ -19,7 +19,7 @@ unsigned int reserved[16]
 
 enumcudaExternalSemaphoreHandleType type
 
-cudaExternalSemaphoreHandleDesc::@13::@14 win32
+cudaExternalSemaphoreHandleDesc::@15::@16 win32
 
 
 ### Variables
@@ -64,7 +64,7 @@ enumcudaExternalSemaphoreHandleTypecudaExternalSemaphoreHandleDesc::type
 
 Type of the handle
 
-cudaExternalSemaphoreHandleDesc::@13::@14 cudaExternalSemaphoreHandleDesc::win32
+cudaExternalSemaphoreHandleDesc::@15::@16 cudaExternalSemaphoreHandleDesc::win32
 
 
 Win32 handle referencing the semaphore object. Valid when type is one of the following:
@@ -83,8 +83,3 @@ Win32 handle referencing the semaphore object. Valid when type is one of the fol
 
 
 * * *
-
-!
-
-
-Copyright © 2025 NVIDIA Corporation

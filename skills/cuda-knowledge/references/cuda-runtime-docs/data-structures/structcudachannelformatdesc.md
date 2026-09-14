@@ -1,6 +1,6 @@
 # 7.6. cudaChannelFormatDesc
 
-**Source:** structcudaChannelFormatDesc.html#structcudaChannelFormatDesc
+**Source:** structcudaChannelFormatDesc.html
 
 
 ### Public Variables
@@ -44,8 +44,3 @@ int cudaChannelFormatDesc::z
 z
 
 * * *
-
-!
-
-
-Copyright © 2025 NVIDIA Corporation

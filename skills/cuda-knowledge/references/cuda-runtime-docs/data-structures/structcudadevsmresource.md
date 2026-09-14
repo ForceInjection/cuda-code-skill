@@ -1,6 +1,6 @@
 # 7.11. cudaDevSmResource
 
-**Source:** structcudaDevSmResource.html#structcudaDevSmResource
+**Source:** structcudaDevSmResource.html
 
 
 ### Public Variables
@@ -37,8 +37,3 @@ unsigned int cudaDevSmResource::smCount
 The amount of streaming multiprocessors available in this resource.
 
 * * *
-
-!
-
-
-Copyright © 2025 NVIDIA Corporation

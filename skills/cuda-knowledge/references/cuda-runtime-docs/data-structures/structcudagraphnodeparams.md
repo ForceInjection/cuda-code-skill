@@ -1,6 +1,6 @@
 # 7.35. cudaGraphNodeParams
 
-**Source:** structcudaGraphNodeParams.html#structcudaGraphNodeParams
+**Source:** structcudaGraphNodeParams.html
 
 
 ### Public Variables
@@ -121,8 +121,3 @@ enumcudaGraphNodeTypecudaGraphNodeParams::type
 Type of the node
 
 * * *
-
-!
-
-
-Copyright © 2025 NVIDIA Corporation

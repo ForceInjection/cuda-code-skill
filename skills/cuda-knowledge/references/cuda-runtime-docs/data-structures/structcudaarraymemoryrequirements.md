@@ -1,6 +1,6 @@
 # 7.3. cudaArrayMemoryRequirements
 
-**Source:** structcudaArrayMemoryRequirements.html#structcudaArrayMemoryRequirements
+**Source:** structcudaArrayMemoryRequirements.html
 
 
 ### Public Variables
@@ -23,8 +23,3 @@ size_t cudaArrayMemoryRequirements::size
 Total size of the array.
 
 * * *
-
-!
-
-
-Copyright © 2025 NVIDIA Corporation

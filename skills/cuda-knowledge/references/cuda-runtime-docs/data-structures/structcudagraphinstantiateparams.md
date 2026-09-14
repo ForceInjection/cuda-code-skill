@@ -1,6 +1,6 @@
 # 7.33. cudaGraphInstantiateParams
 
-**Source:** structcudaGraphInstantiateParams.html#structcudaGraphInstantiateParams
+**Source:** structcudaGraphInstantiateParams.html
 
 
 ### Public Variables
@@ -37,8 +37,3 @@ cudaStream_tcudaGraphInstantiateParams::uploadStream
 Upload stream
 
 * * *
-
-!
-
-
-Copyright © 2025 NVIDIA Corporation

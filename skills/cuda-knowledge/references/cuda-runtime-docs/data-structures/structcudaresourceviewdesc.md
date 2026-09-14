@@ -1,6 +1,6 @@
-# 7.65. cudaResourceViewDesc
+# 7.66. cudaResourceViewDesc
 
-**Source:** structcudaResourceViewDesc.html#structcudaResourceViewDesc
+**Source:** structcudaResourceViewDesc.html
 
 
 ### Public Variables
@@ -72,8 +72,3 @@ size_t cudaResourceViewDesc::width
 Width of the resource view
 
 * * *
-
-!
-
-
-Copyright © 2025 NVIDIA Corporation

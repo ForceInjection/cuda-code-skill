@@ -1,6 +1,6 @@
-# 7.40. cudaKernelNodeParams
+# 7.41. cudaKernelNodeParams
 
-**Source:** structcudaKernelNodeParams.html#structcudaKernelNodeParams
+**Source:** structcudaKernelNodeParams.html
 
 
 ### Public Variables
@@ -51,8 +51,3 @@ unsigned int cudaKernelNodeParams::sharedMemBytes
 Dynamic shared-memory size per thread block in bytes
 
 * * *
-
-!
-
-
-Copyright © 2025 NVIDIA Corporation

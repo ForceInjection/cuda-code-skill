@@ -1,6 +1,6 @@
 # 7.34. cudaGraphKernelNodeUpdate
 
-**Source:** structcudaGraphKernelNodeUpdate.html#structcudaGraphKernelNodeUpdate
+**Source:** structcudaGraphKernelNodeUpdate.html
 
 
 ### Public Variables
@@ -17,11 +17,11 @@ size_t offset
 
 const void * pValue
 
-cudaGraphKernelNodeUpdate::@27::@28 param
+cudaGraphKernelNodeUpdate::@31::@32 param
 
 size_t size
 
-cudaGraphKernelNodeUpdate::@27 updateData
+cudaGraphKernelNodeUpdate::@31 updateData
 
 
 ### Variables
@@ -56,7 +56,7 @@ const void * cudaGraphKernelNodeUpdate::pValue
 
 Kernel parameter data to write in
 
-cudaGraphKernelNodeUpdate::@27::@28 cudaGraphKernelNodeUpdate::param
+cudaGraphKernelNodeUpdate::@31::@32 cudaGraphKernelNodeUpdate::param
 
 
 Kernel parameter data
@@ -66,14 +66,9 @@ size_t cudaGraphKernelNodeUpdate::size
 
 Number of bytes to update
 
-cudaGraphKernelNodeUpdate::@27 cudaGraphKernelNodeUpdate::updateData
+cudaGraphKernelNodeUpdate::@31 cudaGraphKernelNodeUpdate::updateData
 
 
 Update data to apply. Which field is used depends on field's value
 
 * * *
-
-!
-
-
-Copyright © 2025 NVIDIA Corporation

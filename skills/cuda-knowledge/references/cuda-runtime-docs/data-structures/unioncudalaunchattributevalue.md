@@ -1,21 +1,21 @@
-# 7.43. cudaLaunchAttributeValue
+# 7.44. cudaLaunchAttributeValue
 
-**Source:** unioncudaLaunchAttributeValue.html#unioncudaLaunchAttributeValue
+**Source:** unioncudaLaunchAttributeValue.html
 
 
 ### Public Variables
 
 struct cudaAccessPolicyWindow accessPolicyWindow
 
-cudaLaunchAttributeValue::@29 clusterDim
+cudaLaunchAttributeValue::@33 clusterDim
 
 enumcudaClusterSchedulingPolicy clusterSchedulingPolicyPreference
 
 int cooperative
 
-cudaLaunchAttributeValue::@33 deviceUpdatableKernelNode
+cudaLaunchAttributeValue::@37 deviceUpdatableKernelNode
 
-cudaLaunchAttributeValue::@32 launchCompletionEvent
+cudaLaunchAttributeValue::@36 launchCompletionEvent
 
 cudaLaunchMemSyncDomain memSyncDomain
 
@@ -23,15 +23,19 @@ struct cudaLaunchMemSyncDomainMap memSyncDomainMap
 
 unsigned int nvlinkUtilCentricScheduling
 
-cudaLaunchAttributeValue::@31 preferredClusterDim
+cudaLaunchAttributePortableClusterMode portableClusterSizeMode
+
+cudaLaunchAttributeValue::@35 preferredClusterDim
 
 int priority
 
-cudaLaunchAttributeValue::@30 programmaticEvent
+cudaLaunchAttributeValue::@34 programmaticEvent
 
 int programmaticStreamSerializationAllowed
 
 unsigned int sharedMemCarveout
+
+cudaSharedMemoryMode sharedMemoryMode
 
 enum cudaSynchronizationPolicy syncPolicy
 
@@ -43,7 +47,7 @@ struct cudaAccessPolicyWindowcudaLaunchAttributeValue::accessPolicyWindow
 
 Value of launch attribute cudaLaunchAttributeAccessPolicyWindow.
 
-cudaLaunchAttributeValue::@29 cudaLaunchAttributeValue::clusterDim
+cudaLaunchAttributeValue::@33 cudaLaunchAttributeValue::clusterDim
 
 
 Value of launch attribute cudaLaunchAttributeClusterDimension that represents the desired cluster dimensions for the kernel. Opaque type with the following fields:
@@ -65,7 +69,7 @@ int cudaLaunchAttributeValue::cooperative
 
 Value of launch attribute cudaLaunchAttributeCooperative. Nonzero indicates a cooperative kernel (see cudaLaunchCooperativeKernel).
 
-cudaLaunchAttributeValue::@33 cudaLaunchAttributeValue::deviceUpdatableKernelNode
+cudaLaunchAttributeValue::@37 cudaLaunchAttributeValue::deviceUpdatableKernelNode
 
 
 Value of launch attribute cudaLaunchAttributeDeviceUpdatableKernelNode with the following fields:
@@ -75,7 +79,7 @@ Value of launch attribute cudaLaunchAttributeDeviceUpdatableKernelNode with the 
   * `cudaGraphDeviceNode_t` devNode - Returns a handle to pass to the various device-side update functions.
 
 
-cudaLaunchAttributeValue::@32 cudaLaunchAttributeValue::launchCompletionEvent
+cudaLaunchAttributeValue::@36 cudaLaunchAttributeValue::launchCompletionEvent
 
 
 Value of launch attribute cudaLaunchAttributeLaunchCompletionEvent with the following fields:
@@ -100,7 +104,12 @@ unsigned int cudaLaunchAttributeValue::nvlinkUtilCentricScheduling
 
 Value of launch attribute cudaLaunchAttributeNvlinkUtilCentricScheduling.
 
-cudaLaunchAttributeValue::@31 cudaLaunchAttributeValue::preferredClusterDim
+cudaLaunchAttributePortableClusterModecudaLaunchAttributeValue::portableClusterSizeMode
+
+
+Value of launch attribute cudaLaunchAttributePortableClusterSizeMode
+
+cudaLaunchAttributeValue::@35 cudaLaunchAttributeValue::preferredClusterDim
 
 
 Value of launch attribute cudaLaunchAttributePreferredClusterDimension that represents the desired preferred cluster dimensions for the kernel. Opaque type with the following fields:
@@ -117,7 +126,7 @@ int cudaLaunchAttributeValue::priority
 
 Value of launch attribute cudaLaunchAttributePriority. Execution priority of the kernel.
 
-cudaLaunchAttributeValue::@30 cudaLaunchAttributeValue::programmaticEvent
+cudaLaunchAttributeValue::@34 cudaLaunchAttributeValue::programmaticEvent
 
 
 Value of launch attribute cudaLaunchAttributeProgrammaticEvent with the following fields:
@@ -139,14 +148,14 @@ unsigned int cudaLaunchAttributeValue::sharedMemCarveout
 
 Value of launch attribute cudaLaunchAttributePreferredSharedMemoryCarveout.
 
+cudaSharedMemoryModecudaLaunchAttributeValue::sharedMemoryMode
+
+
+Value of launch attribute cudaLaunchAttributeSharedMemoryMode. See cudaSharedMemoryMode for acceptable values.
+
 enum cudaSynchronizationPolicy cudaLaunchAttributeValue::syncPolicy
 
 
 Value of launch attribute cudaLaunchAttributeSynchronizationPolicy. cudaSynchronizationPolicy for work queued up in this stream.
 
 * * *
-
-!
-
-
-Copyright © 2025 NVIDIA Corporation

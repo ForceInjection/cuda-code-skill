@@ -1,6 +1,6 @@
 # 7.9. cudaDeviceProp
 
-**Source:** structcudaDeviceProp.html#structcudaDeviceProp
+**Source:** structcudaDeviceProp.html
 
 
 ### Public Variables
@@ -660,8 +660,3 @@ int cudaDeviceProp::warpSize
 Warp size in threads
 
 * * *
-
-!
-
-
-Copyright © 2025 NVIDIA Corporation

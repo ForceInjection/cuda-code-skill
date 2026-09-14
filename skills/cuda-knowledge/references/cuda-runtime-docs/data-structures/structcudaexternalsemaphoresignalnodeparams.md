@@ -1,6 +1,6 @@
 # 7.24. cudaExternalSemaphoreSignalNodeParams
 
-**Source:** structcudaExternalSemaphoreSignalNodeParams.html#structcudaExternalSemaphoreSignalNodeParams
+**Source:** structcudaExternalSemaphoreSignalNodeParams.html
 
 
 ### Public Variables
@@ -30,8 +30,3 @@ cudaExternalSemaphoreSignalParams * cudaExternalSemaphoreSignalNodeParams::param
 Array of external semaphore signal parameters.
 
 * * *
-
-!
-
-
-Copyright © 2025 NVIDIA Corporation

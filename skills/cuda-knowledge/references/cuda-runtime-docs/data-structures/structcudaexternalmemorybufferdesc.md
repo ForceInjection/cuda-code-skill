@@ -1,6 +1,6 @@
 # 7.20. cudaExternalMemoryBufferDesc
 
-**Source:** structcudaExternalMemoryBufferDesc.html#structcudaExternalMemoryBufferDesc
+**Source:** structcudaExternalMemoryBufferDesc.html
 
 
 ### Public Variables
@@ -37,8 +37,3 @@ unsigned long long cudaExternalMemoryBufferDesc::size
 Size of the buffer
 
 * * *
-
-!
-
-
-Copyright © 2025 NVIDIA Corporation

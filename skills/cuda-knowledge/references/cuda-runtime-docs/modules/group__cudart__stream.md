@@ -1,4 +1,4 @@
-# Stream Management
+# 6.4. Stream Management
 
 **Source:** group__CUDART__STREAM.html
 

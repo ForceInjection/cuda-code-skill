@@ -1,6 +1,6 @@
 # 7.19. cudaExtent
 
-**Source:** structcudaExtent.html#structcudaExtent
+**Source:** structcudaExtent.html
 
 
 ### Public Variables
@@ -30,8 +30,3 @@ size_t cudaExtent::width
 Width in elements when referring to array memory, in bytes when referring to linear memory
 
 * * *
-
-!
-
-
-Copyright © 2025 NVIDIA Corporation

@@ -1,4 +1,4 @@
-# Next >
+# 7.1. CU_DEV_SM_RESOURCE_GROUP_PARAMS
 
 **Source:** [structCU__DEV__SM__RESOURCE__GROUP__PARAMS.html](https://docs.nvidia.com/cuda/cuda-driver-api/structCU__DEV__SM__RESOURCE__GROUP__PARAMS.html)
 
@@ -355,4 +355,4 @@ The amount of SMs available in this resource.
 
 Copyright © 2026 NVIDIA Corporation
 
-![](https://docs.nvidia.com/akam/13/pixel_6b113556?a=dD1lNzc5ZTcxYjBjOTJjYzExZTc4MDc1NmJmYjdmNGEyNDkwM2Y1MjdkJmpzPW9mZg==)
+![](https://docs.nvidia.com/akam/13/pixel_6b113568?a=dD1lNzc5ZTcxYjBjOTJjYzExZTc4MDc1NmJmYjdmNGEyNDkwM2Y1MjdkJmpzPW9mZg==)

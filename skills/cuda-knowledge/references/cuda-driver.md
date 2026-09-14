@@ -4,7 +4,7 @@
 
 ## Table of Contents
 
-- [Local Documentation](#local-documentation) — 129 markdown files, 1.2MB
+- [Local Documentation](#local-documentation) — 135 markdown files, 2.0MB
 - [When to Use CUDA Driver API Documentation](#when-to-use-cuda-driver-api-documentation) — Context management, module loading, virtual memory
 - [Quick Search Examples](#quick-search-examples) — Error codes, contexts, module loading, virtual memory
 - [Driver API vs Runtime API](#driver-api-vs-runtime-api) — Key differences and when to use each
@@ -21,7 +21,7 @@
 The documentation has been converted to markdown with:
 
 - ✅ All function signatures, parameters, and return values preserved
-- ✅ 129 files organized by module and data structures (1.2 MB)
+- ✅ 135 files organized by module and data structures (2.0 MB)
 - ✅ Full searchability with grep/ripgrep
 - ✅ Type and function names preserved (redundant URLs removed)
 - ✅ Detailed descriptions and notes
@@ -255,6 +255,6 @@ grep "cuGraphLaunch" cuda-driver-docs/modules/group__cuda__graph.md
 
 - **CUDA Toolkit Version**: 13.4
 - **Documentation Date**: September 14, 2026
-- **Total Size**: 1.2 MB (76% reduction from 3.6 MB raw)
-- **Files**: 49 modules + 79 data structures + 1 index
+- **Total Size**: 2.0 MB (73% reduction from 6.8 MB raw)
+- **Files**: 50 modules + 84 data structures + 1 index
 - **Source**: https://docs.nvidia.com/cuda/cuda-driver-api/

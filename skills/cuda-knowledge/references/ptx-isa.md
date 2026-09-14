@@ -4,7 +4,7 @@
 
 ## Table of Contents
 
-- [Local Documentation](#local-documentation) — 870 markdown files, 10MB
+- [Local Documentation](#local-documentation) — 505 markdown files, 6.8MB
 - [When to Use PTX Documentation](#when-to-use-ptx-documentation) — Inspecting code, inline PTX, TensorCore ops
 - [Quick Search Examples](#quick-search-examples) — WGMMA fragments, TMA swizzling, specific instructions
 - [Documentation Structure](#documentation-structure) — Chapter organization
@@ -20,7 +20,7 @@
 
 The documentation has been converted to markdown with:
 - ✅ All tables, code blocks, and formatting preserved
-- ✅ 870 files organized by chapter
+- ✅ 505 files organized by chapter
 - ✅ Full searchability with grep/ripgrep
 - ✅ Section numbers for precise navigation
 - ✅ 1849 diagram references, 272 unique URLs (NVIDIA CDN)
@@ -48,10 +48,10 @@ grep -r "register fragment" ptx-docs/9-instruction-set/ | grep -i wgmma
 
 # Find specific shape (m64nNk16)
 find ptx-docs -name "*wgmma*" -type f
-# Then read: ptx-docs/9-instruction-set/9.7.15.5-asynchronous-warpgroup-level-matrix-multiply-accumulate-operation-usingwgmmamma_asyncinstruction.md
+# Then read: ptx-docs/9-instruction-set/9.7.17.5-asynchronous-warpgroup-level-matrix-multiply-accumulate-operation-usingwgmma.mma_asyncinstruction.md
 ```
 
-**Answer location**: Section 9.7.15.5.1.1 documents all WGMMA register fragment layouts for different matrix shapes (m64nNk16, m64nNk8, m64nNk32, m64nNk256).
+**Answer location**: Section 9.7.17.5 documents all WGMMA register fragment layouts for different matrix shapes (m64nNk16, m64nNk8, m64nNk32, m64nNk256).
 
 ### Disable TMA Swizzling
 
@@ -60,7 +60,7 @@ find ptx-docs -name "*wgmma*" -type f
 grep -r "swizzle_mode" ptx-docs/9-instruction-set/ | grep -i "no swizzling"
 ```
 
-**Answer**: Use `tensormap.replace` instruction with `.swizzle_mode` field set to value `0` (No swizzling). See `ptx-docs/9-instruction-set/9.7.9.28-data-movement-and-conversion-instructionstensormapreplace.md`
+**Answer**: Use `tensormap.replace` instruction with `.swizzle_mode` field set to value `0` (No swizzling). See `ptx-docs/9-instruction-set/9.7.10.29-data-movement-and-conversion-instructionstensormap.replace.md`
 
 ### Find Tensor Swizzling Modes
 
@@ -77,7 +77,7 @@ find ptx-docs -name "*swizzl*" -type f
 grep -r "mbarrier.init" ptx-docs/9-instruction-set/
 
 # Or find by section number
-find ptx-docs -name "9.7.13.15*"
+find ptx-docs -name "9.7.15.16*"
 ```
 
 ### Find Data Types and Memory Spaces
@@ -102,19 +102,18 @@ ptx-docs/
 ├── 6-instruction-operands/           # Operand types
 ├── 7-abstracting-the-abi/           # Functions, calling conventions
 ├── 8-memory-consistency-model/       # Memory ordering, atomics
-├── 9-instruction-set/               # Complete instruction reference (475 files!)
-│   ├── 9.7.1-*                      # Integer arithmetic
-│   ├── 9.7.3-*                      # Floating point
-│   ├── 9.7.9-*                      # Data movement (includes TMA)
-│   ├── 9.7.14-*                     # WMMA (warp-level MMA)
-│   ├── 9.7.15-*                     # WGMMA (warpgroup-level MMA)
-│   ├── 9.7.16-*                     # TensorCore Gen5
-│   ├── 9.7.17-*                     # Asynchronous warpgroup MMA
-│   ├── 9.7.18-*, 9.7.19-*           # Stack manipulation
-│   └── 9.7.20-*, 9.7.21-*           # Miscellaneous
+├── 9-instruction-set/               # Complete instruction reference (228 files!)
+│   ├── 9.7.10-*                     # Data movement & conversion (includes TMA)
+│   ├── 9.7.11-*                     # Fabric instructions (CFT)
+│   ├── 9.7.15-*                     # Parallel sync & communication (bar, mbarrier, atom)
+│   ├── 9.7.16-*                     # WMMA (warp-level MMA)
+│   ├── 9.7.17-*                     # WGMMA (warpgroup-level async MMA)
+│   ├── 9.7.18-*                     # TensorCore 5th gen (Blackwell tcgen05)
+│   ├── 9.7.19-*                     # Stack manipulation
+│   └── 9.7.20-*, 9.7.21-*           # Video, miscellaneous
 ├── 10-special-registers/            # %tid, %ctaid, %clock64, etc.
 ├── 11-directives/                   # .version, .target, .entry
-├── 12-descriptions-ofpragmastrings/ # Pragma directives
+├── 12-descriptions-of.pragmastrings/  # Pragma directives
 ├── 13-release-notes/                # Version history
 └── INDEX.md                         # Complete table of contents
 ```
@@ -212,7 +211,7 @@ cuobjdump -res-usage ./program
 - **Location**: `ptx-docs/9-instruction-set/9.7.15-*`
 - **Use for**: sm_90+ (Hopper)
 - **Operations**: `wgmma.mma_async`, register fragment layouts
-- **Key file**: `9.7.15.5-asynchronous-warpgroup-level-matrix-multiply-accumulate-operation-usingwgmmamma_asyncinstruction.md`
+- **Key file**: `9.7.17.5-asynchronous-warpgroup-level-matrix-multiply-accumulate-operation-usingwgmma.mma_asyncinstruction.md`
 
 ### TensorCore Gen5 (TMA, TMEM)
 - **Location**: `ptx-docs/9-instruction-set/9.7.16-*`
