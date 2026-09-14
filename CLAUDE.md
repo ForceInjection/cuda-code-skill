@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-A multi-skill monorepo for CUDA kernel development assistance, combining scraped NVIDIA documentation (offline RAG knowledge base) with Agent skills that form an automated profile→analyze→optimize loop for GPU kernels. Designed for AI IDE integration (Claude Code, Trae, Qoder). A parallel `AGENTS.md` provides equivalent guidance for Qoder (qoder.com).
+A multi-skill monorepo for CUDA kernel development assistance, combining scraped NVIDIA documentation (offline RAG knowledge base) with Agent skills that form an automated profile→analyze→optimize loop for GPU kernels. Designed for AI IDE integration (Claude Code, Trae, Qoder).
 
 ## Commands
 
@@ -42,6 +42,9 @@ python3 skills/kernel-benchmarker/scripts/benchmark.py <solution.cu> --N=1000000
 
 # Override GPU arch detection (e.g., for cross-compilation)
 python3 skills/kernel-benchmarker/scripts/benchmark.py <solution.cu> --N=1000000 --arch=sm_89
+
+# Select a specific GPU device on multi-GPU systems
+python3 skills/kernel-benchmarker/scripts/benchmark.py <solution.cu> --N=1000000 --gpu=1
 
 # Force recompilation (bypass PTX cache)
 python3 skills/kernel-benchmarker/scripts/benchmark.py <solution.cu> --N=1000000 --force-recompile
@@ -151,7 +154,7 @@ git submodule update --init
 ### Validation
 
 ```bash
-# Check cross-skill interface consistency
+# Check cross-skill interface consistency + search-guide count/reference claims
 python3 scripts/check_skills.py
 
 # Check all documented counts match the filesystem
@@ -161,6 +164,13 @@ python3 scripts/check_counts.py
 # Requires: git submodule update --init (shallow clone, ~220 MB)
 uv run scripts/check_links.py
 ```
+
+All three checks run in CI (`.github/workflows/validate.yml`) on every push/PR to `main` — run them locally before committing skill or documentation changes.
+
+## Development Environment
+
+- **No local NVIDIA GPU** — the dev machine is macOS. `nvcc`, `benchmark.py`, and NCU/nsys profiling run on a remote Linux GPU server; the pre-approved `sshpass`/`scp`/`rsync` commands in `.claude/settings.local.json` hold the connection details. Typical flow: copy the kernel + scripts to the server, benchmark/profile there, pull generated reports back into the repo (e.g. `examples/ncu-profile/`) for analysis.
+- **Skills deploy via rsync** — `skills/` in this repo is the source of truth; the copies under `~/.claude/skills/` are deployed with `rsync -av skills/<skill-name>/ ~/.claude/skills/<skill-name>/`. Re-run the rsync after editing a skill here, or Claude Code keeps using the stale deployed copy.
 
 ## Architecture
 
@@ -178,7 +188,7 @@ cuda-optimizer (orchestrator)
     └── cuda-code-generator  → generate/rewrite .cu files with optimizations
 ```
 
-`cuda-knowledge` (~1420 markdown files) provides API reference based on CUDA Toolkit 13.3 (PTX ISA 9.3, cuBLAS 13.3, Runtime/Driver/Math API 13.3); `cuda-samples` (SKILL.md ~13 KB, 10 reference files 48 KB; ~50 curated entries) provides concrete working code patterns from official NVIDIA samples with GitHub permalinks and key snippets. Both follow progressive disclosure: lightweight SKILL.md stays in context, detailed references load on demand. All three action skills ground their work in both to reduce hallucination. The optimizer drives this loop: **benchmark → evaluate exit conditions → NCU profile → implement optimizations → repeat** until performance converges (<2% improvement over 2 consecutive rounds).
+`cuda-knowledge` (~1570 markdown files) provides API reference based on CUDA Toolkit 13.4 (PTX ISA 9.4, cuBLAS 13.4, Runtime/Driver/Math API 13.4); `cuda-samples` (SKILL.md ~13 KB, 10 reference files 48 KB; ~50 curated entries) provides concrete working code patterns from official NVIDIA samples with GitHub permalinks and key snippets. Both follow progressive disclosure: lightweight SKILL.md stays in context, detailed references load on demand. All three action skills ground their work in both to reduce hallucination. The optimizer drives this loop: **benchmark → evaluate exit conditions → NCU profile → implement optimizations → repeat** until performance converges (<2% improvement over 2 consecutive rounds).
 
 ### Kernel Interface Convention
 
@@ -210,8 +220,8 @@ A single-file script with three scraper classes for different NVIDIA doc formats
 
 ```text
 skills/
-  cuda-knowledge/references/     # ~1420 .md files, CUDA Toolkit 13.3 (PTX ISA 9.3)
-    *-docs/                      # Scraped documentation: ptx(679), cublas(354), runtime(104), driver(129), math(41), nccl(57)
+  cuda-knowledge/references/     # ~1570 .md files, CUDA Toolkit 13.4 (PTX ISA 9.4)
+    *-docs/                      # Scraped documentation: ptx(870), cublas(357), runtime(104), driver(129), math(45), nccl(61)
     *.md                         # 11 search guides with grep patterns per API
   cuda-samples/
     SKILL.md                     # Quick reference table, optimization mapping, arch compatibility
