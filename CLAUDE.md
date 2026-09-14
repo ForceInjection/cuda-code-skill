@@ -188,7 +188,7 @@ cuda-optimizer (orchestrator)
     └── cuda-code-generator  → generate/rewrite .cu files with optimizations
 ```
 
-`cuda-knowledge` (~1170 markdown files) provides API reference based on CUDA Toolkit 13.4 (PTX ISA 9.4, cuBLAS 13.4, Runtime/Driver/Math API 13.4); `cuda-samples` (SKILL.md ~13 KB, 10 reference files 48 KB; ~50 curated entries) provides concrete working code patterns from official NVIDIA samples with GitHub permalinks and key snippets. Both follow progressive disclosure: lightweight SKILL.md stays in context, detailed references load on demand. All three action skills ground their work in both to reduce hallucination. The optimizer drives this loop: **benchmark → evaluate exit conditions → NCU profile → implement optimizations → repeat** until performance converges (<2% improvement over 2 consecutive rounds).
+`cuda-knowledge` (~1170 markdown files) provides API reference based on CUDA Toolkit 13.4 (PTX ISA 9.4, cuBLAS 13.4, Runtime/Driver/Math API 13.4); `cuda-samples` (SKILL.md ~16 KB, 10 reference files 68 KB; 52 curated entries) provides concrete working code patterns from official NVIDIA samples with GitHub permalinks and key snippets. Both follow progressive disclosure: lightweight SKILL.md stays in context, detailed references load on demand. All three action skills ground their work in both to reduce hallucination. The optimizer drives this loop: **benchmark → evaluate exit conditions → NCU profile → implement optimizations → repeat** until performance converges (<2% improvement over 2 consecutive rounds).
 
 ### Kernel Interface Convention
 

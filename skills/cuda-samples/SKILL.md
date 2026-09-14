@@ -9,7 +9,7 @@ Curated index of ~65 official [NVIDIA CUDA Samples](https://github.com/NVIDIA/cu
 
 **Usage**: Search this file by pattern name (e.g., "reduction", "GEMM", "graph capture") or API name (e.g., "cublasSgemm", "cudaMallocAsync"). When a match is found, follow the GitHub permalink for the full implementation.
 
-**Source**: NVIDIA/cuda-samples (CUDA Toolkit 13.3), 375 C++ files (189 `.cu` + 186 `.cpp`), ~139K lines; 35 Python samples.
+**Source**: NVIDIA/cuda-samples (CUDA Toolkit 13.4, tag v13.4), 319 C++ files (175 `.cu` + 144 `.cpp`), ~121K lines; 35 Python samples.
 
 ---
 
@@ -44,11 +44,11 @@ Curated index of ~65 official [NVIDIA CUDA Samples](https://github.com/NVIDIA/cu
 | Graph with updates                   | Graphs          | `jacobiCudaGraphs`            | —                                |
 | Graph memory nodes                   | Graphs          | `graphMemoryNodes`            | —                                |
 | Conditional graph nodes              | Graphs          | `graphConditionalNodes`       | —                                |
-| cuBLAS GEMM                          | Libraries       | `simpleCUBLAS`                | —                                |
-| Batched cuBLAS GEMM                  | Libraries       | `batchCUBLAS`                 | —                                |
+| CUB device-wide find (CCCL 3.3)      | Libraries       | `cubDeviceFind`               | —                                |
+| CUB segmented scan                   | Libraries       | `cubDeviceSegmentedScan`      | —                                |
 | cuBLAS with CUDA Graphs              | Libraries       | `conjugateGradientCudaGraphs` | —                                |
-| Conjugate Gradient (cuBLAS+cuSPARSE) | Libraries       | `conjugateGradient`           | —                                |
-| cuFFT convolution                    | Libraries       | `simpleCUFFT`                 | `fftSignalAnalysis`              |
+| Conjugate Gradient (pure CUDA)       | Libraries       | `conjugateGradientMultiBlockCG` | —                              |
+| cuFFT 2D ocean simulation            | Libraries       | `oceanFFT`                    | `fftSignalAnalysis`              |
 | Matrix transpose                     | Performance     | `transpose`                   | —                                |
 | Block size tuning                    | Performance     | —                             | `launchConfigTuning`             |
 | Warp-aggregated atomics              | Performance     | `warpAggregatedAtomicsCG`     | —                                |
@@ -59,7 +59,7 @@ Curated index of ~65 official [NVIDIA CUDA Samples](https://github.com/NVIDIA/cu
 | JIT LTO linking                      | Advanced        | —                             | `jitLtoLinking`                  |
 | NVTX profiling markers               | Profiling       | —                             | `kernelNsysProfile`              |
 | Green context (SM partitioning)      | Advanced        | —                             | `greenContext`                   |
-| Image processing (NPP)               | Libraries       | `histEqualizationNPP`         | —                                |
+| CUB device-wide transform            | Libraries       | `cubDeviceTransform`          | —                                |
 | CUB device find (libcu++)            | Libraries       | `cubDeviceFind`               | —                                |
 | CUB device segmented scan (libcu++)  | Libraries       | `cubDeviceSegmentedScan`      | —                                |
 | CUB device transform (libcu++)       | Libraries       | `cubDeviceTransform`          | —                                |
@@ -84,7 +84,7 @@ The table above is a fast lookup index. Detailed code snippets and patterns for 
 | Reduction, Scan & Sort   | [samples-reduction-scan-sort.md](references/samples-reduction-scan-sort.md) | reduction (C++/Python), reductionMultiBlockCG, shfl_scan, radixSortThrust, parallelReduction                         |
 | Tensor Core GEMM         | [samples-tensor-core-gemm.md](references/samples-tensor-core-gemm.md)       | cudaTensorCoreGemm, bf16TensorCoreGemm, tf32TensorCoreGemm, dmmaTensorCoreGemm, globalToShmemAsyncCopy, tmaTensorMap |
 | CUDA Graphs              | [samples-cuda-graphs.md](references/samples-cuda-graphs.md)                 | simpleCudaGraphs, cudaGraphs (Python), jacobiCudaGraphs, graphMemoryNodes                                            |
-| CUDA Libraries           | [samples-cuda-libraries.md](references/samples-cuda-libraries.md)           | simpleCUBLAS, batchCUBLAS, conjugateGradient, simpleCUFFT, histEqualizationNPP                                       |
+| CUDA Libraries           | [samples-cuda-libraries.md](references/samples-cuda-libraries.md)           | conjugateGradientCudaGraphs, oceanFFT, cubDeviceFind, cubDeviceSegmentedScan, cubDeviceTransform                                       |
 | Performance Optimization | [samples-performance.md](references/samples-performance.md)                 | transpose, launchConfigTuning, warpAggregatedAtomicsCG, kernelNsysProfile                                            |
 | Framework Interop        | [samples-framework-interop.md](references/samples-framework-interop.md)     | customPyTorchKernel, customTensorFlowKernel                                                                          |
 | Multi-GPU & Distributed  | [samples-multi-gpu.md](references/samples-multi-gpu.md)                     | simpleP2P (Python), ipcMemoryPool, multiGPUGradientAverage                                                           |
@@ -112,7 +112,7 @@ Map optimization strategies to relevant samples:
 
 | Feature                          | Min SM | Samples                                                                 |
 | -------------------------------- | ------ | ----------------------------------------------------------------------- |
-| Basic CUDA                       | All    | `vectorAdd`, `asyncAPI`, `simpleStreams`, `simpleCUBLAS`, `simpleCUFFT` |
+| Basic CUDA                       | All    | `vectorAdd`, `asyncAPI`, `simpleStreams`, `matrixMul` |
 | Warp shuffle (`__shfl_*`)        | 3.0    | `shfl_scan`, `reduction` (variants 5-6)                                 |
 | Cooperative groups (block-level) | 5.2    | `reduction` (CG variants), `warpAggregatedAtomicsCG`                    |
 | Cooperative launch (grid sync)   | 6.0    | `reductionMultiBlockCG`                                                 |
@@ -142,7 +142,7 @@ grep -r "PyTorch\|TensorFlow\|framework" skills/cuda-samples/references/
 grep -r "SM 8.0\|SM 9.0\|Hopper\|Ampere" skills/cuda-samples/references/
 
 # Find samples by name in the quick reference table
-grep -i "vectorAdd\|simpleCUBLAS\|transpose" skills/cuda-samples/SKILL.md
+grep -i "vectorAdd\|oceanFFT\|transpose" skills/cuda-samples/SKILL.md
 
 # Clone full repo for compilation and detailed study
 git clone --depth 1 https://github.com/NVIDIA/cuda-samples.git

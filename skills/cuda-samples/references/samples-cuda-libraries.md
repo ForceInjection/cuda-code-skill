@@ -1,94 +1,90 @@
 # CUDA Libraries Samples
 
-## 6.1 simpleCUBLAS
+> v13.4 note: upstream removed `simpleCUBLAS`, `batchCUBLAS`, `simpleCUFFT`,
+> `conjugateGradient`, and `histEqualizationNPP`. For pure cuBLAS API patterns
+> (`cublasSgemm`, `cublasSgemmBatched`, `cublasLtMatmul`) consult the local
+> `cuda-knowledge` cublas docs (`cublas-docs/2-using-the-cublas-api/`).
 
-- **Path**: `cpp/4_CUDA_Libraries/simpleCUBLAS/simpleCUBLAS.cpp`
-- **URL**: <https://github.com/NVIDIA/cuda-samples/blob/master/cpp/4_CUDA_Libraries/simpleCUBLAS/simpleCUBLAS.cpp>
-- **Pattern**: Complete cuBLAS workflow: `cublasCreate` → `cublasSetVector` → `cublasSgemm` → `cublasGetVector` → `cublasDestroy`
+## 6.1 conjugateGradientCudaGraphs
+
+- **Path**: `cpp/4_CUDA_Libraries/conjugateGradientCudaGraphs/conjugateGradientCudaGraphs.cu`
+- **URL**: <https://github.com/NVIDIA/cuda-samples/blob/master/cpp/4_CUDA_Libraries/conjugateGradientCudaGraphs/conjugateGradientCudaGraphs.cu>
+- **Pattern**: Complete Conjugate Gradient solver combining cuBLAS (dot, axpy) + cuSPARSE (`cusparseSpMV`), with the whole CG iteration captured into a CUDA Graph via Stream Capture and replayed — the reference pattern for graph-accelerated numerical solvers
 - **Arch**: All
-- **Lines**: ~253
+- **Lines**: ~460
 
 ```cuda
-cublasHandle_t handle; cublasCreate(&handle);
-cublasSetVector(n2, sizeof(float), h_A, 1, d_A, 1);  // upload data
-float alpha = 1.0f, beta = 0.0f;
-cublasSgemm(handle, CUBLAS_OP_N, CUBLAS_OP_N, N, N, N,
-            &alpha, d_A, N, d_B, N, &beta, d_C, N);
-cublasGetVector(n2, sizeof(float), d_C, 1, h_C, 1);  // download result
-cublasDestroy(handle);
+// Capture one full CG iteration (cusparseSpMV + cublasDdot/axpy) into a graph
+cudaStreamBeginCapture(stream1, cudaStreamCaptureModeGlobal);
+cusparseSpMV(cusparseHandle, CUSPARSE_OPERATION_NON_TRANSPOSE,
+             &alpha, matA, vecP, &beta, vecAp, ...);      // Ap = A * p
+cublasDdot(cublasHandle, N, d_p, 1, d_Ap, 1, &dot);       // pAp
+cudaStreamEndCapture(stream1, &graph);
+cudaGraphInstantiate(&graphExec, graph, NULL, NULL, 0);
+// Replay iterations with zero per-launch CPU overhead
+cudaGraphLaunch(graphExec, streamForGraph);
 ```
 
-## 6.2 batchCUBLAS
+## 6.2 conjugateGradientMultiBlockCG
 
-- **Path**: `cpp/4_CUDA_Libraries/batchCUBLAS/batchCUBLAS.cpp`
-- **URL**: <https://github.com/NVIDIA/cuda-samples/blob/master/cpp/4_CUDA_Libraries/batchCUBLAS/batchCUBLAS.cpp>
-- **Pattern**: `cublasSgemmBatched` and `cublasSgemmStridedBatched` — batched small-GEMM patterns essential for multi-head attention and ensemble models
+- **Path**: `cpp/4_CUDA_Libraries/conjugateGradientMultiBlockCG/conjugateGradientMultiBlockCG.cu`
+- **URL**: <https://github.com/NVIDIA/cuda-samples/blob/master/cpp/4_CUDA_Libraries/conjugateGradientMultiBlockCG/conjugateGradientMultiBlockCG.cu>
+- **Pattern**: Pure-CUDA Conjugate Gradient with a multi-block (grid-level) dot-product reduction using cooperative groups grid sync — no library calls, shows how to hand-roll the BLAS primitives a CG solver needs
 - **Arch**: All
-- **Lines**: ~350
+- **Lines**: ~529
 
 ```cuda
-// Pointer array variant
-float *d_Aarray[batchCount], *d_Barray[batchCount], *d_Carray[batchCount];
-cublasSgemmBatched(handle, CUBLAS_OP_N, CUBLAS_OP_N, M, N, K,
-                   &alpha, d_Aarray, M, d_Barray, K, &beta, d_Carray, M, batchCount);
-// Strided variant (single contiguous buffer)
-cublasSgemmStridedBatched(handle, CUBLAS_OP_N, CUBLAS_OP_N, M, N, K,
-                          &alpha, d_A, M, strideA, d_B, K, strideB, &beta, d_C, M, strideC, batchCount);
+// Grid-wide dot product via cooperative groups (multi-block reduction)
+grid_group grid = cg::this_grid();
+__shared__ float partial[...];
+// per-block partial reduction, then grid.sync() + final combine kernel
 ```
 
-## 6.3 conjugateGradient
+## 6.3 oceanFFT
 
-- **Path**: `cpp/4_CUDA_Libraries/conjugateGradient/main.cpp`
-- **URL**: <https://github.com/NVIDIA/cuda-samples/blob/master/cpp/4_CUDA_Libraries/conjugateGradient/main.cpp>
-- **Pattern**: Complete Conjugate Gradient solver combining CUBLAS (BLAS ops: dot, axpy, gemv) and CUSPARSE (sparse matrix-vector multiply) — the reference pattern for numerical solvers
+- **Path**: `cpp/4_CUDA_Libraries/oceanFFT/oceanFFT.cpp`
+- **URL**: <https://github.com/NVIDIA/cuda-samples/blob/master/cpp/4_CUDA_Libraries/oceanFFT/oceanFFT.cpp>
+- **Pattern**: Frequency-domain ocean simulation via cuFFT 2D: `cufftPlan2d` → forward `cufftExecC2C` → spectrum multiply (dispersion kernel in `oceanFFT_kernel.cu`) → inverse transform, with OpenGL interop for display
 - **Arch**: All
-- **Lines**: ~400
+- **Lines**: ~903
 
 ```cuda
-// CG iteration combining cuBLAS + cuSPARSE
-cublasDdot(handle, N, d_r, 1, d_r, 1, &r1);    // residual norm
-cusparseSpMV(handle_sp, CUSPARSE_OPERATION_NON_TRANSPOSE,
-             &alpha, matA, vecX, &beta, vecY, CUDA_R_64F, ...);  // Ap = A * p
-cublasDaxpy(handle, N, &alpha, d_p, 1, d_x, 1);  // x = x + alpha * p
-cublasDaxpy(handle, N, &neg_beta, d_p, 1, d_r, 1); // r = r - alpha * Ap
+cufftHandle fftPlan;
+cufftPlan2d(&fftPlan, meshSize, meshSize, CUFFT_C2R);
+cufftExecC2C(fftPlan, h_fftData, h_fftData, CUFFT_FORWARD);   // height spectrum
+generateSpectrumKernel<<<...>>>(...);                          // dispersion multiply
+cufftExecC2C(fftPlan, d_fftData, d_fftData, CUFFT_INVERSE);    // back to spatial
+cufftDestroy(fftPlan);
 ```
 
-## 6.4 simpleCUFFT
+## 6.4 cubDeviceFind
 
-- **Path**: `cpp/4_CUDA_Libraries/simpleCUFFT/simpleCUFFT.cu`
-- **URL**: <https://github.com/NVIDIA/cuda-samples/blob/master/cpp/4_CUDA_Libraries/simpleCUFFT/simpleCUFFT.cu>
-- **Pattern**: Frequency-domain convolution via cuFFT: forward FFT → complex multiply → inverse FFT. Both simple and advanced plan APIs.
+- **Path**: `cpp/4_CUDA_Libraries/cubDeviceFind/cubDeviceFind.cu`
+- **URL**: <https://github.com/NVIDIA/cuda-samples/blob/master/cpp/4_CUDA_Libraries/cubDeviceFind/cubDeviceFind.cu>
+- **Pattern**: CUB device-wide search primitives introduced in CCCL 3.3 — `cub::DeviceFind::FindIf` (predicate search) and `LowerBound`/`UpperBound` (parallel binary search) — using the standard two-pass temp-storage idiom
 - **Arch**: All
-- **Lines**: ~170
+- **Lines**: ~248
 
 ```cuda
-cufftHandle plan; cufftPlan1d(&plan, N, CUFFT_C2C, 1);
-cufftExecC2C(plan, d_signal, d_signal, CUFFT_FORWARD);  // FFT
-complex_pointwise_multiply<<<grid, block>>>(d_signal, d_filter, N);
-cufftExecC2C(plan, d_signal, d_signal, CUFFT_INVERSE);   // IFFT
+// Two-pass CUB idiom: query temp storage, allocate, then run
+std::size_t temp_bytes = 0;
+cub::DeviceFind::FindIf(nullptr, temp_bytes, d_in.begin(), d_out.begin(), predicate, num_items);
+thrust::device_vector<std::uint8_t> temp(temp_bytes);
+cub::DeviceFind::FindIf(thrust::raw_pointer_cast(temp.data()),
+                        temp_bytes, d_in.begin(), d_out.begin(), predicate, num_items);
 ```
 
-## 6.5 histEqualizationNPP
+## 6.5 cubDeviceSegmentedScan
 
-- **Path**: `cpp/4_CUDA_Libraries/histEqualizationNPP/histEqualizationNPP.cpp`
-- **URL**: <https://github.com/NVIDIA/cuda-samples/blob/master/cpp/4_CUDA_Libraries/histEqualizationNPP/histEqualizationNPP.cpp>
-- **Pattern**: GPU-accelerated image histogram equalization using NPP (NVIDIA Performance Primitives) — demonstrates the complete NPP workflow: compute histogram → build cumulative LUT → apply LUT transform
+- **Path**: `cpp/4_CUDA_Libraries/cubDeviceSegmentedScan/cubDeviceSegmentedScan.cu`
+- **URL**: <https://github.com/NVIDIA/cuda-samples/blob/master/cpp/4_CUDA_Libraries/cubDeviceSegmentedScan/cubDeviceSegmentedScan.cu>
+- **Pattern**: `cub::DeviceSegmentedScan::ExclusiveSum` — per-segment prefix sums over offset-delimited ranges, the primitive behind grouped/windowed reductions (segmented softmax, per-row scan)
 - **Arch**: All
-- **Lines**: ~300
+- **Lines**: ~188
 
-```cpp
-// NPP histogram equalization workflow
-nppiHistogramEvenGetBufferSize_8u_C1R_Ctx(oSizeROI, levelCount, &nDeviceBufferSize, nppStreamCtx);
-cudaMalloc(&pDeviceBuffer, nDeviceBufferSize);
-nppiEvenLevelsHost_32s(levelsHost, levelCount, 0, binCount);
-// Compute histogram on GPU
-nppiHistogramEven_8u_C1R_Ctx(oDeviceSrc.data(), oDeviceSrc.pitch(), oSizeROI,
-                              histDevice, levelCount, 0, binCount,
-                              pDeviceBuffer, nppStreamCtx);
-cudaMemcpy(histHost, histDevice, binCount * sizeof(Npp32s), cudaMemcpyDeviceToHost);
-// Build cumulative LUT on host, upload to device, apply
-cudaMemcpy(lutDevice, lutHost, sizeof(Npp32s) * levelCount, cudaMemcpyHostToDevice);
-nppiLUT_Linear_8u_C1R_Ctx(oDeviceSrc.data(), oDeviceSrc.pitch(),
-                           oDeviceDst.data(), oDeviceDst.pitch(),
-                           oSizeROI, lutDevice, lvlsDevice, nppStreamCtx);
+```cuda
+std::size_t temp_bytes = 0;
+cub::DeviceSegmentedScan::ExclusiveSum(nullptr, temp_bytes, d_in, d_out,
+                                       num_segments, d_offsets, d_offsets + 1, num_items);
+// ... allocate temp, rerun with real pointers
 ```

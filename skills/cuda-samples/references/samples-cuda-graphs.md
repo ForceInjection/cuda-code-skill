@@ -2,11 +2,11 @@
 
 ## 5.1 simpleCudaGraphs
 
-- **Path**: `cpp/3_CUDA_Features/simpleCudaGraphs/simpleCudaGraphs.cu`
-- **URL**: <https://github.com/NVIDIA/cuda-samples/blob/master/cpp/3_CUDA_Features/simpleCudaGraphs/simpleCudaGraphs.cu>
-- **Pattern**: Both Graph API (manual node construction) and Stream Capture API for CUDA Graphs. Graph is instantiated once, launched repeatedly — eliminates per-launch CPU overhead.
+- **Path**: `cpp/3_CUDA_Features/simpleCudaGraphs/simpleCudaGraphs_capture.cu`
+- **URL**: <https://github.com/NVIDIA/cuda-samples/blob/master/cpp/3_CUDA_Features/simpleCudaGraphs/simpleCudaGraphs_capture.cu>
+- **Pattern**: Stream Capture API for CUDA Graphs (v13.4 splits the sample into `_capture.cu` and `_explicit.cu` variants; the explicit Graph API variant is `simpleCudaGraphs_explicit.cu`). Graph is instantiated once, launched repeatedly — eliminates per-launch CPU overhead.
 - **Arch**: All (CUDA 10.0+)
-- **Lines**: ~407
+- **Lines**: ~156 (capture) / ~236 (explicit)
 
 ```cuda
 // Stream Capture approach
