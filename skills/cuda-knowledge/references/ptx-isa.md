@@ -18,6 +18,8 @@
 
 **Complete PTX ISA 9.4 documentation is available locally at `ptx-docs/`**
 
+> New in 9.4 vs 9.3 (sm_107, `spcompress`/`spdecompress`, fabric/CFT ops, packed FP8/FP6/FP4 `add/sub/mul/fma`, `cvt.ue5m3x2`, TMA `.multicast::cluster::32b`, tcgen05 extensions): see the delta summary in `../../cuda-code-generator/references/ptx-isa-9.4-delta.md` or the full notes at `ptx-docs/13-release-notes/13.1-changes-in-ptx-isa-version-9.4.md`.
+
 The documentation has been converted to markdown with:
 - ✅ All tables, code blocks, and formatting preserved
 - ✅ 505 files organized by chapter

@@ -160,5 +160,6 @@ nvcc -O3 -arch=sm_89 -DKERNEL_PROFILE -o kernel_profile solution.cu
 ## References
 
 - Detailed explanations and code templates for optimization strategies → [cuda-optimization-strategies.md](references/cuda-optimization-strategies.md)
+- What PTX ISA 9.4 / CUDA 13.4 added over 9.3 (new instructions, packed FP8 math, TMA multicast, tcgen05 extensions) → [ptx-isa-9.4-delta.md](references/ptx-isa-9.4-delta.md) — consult before using inline PTX newer than the local toolkit guarantees
 - Concrete working code examples for each optimization pattern → [`../cuda-samples/references/`](../cuda-samples/references/) (curated NVIDIA official samples with code snippets, organized by topic; use [`../cuda-samples/SKILL.md`](../cuda-samples/SKILL.md) for the quick reference table and optimization mapping)
 - **MANDATORY REQUIREMENT: When dealing with complex APIs (such as cuBLASLt, Tensor Core, half precision \_\_half, etc.), you MUST first use `grep` or semantic search to consult: (1) the corresponding official API documentation under `../cuda-knowledge/references/` to ensure function signatures and data layout parameters strictly comply with NVIDIA official specifications; and (2) the relevant code patterns in `../cuda-samples/references/` to find working examples of the API in context.**

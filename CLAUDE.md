@@ -233,6 +233,7 @@ skills/
   cuda-code-generator/SKILL.md   # Generates .cu files, must consult cuda-knowledge + cuda-samples
     references/
       cuda-optimization-strategies.md  # Bottleneck → strategy mapping (Block Tiling, Vectorized Load, etc.)
+      ptx-isa-9.4-delta.md              # PTX ISA 9.3→9.4 changes (new instructions, packed FP math, tcgen05)
   ncu-rep-analyzer/SKILL.md      # NCU profiling + bottleneck classification + optimization suggestions
   cuda-debugger/SKILL.md         # Crash diagnosis: compute-sanitizer, cuda-gdb, cuobjdump
   kernel-benchmarker/SKILL.md    # Compile, validate, benchmark via benchmark.py
