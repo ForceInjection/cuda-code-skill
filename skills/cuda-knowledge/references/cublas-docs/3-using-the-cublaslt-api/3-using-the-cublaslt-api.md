@@ -35,7 +35,7 @@ cuBLASLt uses heuristics to pick the most suitable matmul kernel for execution b
 
 For the cases where querying heuristics once and then reusing them is not feasible, cuBLASLt implements a heuristics cache that maps matmul problems to kernels previously selected by heuristics. The heuristics cache uses an LRU-like eviction policy and is thread-safe.
 
-The user can control the heuristics cache capacity with the `CUBLASLT_HEURISTICS_CACHE_CAPACITY` environment variable or with the [cublasLtHeuristicsCacheSetCapacity()](#cublasltheuristicscachesetcapacity) function which has higher precedence. The capacity is measured in number of entries and might be rounded up to the nearest multiple of some factor for performance reasons. Each entry takes about 360 bytes but is subject to change. The default capacity is 8192 entries.
+The user can control the heuristics cache capacity with the `CUBLASLT_HEURISTICS_CACHE_CAPACITY` environment variable or with the [cublasLtHeuristicsCacheSetCapacity()](#cublasltheuristicscachesetcapacity) function which has higher precedence. The capacity is measured in number of entries and might be rounded up to the nearest multiple of some factor for performance reasons. Each entry takes up to 1024 bytes but is subject to change. The default capacity is 8192 entries.
 
 Note
 
@@ -113,13 +113,13 @@ Scaling Mode Support Overview Mode | Supported compute capabilities | Tensor val
 [Outer vector scaling](#outer-vector-scaling-for-fp8-data-types) | 9.0 | `CUDA_R_8F_E4M3` / `CUDA_R_8F_E5M2` | `CUDA_R_32F` | Vector  
 [128-element 1D block scaling](#element-1d-and-128x128-2d-block-scaling-for-fp8-data-types) | 9.0 | `CUDA_R_8F_E4M3` / `CUDA_R_8F_E5M2` | `CUDA_R_32F` | Tensor  
 [128x128-element 2D block scaling](#element-1d-and-128x128-2d-block-scaling-for-fp8-data-types) | 9.0 | `CUDA_R_8F_E4M3` / `CUDA_R_8F_E5M2` | `CUDA_R_32F` | Tensor  
-[32-element 1D block scaling](#d-block-scaling-for-fp8-and-fp4-data-types) | 10.0+ | `CUDA_R_8F_E4M3` / `CUDA_R_8F_E5M2` | `CUDA_R_8F_UE8M0` [2](#ue8m0) | Tiled tensor [4](#tiled)  
+[32-element and 128-element (experimental) 1D block scaling](#d-block-scaling-for-fp8-and-fp4-data-types) | 10.0+ | `CUDA_R_8F_E4M3` / `CUDA_R_8F_E5M2` | `CUDA_R_8F_UE8M0` [2](#ue8m0) | Tiled tensor [4](#tiled), MN x K4 tensor (experimental, compute capabilities 10.x and 11.0 only) [5](#packed)  
 [16-element 1D block scaling](#d-block-scaling-for-fp8-and-fp4-data-types) | 10.0+ | `CUDA_R_4F_E2M1` | `CUDA_R_8F_UE4M3` [3](#ue4m3) | Tiled tensor [4](#tiled)  
 [Experimental: Per-batch Tensorwide scaling](#per-batch-tensorwide-scaling-for-fp8-data-types) | 10.0+ | `CUDA_R_8F_E4M3` / `CUDA_R_8F_E5M2` | `CUDA_R_32F` [1](#fp32) | Array of pointers  
   
 **NOTES:**
 
-1([1](#id17),[2](#id22))
+1([1](#id17),[2](#id23))
     
 
 Scaling factors that have `CUDA_R_32F` data type can be negative and are applied as-is without taking their absolute value first.
@@ -129,15 +129,20 @@ Scaling factors that have `CUDA_R_32F` data type can be negative and are applied
 
 `CUDA_R_8F_UE8M0` is an 8-bit unsigned exponent-only floating data type. For more information see [__nv_fp8_e8m0](https://docs.nvidia.com/cuda/cuda-math-api/cuda_math_api/struct____nv__fp8__e8m0.html).
 
-[3](#id20)
+[3](#id21)
     
 
 `CUDA_R_8F_UE4M3` is an unsigned version of `CUDA_R_E4M3`. The sign bit is ignored, so this enumerant is provided for convenience.
 
-4([1](#id19),[2](#id21))
+4([1](#id19),[2](#id22))
     
 
 See [1D Block Scaling Factors Layout](#d-block-scaling-factors-layout) for more details.
+
+[5](#id20)
+    
+
+See [1D Block Scaling Factors MN x K4 Layout (Experimental)](#d-block-scaling-factors-mn-x-k4-layout-experimental) for more details.
 
 Note
 
@@ -189,11 +194,11 @@ To enable outer vector scaling, the `CUBLASLT_MATMUL_DESC_A_SCALE_MODE` and `CUB
 
 When using this scaling mode, the \\(scale_A\\) and \\(scale_B\\) must be vectors of length \\(M\\) and \\(N\\) respectively.
 
-####  3.1.4.4. 16/32-Element 1D Block Scaling for FP8 and FP4 Data Types 
+####  3.1.4.4. 16/32/128-Element 1D Block Scaling for FP8 and FP4 Data Types 
 
-1D block scaling aims to overcome limitations of having a single scalar to scale a whole tensor. It is described in more details in the [OCP MXFP](https://www.opencompute.org/documents/ocp-microscaling-formats-mx-v1-0-spec-final-pdf) specification, so we give just a brief overview here. Block scaling means that elements within the same 16- or 32-element block of adjacent values are assigned a shared scaling factor.
+1D block scaling aims to overcome limitations of having a single scalar to scale a whole tensor. It is described in more details in the [OCP MXFP](https://www.opencompute.org/documents/ocp-microscaling-formats-mx-v1-0-spec-final-pdf) specification, so we give just a brief overview here. Block scaling means that elements within the same 16- or 32-element block of adjacent values are assigned a shared scaling factor. On GPUs with compute capabilities 10.x and 11.0, cuBLAS also supports an experimental mode in which a shared scaling factors applies to a 128-element block.
 
-Currently, block scaling is supported for FP8-precision and FP4-precision tensors and mixing precisions is not supported. To enable block scaling, the `CUBLASLT_MATMUL_DESC_{X}_SCALE_MODE` attributes (here `X` stands for `A`, `B`, `C`, `DOUT`, or `EPILOGUE_AUX`; see [cublasLtMatmulDescAttributes_t](#cublasltmatmuldescattributes-t)) must be set to `CUBLASLT_MATMUL_MATRIX_SCALE_VEC32_UE8M0` for all FP8-precision tensors or to `CUBLASLT_MATMUL_MATRIX_SCALE_VEC16_UE4M3` for all FP4-precision tensors.
+Currently, block scaling is supported for FP8-precision and FP4-precision tensors and mixing precisions is not supported. To enable block scaling, the `CUBLASLT_MATMUL_DESC_{X}_SCALE_MODE` attributes (here `X` stands for `A`, `B`, `C`, `DOUT`, or `EPILOGUE_AUX`; see [cublasLtMatmulDescAttributes_t](#cublasltmatmuldescattributes-t)) must be set to `CUBLASLT_MATMUL_MATRIX_SCALE_VEC32_UE8M0` for all FP8-precision tensors or to `CUBLASLT_MATMUL_MATRIX_SCALE_VEC16_UE4M3` for all FP4-precision tensors. The experimental scaling modes `CUBLASLT_MATMUL_MATRIX_SCALE_VEC32_MN_K4_UE8M0` and `CUBLASLT_MATMUL_MATRIX_SCALE_VEC128_MN_K4_UE8M0` that use alternative scaling factors layout are supported for `A` and `B` FP8-precision tensors on GPUs with compute capabilities 10.x.
 
 With block scaling, the matmul operation in cuBLAS is defined in the following way (assuming, for exposition, that all tensors are using a narrow precision). We loosely follow the OCP MXFP specification notation.
 
@@ -317,9 +322,17 @@ Note
 
 Note that when tensor dimensions are not multiples of the tile size above, it is necessary to still allocate full tile for storage and fill out of bounds values with zeroes. Moreover, when writing output scaling factors, kernels may write additional zeroes, so it is best to not make any assuptions regarding the persistence of out of bounds values.
 
+#####  3.1.4.4.3. 1D Block Scaling Factors MN x K4 Layout (Experimental) 
+
+This layout is used both for `CUBLASLT_MATMUL_MATRIX_SCALE_VEC32_MN_K4_UE8M0` and `CUBLASLT_MATMUL_MATRIX_SCALE_VEC128_MN_K4_UE8M0` scaling modes that apply to `A` and `B` tensor only. Here scaling factors are first ‘packed’ in groups of 4, which are then stored in M- or N-major manner. Padding is added whenever the major dimension is not divisible by 4.
+
+The following figure shows how scaling factors are laid out in memory. The offset in memory is increasing from left to right, and then from top to bottom. Here \\(MN\\) denotes \\(M\\) for the `A` tensor, and \\(N\\) for the `B` tensor, \\(P = \lceil MN / 4 \rceil \times 4\\), and \\(SFK = \lceil K / 32 \rceil\\) for the `CUBLASLT_MATMUL_MATRIX_SCALE_VEC32_MN_K4_UE8M0` mode and \\(SFK = \lceil K / 128 \rceil\\) for `CUBLASLT_MATMUL_MATRIX_SCALE_VEC128_MN_K4_UE8M0`.
+
+[![_images/cublasLt_scaling_factors_layout_mn_k4.png](https://docs.nvidia.com/cuda/cublas/_images/cublasLt_scaling_factors_layout_mn_k4.png)](_images/cublasLt_scaling_factors_layout_mn_k4.png)
+
 ####  3.1.4.5. 128-element 1D and 128x128 2D Block Scaling For FP8 Data Types 
 
-These two scaling modes apply principles of the scaling approach described [16/32-Element 1D Block Scaling for FP8 and FP4 Data Types](#d-block-scaling-for-fp8-and-fp4-data-types) to the Hopper GPU architecture. However, here the scaling data type is `CUDA_R_32F`, and different scaling modes can be used for \\(A\\) and \\(B\\), and the only supported precisions for \\(D\\) are `CUDA_R_16F`, `CUDA_R_16BF`, and `CUDA_R_32F`.
+These two scaling modes apply principles of the scaling approach described [16/32/128-Element 1D Block Scaling for FP8 and FP4 Data Types](#d-block-scaling-for-fp8-and-fp4-data-types) to the Hopper GPU architecture. However, here the scaling data type is `CUDA_R_32F`, and different scaling modes can be used for \\(A\\) and \\(B\\), and the only supported precisions for \\(D\\) are `CUDA_R_16F`, `CUDA_R_16BF`, and `CUDA_R_32F`.
 
 To enable this scaling mode, the `CUBLASLT_MATMUL_DESC_{X}_SCALE_MODE` attributes (here `X` stands for `A` or `B`), must be set to `CUBLASLT_MATMUL_MATRIX_SCALE_VEC128_32F` or `CUBLASLT_MATMUL_MATRIX_SCALE_BLK128x128_32F`, while all the other scaling modes must not be modified. The following table shows supported combinations:
 
@@ -330,11 +343,11 @@ CUBLASLT_MATMUL_DESC_A_SCALE_MODE | CUBLASLT_MATMUL_DESC_B_SCALE_MODE | Supporte
 `CUBLASLT_MATMUL_MATRIX_SCALE_BLK128x128_32F` | `CUBLASLT_MATMUL_MATRIX_SCALE_VEC128_32F` | Yes  
 `CUBLASLT_MATMUL_MATRIX_SCALE_BLK128x128_32F` | `CUBLASLT_MATMUL_MATRIX_SCALE_BLK128x128_32F` | No  
   
-Using the notation from the [16/32-Element 1D Block Scaling for FP8 and FP4 Data Types](#d-block-scaling-for-fp8-and-fp4-data-types), we can define sequences of scaled blocks for the \\(i\\)-th row of \\(A\\) in the following way:
+Using the notation from the [16/32/128-Element 1D Block Scaling for FP8 and FP4 Data Types](#d-block-scaling-for-fp8-and-fp4-data-types), we can define sequences of scaled blocks for the \\(i\\)-th row of \\(A\\) in the following way:
 
 \\[\begin{split}L & = \lceil \frac{K}{128} \rceil, \\\ A^{128}_i & = \left\\{{scale_A}_{i,b}, \left[A_{i,(b-1)128+l}\right]_{l=1}^{128}\right\\}_{b=1}^L, \text{(this is the 128-element 1D block scaling)} \\\ \\\ p & = \lceil \frac{i}{128} \rceil, \\\ A^{128 \times 128}_i & = \left\\{{scale_A}_{p,b}, \left[A_{i,(b-1)128+l}\right]_{l=1}^{128}\right\\}_{b=1}^L. \text{(this is the 128x128-element 2D block scaling)} \\\\\end{split}\\]
 
-Definitions for \\(B\\) are similar. The matmul is then defined as in [16/32-Element 1D Block Scaling for FP8 and FP4 Data Types](#d-block-scaling-for-fp8-and-fp4-data-types) with the notable difference that when using the 2D block scaling a single scaling factor is used for the whole 128x128 block of elements.
+Definitions for \\(B\\) are similar. The matmul is then defined as in [16/32/128-Element 1D Block Scaling for FP8 and FP4 Data Types](#d-block-scaling-for-fp8-and-fp4-data-types) with the notable difference that when using the 2D block scaling a single scaling factor is used for the whole 128x128 block of elements.
 
 #####  3.1.4.5.1. Scaling factors layouts 
 
@@ -450,8 +463,8 @@ Value | Description
 `CUBLASLT_EPILOGUE_DRELU_BGRAD = CUBLASLT_EPILOGUE_DRELU | 16` | Apply independently ReLu and Bias gradient to matmul output. Store ReLu gradient in the output matrix, and Bias gradient in the bias buffer (see `CUBLASLT_MATMUL_DESC_BIAS_POINTER`). This epilogue mode requires an extra input, see `CUBLASLT_MATMUL_DESC_EPILOGUE_AUX_POINTER` of [cublasLtMatmulDescAttributes_t](#cublasltmatmuldescattributes-t).  
 `CUBLASLT_EPILOGUE_GELU = 32` | Apply GELU point-wise transform to the results (`x := GELU(x)`).  
 `CUBLASLT_EPILOGUE_GELU_AUX = CUBLASLT_EPILOGUE_GELU | 128` | Apply GELU point-wise transform to the results (`x := GELU(x)`). This epilogue mode outputs GELU input as a separate matrix (useful for training). See `CUBLASLT_MATMUL_DESC_EPILOGUE_AUX_POINTER` of [cublasLtMatmulDescAttributes_t](#cublasltmatmuldescattributes-t).  
-`CUBLASLT_EPILOGUE_GELU_BIAS = CUBLASLT_EPILOGUE_GELU | CUBLASLT_EPILOGUE_BIAS` | Apply Bias and then GELU transform [5](#gelu).  
-`CUBLASLT_EPILOGUE_GELU_AUX_BIAS = CUBLASLT_EPILOGUE_GELU_AUX | CUBLASLT_EPILOGUE_BIAS` | Apply Bias and then GELU transform [5](#gelu). This epilogue mode outputs GELU input as a separate matrix (useful for training). See `CUBLASLT_MATMUL_DESC_EPILOGUE_AUX_POINTER` of [cublasLtMatmulDescAttributes_t](#cublasltmatmuldescattributes-t).  
+`CUBLASLT_EPILOGUE_GELU_BIAS = CUBLASLT_EPILOGUE_GELU | CUBLASLT_EPILOGUE_BIAS` | Apply Bias and then GELU transform [6](#gelu).  
+`CUBLASLT_EPILOGUE_GELU_AUX_BIAS = CUBLASLT_EPILOGUE_GELU_AUX | CUBLASLT_EPILOGUE_BIAS` | Apply Bias and then GELU transform [6](#gelu). This epilogue mode outputs GELU input as a separate matrix (useful for training). See `CUBLASLT_MATMUL_DESC_EPILOGUE_AUX_POINTER` of [cublasLtMatmulDescAttributes_t](#cublasltmatmuldescattributes-t).  
 `CUBLASLT_EPILOGUE_DGELU = 64 | 128` | Apply GELU gradient to matmul output. Store GELU gradient in the output matrix. This epilogue mode requires an extra input, see `CUBLASLT_MATMUL_DESC_EPILOGUE_AUX_POINTER` of [cublasLtMatmulDescAttributes_t](#cublasltmatmuldescattributes-t).  
 `CUBLASLT_EPILOGUE_DGELU_BGRAD = CUBLASLT_EPILOGUE_DGELU | 16` | Apply independently GELU and Bias gradient to matmul output. Store GELU gradient in the output matrix, and Bias gradient in the bias buffer (see `CUBLASLT_MATMUL_DESC_BIAS_POINTER`). This epilogue mode requires an extra input, see `CUBLASLT_MATMUL_DESC_EPILOGUE_AUX_POINTER` of [cublasLtMatmulDescAttributes_t](#cublasltmatmuldescattributes-t).  
 `CUBLASLT_EPILOGUE_BGRADA = 256` | Apply Bias gradient to the input matrix A. The bias size corresponds to the number of rows of the matrix D. The reduction happens over the GEMM’s “k” dimension. Store Bias gradient in the bias buffer, see `CUBLASLT_MATMUL_DESC_BIAS_POINTER` of [cublasLtMatmulDescAttributes_t](#cublasltmatmuldescattributes-t).  
@@ -459,7 +472,7 @@ Value | Description
   
 **NOTES:**
 
-5([1](#id26),[2](#id27))
+6([1](#id27),[2](#id28))
     
 
 GELU (Gaussian Error Linear Unit) is approximated by: \\({0.5}x\left( 1 + \text{tanh}\left( \sqrt{2/\pi}\left( x + {0.044715}x^{3} \right) \right) \right)\\)
@@ -922,6 +935,8 @@ Value | Description
 `CUBLASLT_MATMUL_MATRIX_SCALE_SCALAR_32F` | Scaling factors are single-precision scalars applied to the whole tensors (this mode is the default for fp8). This is the only value valid for `CUBLASLT_MATMUL_DESC_D_SCALE_MODE` when the D tensor uses a narrow precision data type.  
 `CUBLASLT_MATMUL_MATRIX_SCALE_VEC16_UE4M3` | Scaling factors are tensors that contain a dedicated scaling factor stored as an 8-bit `CUDA_R_8F_UE4M3` value for each 16-element block in the innermost dimension of the corresponding data tensor.  
 `CUBLASLT_MATMUL_MATRIX_SCALE_VEC32_UE8M0` | Scaling factors are tensors that contain a dedicated scaling factor stored as an 8-bit `CUDA_R_8F_UE8M0` value for each 32-element block in the innermost dimension of the corresponding data tensor.  
+`CUBLASLT_MATMUL_MATRIX_SCALE_VEC32_MN_K4_UE8M0` | Same as above but using an alternative MN-major layout with 4 elements packed along the K dimension. See [1D Block Scaling Factors MN x K4 Layout (Experimental)](#d-block-scaling-factors-mn-x-k4-layout-experimental) for more details.  
+`CUBLASLT_MATMUL_MATRIX_SCALE_VEC128_MN_K4_UE8M0` | Same as above but a single scaling factor is used for a 128-element block.  
 `CUBLASLT_MATMUL_MATRIX_SCALE_OUTER_VEC_32F` | Scaling factors are vectors of CUDA_R_32F values. This mode is only applicable to matrices A and B, in which case the vectors are expected to have M and N elements respectively, and each (i, j)-th element of product of A and B is multiplied by i-th element of A scale and j-th element of B scale.  
 `CUBLASLT_MATMUL_MATRIX_SCALE_VEC128_32F` | Scaling factors are tensors that contain a dedicated CUDA_R_32F scaling factor for each 128-element block in the innermost dimension of the corresponding data tensor.  
 `CUBLASLT_MATMUL_MATRIX_SCALE_BLK128x128_32F` | Scaling factors are tensors that contain a dedicated CUDA_R_32F scaling factor for each 128x128-element block in the the corresponding data tensor.  
@@ -1319,23 +1334,23 @@ The `workspace` pointer must be aligned to at least a multiple of 256 bytes. The
 
 [cublasLtMatmul()](#cublasltmatmul) supports the following computeType, scaleType, Atype/Btype, and Ctype. Footnotes can be found at the end of this section.
 
-Table 1. When A, B, C, and D are Regular Column- or Row-major Matrices computeType | scaleType | Atype/Btype | Ctype | Bias Type [6](#epi)  
+Table 1. When A, B, C, and D are Regular Column- or Row-major Matrices computeType | scaleType | Atype/Btype | Ctype | Bias Type [7](#epi)  
 ---|---|---|---|---  
-`CUBLAS_COMPUTE_16F` or `CUBLAS_COMPUTE_16F_PEDANTIC` | `CUDA_R_16F` | `CUDA_R_16F` | `CUDA_R_16F` | `CUDA_R_16F` [6](#epi)  
+`CUBLAS_COMPUTE_16F` or `CUBLAS_COMPUTE_16F_PEDANTIC` | `CUDA_R_16F` | `CUDA_R_16F` | `CUDA_R_16F` | `CUDA_R_16F` [7](#epi)  
 `CUBLAS_COMPUTE_32I` or `CUBLAS_COMPUTE_32I_PEDANTIC` | `CUDA_R_32I` | `CUDA_R_8I` | `CUDA_R_32I` | Epilogue is not supported.  
 `CUDA_R_32F` | `CUDA_R_8I` | `CUDA_R_8I` | Epilogue is not supported.  
-`CUBLAS_COMPUTE_32F` or `CUBLAS_COMPUTE_32F_PEDANTIC` | `CUDA_R_32F` | `CUDA_R_16BF` | `CUDA_R_16BF` | `CUDA_R_16BF` [6](#epi)  
-`CUDA_R_16F` | `CUDA_R_16F` | `CUDA_R_16F` [6](#epi)  
+`CUBLAS_COMPUTE_32F` or `CUBLAS_COMPUTE_32F_PEDANTIC` | `CUDA_R_32F` | `CUDA_R_16BF` | `CUDA_R_16BF` | `CUDA_R_16BF` [7](#epi)  
+`CUDA_R_16F` | `CUDA_R_16F` | `CUDA_R_16F` [7](#epi)  
 `CUDA_R_8I` | `CUDA_R_32F` | Epilogue is not supported.  
-`CUDA_R_16BF` | `CUDA_R_32F` | `CUDA_R_32F` [6](#epi)  
-`CUDA_R_16F` | `CUDA_R_32F` | `CUDA_R_32F` [6](#epi)  
-`CUDA_R_32F` | `CUDA_R_32F` | `CUDA_R_32F` [6](#epi)  
-`CUDA_C_32F` [7](#herm) | `CUDA_C_8I` [7](#herm) | `CUDA_C_32F` [7](#herm) | Epilogue is not supported.  
-`CUDA_C_32F` [7](#herm) | `CUDA_C_32F` [7](#herm)  
-`CUBLAS_COMPUTE_32F_FAST_16F` or `CUBLAS_COMPUTE_32F_FAST_16BF` or `CUBLAS_COMPUTE_32F_FAST_TF32` or `CUBLAS_COMPUTE_32F_EMULATED_16BFX9` | `CUDA_R_32F` | `CUDA_R_32F` | `CUDA_R_32F` | `CUDA_R_32F` [6](#epi)  
-`CUDA_C_32F` [7](#herm) | `CUDA_C_32F` [7](#herm) | `CUDA_C_32F` [7](#herm) | Epilogue is not supported.  
-`CUBLAS_COMPUTE_64F` or `CUBLAS_COMPUTE_64F_PEDANTIC` or `CUBLAS_COMPUTE_64F_EMULATED_FIXEDPOINT` | `CUDA_R_64F` | `CUDA_R_64F` | `CUDA_R_64F` | `CUDA_R_64F` [6](#epi)  
-`CUDA_C_64F` [7](#herm) | `CUDA_C_64F` [7](#herm) | `CUDA_C_64F` [7](#herm) | Epilogue is not supported.  
+`CUDA_R_16BF` | `CUDA_R_32F` | `CUDA_R_32F` [7](#epi)  
+`CUDA_R_16F` | `CUDA_R_32F` | `CUDA_R_32F` [7](#epi)  
+`CUDA_R_32F` | `CUDA_R_32F` | `CUDA_R_32F` [7](#epi)  
+`CUDA_C_32F` [8](#herm) | `CUDA_C_8I` [8](#herm) | `CUDA_C_32F` [8](#herm) | Epilogue is not supported.  
+`CUDA_C_32F` [8](#herm) | `CUDA_C_32F` [8](#herm)  
+`CUBLAS_COMPUTE_32F_FAST_16F` or `CUBLAS_COMPUTE_32F_FAST_16BF` or `CUBLAS_COMPUTE_32F_FAST_TF32` or `CUBLAS_COMPUTE_32F_EMULATED_16BFX9` | `CUDA_R_32F` | `CUDA_R_32F` | `CUDA_R_32F` | `CUDA_R_32F` [7](#epi)  
+`CUDA_C_32F` [8](#herm) | `CUDA_C_32F` [8](#herm) | `CUDA_C_32F` [8](#herm) | Epilogue is not supported.  
+`CUBLAS_COMPUTE_64F` or `CUBLAS_COMPUTE_64F_PEDANTIC` or `CUBLAS_COMPUTE_64F_EMULATED_FIXEDPOINT` | `CUDA_R_64F` | `CUDA_R_64F` | `CUDA_R_64F` | `CUDA_R_64F` [7](#epi)  
+`CUDA_C_64F` [8](#herm) | `CUDA_C_64F` [8](#herm) | `CUDA_C_64F` [8](#herm) | Epilogue is not supported.  
   
 To use IMMA kernels, one of the following sets of requirements, with the first being the preferred one, must be met:
 
@@ -1386,25 +1401,25 @@ See the table below when using FP8 kernels:
 
 Table 3. When A, B, C, and D Use Layouts for FP8 AType | BType | CType | DType | Bias Type  
 ---|---|---|---|---  
-`CUDA_R_8F_E4M3` | `CUDA_R_8F_E4M3` | `CUDA_R_16BF` | `CUDA_R_16BF` | `CUDA_R_16BF` [6](#epi)  
-`CUDA_R_8F_E4M3` [8](#sc) | `CUDA_R_16BF` [6](#epi)  
-`CUDA_R_16F` | `CUDA_R_16F` | `CUDA_R_16F` [6](#epi)  
-`CUDA_R_8F_E4M3` [8](#sc) | `CUDA_R_16F` [6](#epi)  
-`CUDA_R_32F` | `CUDA_R_32F` | `CUDA_R_16BF` [6](#epi)  
-`CUDA_R_8F_E5M2` | `CUDA_R_16BF` | `CUDA_R_16BF` | `CUDA_R_16BF` [6](#epi)  
-`CUDA_R_8F_E4M3` [8](#sc) | `CUDA_R_16BF` [6](#epi)  
-`CUDA_R_8F_E5M2` [8](#sc) | `CUDA_R_16BF` [6](#epi)  
-`CUDA_R_16F` | `CUDA_R_16F` | `CUDA_R_16F` [6](#epi)  
-`CUDA_R_8F_E4M3` [8](#sc) | `CUDA_R_16F` [6](#epi)  
-`CUDA_R_8F_E5M2` [8](#sc) | `CUDA_R_16F` [6](#epi)  
-`CUDA_R_32F` | `CUDA_R_32F` | `CUDA_R_16BF` [6](#epi)  
-`CUDA_R_8F_E5M2` | `CUDA_R_8F_E4M3` | `CUDA_R_16BF` | `CUDA_R_16BF` | `CUDA_R_16BF` [6](#epi)  
-`CUDA_R_8F_E4M3` [8](#sc) | `CUDA_R_16BF` [6](#epi)  
-`CUDA_R_8F_E5M2` [8](#sc) | `CUDA_R_16BF` [6](#epi)  
-`CUDA_R_16F` | `CUDA_R_16F` | `CUDA_R_16F` [6](#epi)  
-`CUDA_R_8F_E4M3` [8](#sc) | `CUDA_R_16F` [6](#epi)  
-`CUDA_R_8F_E5M2` [8](#sc) | `CUDA_R_16F` [6](#epi)  
-`CUDA_R_32F` | `CUDA_R_32F` | `CUDA_R_16BF` [6](#epi)  
+`CUDA_R_8F_E4M3` | `CUDA_R_8F_E4M3` | `CUDA_R_16BF` | `CUDA_R_16BF` | `CUDA_R_16BF` [7](#epi)  
+`CUDA_R_8F_E4M3` [9](#sc) | `CUDA_R_16BF` [7](#epi)  
+`CUDA_R_16F` | `CUDA_R_16F` | `CUDA_R_16F` [7](#epi)  
+`CUDA_R_8F_E4M3` [9](#sc) | `CUDA_R_16F` [7](#epi)  
+`CUDA_R_32F` | `CUDA_R_32F` | `CUDA_R_16BF` [7](#epi)  
+`CUDA_R_8F_E5M2` | `CUDA_R_16BF` | `CUDA_R_16BF` | `CUDA_R_16BF` [7](#epi)  
+`CUDA_R_8F_E4M3` [9](#sc) | `CUDA_R_16BF` [7](#epi)  
+`CUDA_R_8F_E5M2` [9](#sc) | `CUDA_R_16BF` [7](#epi)  
+`CUDA_R_16F` | `CUDA_R_16F` | `CUDA_R_16F` [7](#epi)  
+`CUDA_R_8F_E4M3` [9](#sc) | `CUDA_R_16F` [7](#epi)  
+`CUDA_R_8F_E5M2` [9](#sc) | `CUDA_R_16F` [7](#epi)  
+`CUDA_R_32F` | `CUDA_R_32F` | `CUDA_R_16BF` [7](#epi)  
+`CUDA_R_8F_E5M2` | `CUDA_R_8F_E4M3` | `CUDA_R_16BF` | `CUDA_R_16BF` | `CUDA_R_16BF` [7](#epi)  
+`CUDA_R_8F_E4M3` [9](#sc) | `CUDA_R_16BF` [7](#epi)  
+`CUDA_R_8F_E5M2` [9](#sc) | `CUDA_R_16BF` [7](#epi)  
+`CUDA_R_16F` | `CUDA_R_16F` | `CUDA_R_16F` [7](#epi)  
+`CUDA_R_8F_E4M3` [9](#sc) | `CUDA_R_16F` [7](#epi)  
+`CUDA_R_8F_E5M2` [9](#sc) | `CUDA_R_16F` [7](#epi)  
+`CUDA_R_32F` | `CUDA_R_32F` | `CUDA_R_16BF` [7](#epi)  
   
 To use block-scaled FP4 kernels, the following set of requirements must be satisfied:
 
@@ -1421,20 +1436,20 @@ To use block-scaled FP4 kernels, the following set of requirements must be satis
 
 Table 4. When A, B, C, and D Use Layouts for FP4 AType | BType | CType | DType | Bias Type  
 ---|---|---|---|---  
-`CUDA_R_4F_E2M1` | `CUDA_R_4F_E2M1` | `CUDA_R_16BF` | `CUDA_R_16BF` | `CUDA_R_16BF` [6](#epi)  
-`CUDA_R_4F_E2M1` | `CUDA_R_16BF` [6](#epi)  
-`CUDA_R_16F` | `CUDA_R_16F` | `CUDA_R_16F` [6](#epi)  
-`CUDA_R_4F_E2M1` | `CUDA_R_16F` [6](#epi)  
-`CUDA_R_32F` | `CUDA_R_32F` | `CUDA_R_16BF` [6](#epi)  
+`CUDA_R_4F_E2M1` | `CUDA_R_4F_E2M1` | `CUDA_R_16BF` | `CUDA_R_16BF` | `CUDA_R_16BF` [7](#epi)  
+`CUDA_R_4F_E2M1` | `CUDA_R_16BF` [7](#epi)  
+`CUDA_R_16F` | `CUDA_R_16F` | `CUDA_R_16F` [7](#epi)  
+`CUDA_R_4F_E2M1` | `CUDA_R_16F` [7](#epi)  
+`CUDA_R_32F` | `CUDA_R_32F` | `CUDA_R_16BF` [7](#epi)  
   
 When A,B,C,D are planar-complex matrices (`CUBLASLT_MATRIX_LAYOUT_PLANE_OFFSET != 0`, see [cublasLtMatrixLayoutAttribute_t](#cublasltmatrixlayoutattribute-t)) to make use of mixed precision tensor core acceleration, the following set of requirements must be satisfied:
 
 Table 5. When A, B, C, and D are Planar-Complex Matrices computeType | scaleType | Atype/Btype | Ctype  
 ---|---|---|---  
-`CUBLAS_COMPUTE_32F` | `CUDA_C_32F` | `CUDA_C_16F` [7](#herm) | `CUDA_C_16F` [7](#herm)  
-`CUDA_C_32F` [7](#herm)  
-`CUDA_C_16BF` [7](#herm) | `CUDA_C_16BF` [7](#herm)  
-`CUDA_C_32F` [7](#herm)  
+`CUBLAS_COMPUTE_32F` | `CUDA_C_32F` | `CUDA_C_16F` [8](#herm) | `CUDA_C_16F` [8](#herm)  
+`CUDA_C_32F` [8](#herm)  
+`CUDA_C_16BF` [8](#herm) | `CUDA_C_16BF` [8](#herm)  
+`CUDA_C_32F` [8](#herm)  
   
 Experimental: To use [cublasLtMatmul()](#cublasltmatmul) with grouped matrices, the following set of requirements must be satisfied:
 
@@ -1456,35 +1471,35 @@ Experimental: To use [cublasLtMatmul()](#cublasltmatmul) with grouped matrices, 
 
   * On GPUs with compute capability 10.x and 11.0:
 
->     * The scale mode of matrices `A`, `B` must be `CUBLASLT_MATMUL_MATRIX_SCALE_SCALAR_32F`, `CUBLASLT_MATMUL_MATRIX_SCALE_VEC32_UE8M0`, `CUBLASLT_MATMUL_MATRIX_SCALE_PER_BATCH_SCALAR_32F` (for FP8 tensors), or `CUBLASLT_MATMUL_MATRIX_SCALE_VEC16_UE4M3` (for FP4 tensors)
+>     * The scale mode of matrices `A`, `B` must be `CUBLASLT_MATMUL_MATRIX_SCALE_SCALAR_32F`, `CUBLASLT_MATMUL_MATRIX_SCALE_VEC32_UE8M0`, `CUBLASLT_MATMUL_MATRIX_SCALE_VEC32_MN_K4_UE8M0`, `CUBLASLT_MATMUL_MATRIX_SCALE_VEC128_MN_K4_UE8M0`, `CUBLASLT_MATMUL_MATRIX_SCALE_PER_BATCH_SCALAR_32F` (for FP8 tensors), or `CUBLASLT_MATMUL_MATRIX_SCALE_VEC16_UE4M3` (for FP4 tensors)
 > 
 >     * The epilogue must be `CUBLASLT_EPILOGUE_DEFAULT` or `CUBLASLT_EPILOGUE_BIAS`
 
 
 Table 6. When A, B, C, and D are Regular Column- or Row-major Matrices AType | BType | CType | DType | Bias Type  
 ---|---|---|---|---  
-`CUDA_R_8F_E4M3` | `CUDA_R_8F_E4M3` | `CUDA_R_16BF` | `CUDA_R_16BF` | `CUDA_R_16BF` [6](#epi)  
-`CUDA_R_8F_E4M3` [8](#sc) | `CUDA_R_16BF` [6](#epi)  
-`CUDA_R_16F` | `CUDA_R_16F` | `CUDA_R_16F` [6](#epi)  
-`CUDA_R_8F_E4M3` [8](#sc) | `CUDA_R_16F` [6](#epi)  
-`CUDA_R_32F` | `CUDA_R_32F` | `CUDA_R_16BF` [6](#epi)  
-`CUDA_R_8F_E5M2` | `CUDA_R_16BF` | `CUDA_R_16BF` | `CUDA_R_16BF` [6](#epi)  
-`CUDA_R_8F_E4M3` [8](#sc) | `CUDA_R_16BF` [6](#epi)  
-`CUDA_R_8F_E5M2` [8](#sc) | `CUDA_R_16BF` [6](#epi)  
-`CUDA_R_16F` | `CUDA_R_16F` | `CUDA_R_16F` [6](#epi)  
-`CUDA_R_8F_E4M3` [8](#sc) | `CUDA_R_16F` [6](#epi)  
-`CUDA_R_8F_E5M2` [8](#sc) | `CUDA_R_16F` [6](#epi)  
-`CUDA_R_32F` | `CUDA_R_32F` | `CUDA_R_16BF` [6](#epi)  
-`CUDA_R_8F_E5M2` | `CUDA_R_8F_E4M3` | `CUDA_R_16BF` | `CUDA_R_16BF` | `CUDA_R_16BF` [6](#epi)  
-`CUDA_R_8F_E4M3` [8](#sc) | `CUDA_R_16BF` [6](#epi)  
-`CUDA_R_8F_E5M2` [8](#sc) | `CUDA_R_16BF` [6](#epi)  
-`CUDA_R_16F` | `CUDA_R_16F` | `CUDA_R_16F` [6](#epi)  
-`CUDA_R_8F_E4M3` [8](#sc) | `CUDA_R_16F` [6](#epi)  
-`CUDA_R_8F_E5M2` [8](#sc) | `CUDA_R_16F` [6](#epi)  
-`CUDA_R_32F` | `CUDA_R_32F` | `CUDA_R_16BF` [6](#epi)  
-`CUDA_R_4F_E2M1` | `CUDA_R_4F_E2M1` | `CUDA_R_16BF` | `CUDA_R_16BF` | `CUDA_R_16BF` [6](#epi)  
-`CUDA_R_16F` | `CUDA_R_16F` | `CUDA_R_16F` [6](#epi)  
-`CUDA_R_32F` | `CUDA_R_32F` | `CUDA_R_16BF` [6](#epi)  
+`CUDA_R_8F_E4M3` | `CUDA_R_8F_E4M3` | `CUDA_R_16BF` | `CUDA_R_16BF` | `CUDA_R_16BF` [7](#epi)  
+`CUDA_R_8F_E4M3` [9](#sc) | `CUDA_R_16BF` [7](#epi)  
+`CUDA_R_16F` | `CUDA_R_16F` | `CUDA_R_16F` [7](#epi)  
+`CUDA_R_8F_E4M3` [9](#sc) | `CUDA_R_16F` [7](#epi)  
+`CUDA_R_32F` | `CUDA_R_32F` | `CUDA_R_16BF` [7](#epi)  
+`CUDA_R_8F_E5M2` | `CUDA_R_16BF` | `CUDA_R_16BF` | `CUDA_R_16BF` [7](#epi)  
+`CUDA_R_8F_E4M3` [9](#sc) | `CUDA_R_16BF` [7](#epi)  
+`CUDA_R_8F_E5M2` [9](#sc) | `CUDA_R_16BF` [7](#epi)  
+`CUDA_R_16F` | `CUDA_R_16F` | `CUDA_R_16F` [7](#epi)  
+`CUDA_R_8F_E4M3` [9](#sc) | `CUDA_R_16F` [7](#epi)  
+`CUDA_R_8F_E5M2` [9](#sc) | `CUDA_R_16F` [7](#epi)  
+`CUDA_R_32F` | `CUDA_R_32F` | `CUDA_R_16BF` [7](#epi)  
+`CUDA_R_8F_E5M2` | `CUDA_R_8F_E4M3` | `CUDA_R_16BF` | `CUDA_R_16BF` | `CUDA_R_16BF` [7](#epi)  
+`CUDA_R_8F_E4M3` [9](#sc) | `CUDA_R_16BF` [7](#epi)  
+`CUDA_R_8F_E5M2` [9](#sc) | `CUDA_R_16BF` [7](#epi)  
+`CUDA_R_16F` | `CUDA_R_16F` | `CUDA_R_16F` [7](#epi)  
+`CUDA_R_8F_E4M3` [9](#sc) | `CUDA_R_16F` [7](#epi)  
+`CUDA_R_8F_E5M2` [9](#sc) | `CUDA_R_16F` [7](#epi)  
+`CUDA_R_32F` | `CUDA_R_32F` | `CUDA_R_16BF` [7](#epi)  
+`CUDA_R_4F_E2M1` | `CUDA_R_4F_E2M1` | `CUDA_R_16BF` | `CUDA_R_16BF` | `CUDA_R_16BF` [7](#epi)  
+`CUDA_R_16F` | `CUDA_R_16F` | `CUDA_R_16F` [7](#epi)  
+`CUDA_R_32F` | `CUDA_R_32F` | `CUDA_R_16BF` [7](#epi)  
   
 Note
 
@@ -1492,17 +1507,17 @@ Because the shape information for the matrices is only available on the GPU (see
 
 **NOTES:**
 
-6([1](#id28),[2](#id29),[3](#id30),[4](#id31),[5](#id32),[6](#id33),[7](#id34),[8](#id40),[9](#id44),[10](#id48),[11](#id50),[12](#id51),[13](#id53),[14](#id54),[15](#id55),[16](#id57),[17](#id59),[18](#id60),[19](#id62),[20](#id64),[21](#id65),[22](#id66),[23](#id68),[24](#id70),[25](#id71),[26](#id73),[27](#id75),[28](#id76),[29](#id77),[30](#id78),[31](#id79),[32](#id80),[33](#id81),[34](#id88),[35](#id90),[36](#id91),[37](#id93),[38](#id94),[39](#id95),[40](#id97),[41](#id99),[42](#id100),[43](#id102),[44](#id104),[45](#id105),[46](#id106),[47](#id108),[48](#id110),[49](#id111),[50](#id113),[51](#id115),[52](#id116),[53](#id117),[54](#id118),[55](#id119))
+7([1](#id29),[2](#id30),[3](#id31),[4](#id32),[5](#id33),[6](#id34),[7](#id35),[8](#id41),[9](#id45),[10](#id49),[11](#id51),[12](#id52),[13](#id54),[14](#id55),[15](#id56),[16](#id58),[17](#id60),[18](#id61),[19](#id63),[20](#id65),[21](#id66),[22](#id67),[23](#id69),[24](#id71),[25](#id72),[26](#id74),[27](#id76),[28](#id77),[29](#id78),[30](#id79),[31](#id80),[32](#id81),[33](#id82),[34](#id89),[35](#id91),[36](#id92),[37](#id94),[38](#id95),[39](#id96),[40](#id98),[41](#id100),[42](#id101),[43](#id103),[44](#id105),[45](#id106),[46](#id107),[47](#id109),[48](#id111),[49](#id112),[50](#id114),[51](#id116),[52](#id117),[53](#id118),[54](#id119),[55](#id120))
     
 
 Epilogue modes that combine ReLU, dReLu, GELU, or dGELU with Bias (see `CUBLASLT_MATMUL_DESC_EPILOGUE` in [cublasLtMatmulDescAttributes_t](#cublasltmatmuldescattributes-t)) are not supported when D matrix memory order is defined as `CUBLASLT_ORDER_ROW`. For best performance when using the bias vector, specify zero beta and set pointer mode to `CUBLASLT_POINTER_MODE_HOST`.
 
-7([1](#id35),[2](#id36),[3](#id37),[4](#id38),[5](#id39),[6](#id41),[7](#id42),[8](#id43),[9](#id45),[10](#id46),[11](#id47),[12](#id82),[13](#id83),[14](#id84),[15](#id85),[16](#id86),[17](#id87))
+8([1](#id36),[2](#id37),[3](#id38),[4](#id39),[5](#id40),[6](#id42),[7](#id43),[8](#id44),[9](#id46),[10](#id47),[11](#id48),[12](#id83),[13](#id84),[14](#id85),[15](#id86),[16](#id87),[17](#id88))
     
 
 Use of `CUBLAS_ORDER_ROW` together with `CUBLAS_OP_C` (Hermitian operator) is not supported unless all of A, B, C, and D matrices use the `CUBLAS_ORDER_ROW` ordering.
 
-8([1](#id49),[2](#id52),[3](#id56),[4](#id58),[5](#id61),[6](#id63),[7](#id67),[8](#id69),[9](#id72),[10](#id74),[11](#id89),[12](#id92),[13](#id96),[14](#id98),[15](#id101),[16](#id103),[17](#id107),[18](#id109),[19](#id112),[20](#id114))
+9([1](#id50),[2](#id53),[3](#id57),[4](#id59),[5](#id62),[6](#id64),[7](#id68),[8](#id70),[9](#id73),[10](#id75),[11](#id90),[12](#id93),[13](#id97),[14](#id99),[15](#id102),[16](#id104),[17](#id108),[18](#id110),[19](#id113),[20](#id115))
     
 
 FP8 DType is not supported when scaling modes are one of `CUBLASLT_MATMUL_MATRIX_SCALE_OUTER_VEC_32F`, `CUBLASLT_MATMUL_MATRIX_SCALE_VEC128_32F`, and `CUBLASLT_MATMUL_MATRIX_SCALE_BLK128x128_32F`.

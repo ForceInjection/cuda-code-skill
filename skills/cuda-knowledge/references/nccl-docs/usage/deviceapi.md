@@ -18,6 +18,8 @@ Device API consists of the following modules:
 > 
 >   * **GIN (GPU-Initiated Networking)** – for communication over the network (since NCCL 2.28.7).
 > 
+>   * **CFT (Compute Fabric Transport)** – for communication through CUDA fabric logical endpoints (since NCCL 2.31). See [Compute Fabric Transport](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/usage/cft.html#usage-cft).
+> 
 >   * **Reduce, Broadcast, and Fused Building Blocks** — Building Blocks for Computation-Fused Kernels: reduce, copy (broadcast), and reduce-then-copy (see [Device API – Remote Reduce and Copy: Building Blocks for Custom Communication Kernels](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/api/device_reducecopy.html#device-api-reducecopy) in the API reference).
 > 
 > 
@@ -25,7 +27,7 @@ Device API consists of the following modules:
 
 ## Requirements[](#requirements "Permalink to this heading")
 
-The device API relies on symmetric memory (see [Window Registration](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/usage/bufferreg.html#window-reg)), which in turn depends on GPU virtual memory management (see [NCCL_CUMEM_ENABLE](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/env.html#env-nccl-cumem-enable)) and optionally – for multimem support – on NVLink SHARP (see [NCCL_NVLS_ENABLE](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/env.html#env-nccl-nvls-enable)).
+The device API relies on symmetric memory (see [Window Registration](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/usage/bufferreg.html#window-reg)), which in turn depends on GPU virtual memory management (see [NCCL_CUMEM_ENABLE](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/env.html#env-nccl-cumem-enable)) and optionally – for multimem support – on NVLink SHARP (see [NCCL_NVLS_ENABLE](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/env.html#env-nccl-nvls-enable)). GIN supports muiltiple networking backends, each with their own set of requirements.
 
 GIN has the following requirements:
 
@@ -33,15 +35,21 @@ GIN has the following requirements:
 
   * NVIDIA GPUs: Volta or newer. NVIDIA GPU drivers >= 510.40.3
 
+  * Using GIN for buffers that are backed by multiple cuMem segments requires DMA-BUF
+
+
+The GIN **CPU Proxy** backend has the following requirements:
+
+  * NVIDIA NICs: CX4 or newer
+
+  * GPUDirect RDMA with the internal plugin: * If using DMA-BUF, rdma-core >= 34.0. * If using nvidia-peermem, Mellanox OFED >= 5.0 or DOCA.
+
+
+The GIN **GDAKI** backend has the following requirements:
+
   * NVIDIA NICs: CX4 or newer. rdma-core >= 44.0
 
-  * GPU Direct RDMA: GIN host proxy requires DMA-BUF or nvidia-peermem support. GIN GDAKI requires DMA-BUF with kernel version >= 6.1 or nvidia-peermem support
-
-  * Network topology: Requires full NIC connectivity. Does not support topologies where NICs cannot communicate across rails. Also does not support `NCCL_CROSS_NIC=0`.
-
-  * Fused NICs are not supported. To use GIN on dual-port NICs, set `NCCL_IB_MERGE_NICS=0`
-
-  * Using GIN for buffers that are backed by multiple cuMem segments requires DMA-BUF
+  * GPU Direct RDMA: * If using DMA-BUF, linux kernel >= 6.1. * If using nvidia-peermem on baremetal, linux kernel >= 5.12 and either Mellanox OFED or DOCA driver. * If using nvidia-peermem on virtualized environments, linux kernel >= 6.1 and either Mellanox OFED or DOCA driver. * Mellanox OFED and DOCA driver packages may replace some parts of the upstream drivers. If you plan to install any of those packages, you need Mellanox OFED >= 5.8 or DOCA >= 3.1.0.
 
 
 When using host-backed buffers, the following additional limitations apply:
@@ -58,6 +66,15 @@ When using host-backed buffers, the following additional limitations apply:
 Using the host RMA API requires CUDA 12.5 or greater.
 
 Building with EMIT_LLVM_IR=1 (to generate readable LLVM intermediate representation code) requires CUDA 12.
+
+CFT has the following requirements:
+
+  * CUDA 13.3 or later when compiling the GPU code.
+
+  * NVIDIA GPUs: Blackwell or newer. NVIDIA GPU drivers >= 610.43.02
+
+
+See [Compute Fabric Transport](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/usage/cft.html#usage-cft) and [Device API - CFT](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/api/device_cft.html#device-api-cft) for CFT setup and API details.
 
 ## Cross-Version Compatibility[](#cross-version-compatibility "Permalink to this heading")
 
@@ -170,13 +187,17 @@ Users may also pass CUDA cooperative groups, or any class which provides `thread
 
 ## Teams[](#teams "Permalink to this heading")
 
-To address remote ranks or perform barriers, NCCL refers to subsets of ranks within a communicator as “teams”. NCCL provides three predefined ones:
+To address remote ranks or perform barriers, NCCL refers to subsets of ranks within a communicator as “teams”. NCCL provides five predefined ones:
 
 >   * `ncclTeamWorld()` – the “world” team, encompassing all the ranks of a given communicator.
 > 
 >   * `ncclTeamLsa()` – all the peers accessible from the local rank using load/store operations.
 > 
 >   * `ncclTeamRail()` – the set of peers that have the same rank number within their LSA team (a rail team is orthogonal to an LSA team).
+> 
+>   * `ncclTeamCft()` – the CFT team for CUDA fabric logical endpoint unicast operations.
+> 
+>   * `ncclTeamCftMultimem()` – the CFT team for CUDA fabric logical endpoint multicast operations.
 > 
 > 
 
@@ -298,7 +319,7 @@ The following illustrates pure GIN AlltoAll: all peer data moves over the networ
 
 The above code excerpt shows the GIN-related host setup for NCCL 2.30 and later (highlighted lines) together with the `PureGinAlltoAllKernel` kernel definition. GPU-initiated networking is available since NCCL 2.28.7. Version-specific host and kernel changes for older NCCL builds are summarized under [Compatibility adjustments](#deviceapi-gin-compat) at the end of this section.
 
-In [`ncclDevCommRequirements`](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/api/device_setup.html#c.ncclDevCommRequirements "ncclDevCommRequirements"), `worldGinBarrierCount` reserves slots for [`ncclGinBarrierSession`](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/api/device_gin.html#_CPPv4I0E21ncclGinBarrierSession "ncclGinBarrierSession") (network-side barriers) and `ginSignalCount` reserves per-CTA signals for completion. Both are set to the number of CTAs in the launch grid (here `NCCL_DEVICE_CTA_COUNT`), matching `gridDim.x`, so each thread block uses `blockIdx.x` as its barrier index and signal index. GIN relies on these barriers and signals for cross-rank synchronization and for tracking asynchronous work. Set `ginConnectionType` to `NCCL_GIN_CONNECTION_FULL` to connect each rank to all peers (see [`ncclGinConnectionType_t`](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/api/device_setup.html#c.ncclGinConnectionType_t "ncclGinConnectionType_t")). [`ncclDevCommCreate()`](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/api/device_setup.html#c.ncclDevCommCreate "ncclDevCommCreate") fails if GIN cannot be provided.
+In [`ncclDevCommRequirements`](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/api/device_setup.html#c.ncclDevCommRequirements "ncclDevCommRequirements"), `worldGinBarrierCount` reserves slots for [`ncclGinBarrierSession`](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/api/device_gin.html#_CPPv4I0E21ncclGinBarrierSession "ncclGinBarrierSession") (network-side barriers) and `ginSignalCount` reserves per-CTA signals for completion. Both are set to the number of CTAs in the launch grid (here `NCCL_DEVICE_CTA_COUNT`), matching `gridDim.x`, so each thread block uses `blockIdx.x` as its barrier index and signal index. GIN relies on these barriers and signals for cross-rank synchronization and for tracking asynchronous work. Set `ginConnectionType` to [`NCCL_GIN_CONNECTION_FULL`](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/api/device_setup.html#c.ncclGinConnectionType_t.NCCL_GIN_CONNECTION_FULL "ncclGinConnectionType_t.NCCL_GIN_CONNECTION_FULL") to connect each rank to all peers (see [`ncclGinConnectionType_t`](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/api/device_setup.html#c.ncclGinConnectionType_t "ncclGinConnectionType_t")). [`ncclDevCommCreate()`](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/api/device_setup.html#c.ncclDevCommCreate "ncclDevCommCreate") fails if GIN cannot be provided.
 
 On the device, GIN barriers synchronize across ranks over the network. Each thread block uses `blockIdx.x` to select its barrier so blocks can coordinate with corresponding blocks on other nodes. A single GIN context is used here. Construct `ncclGin` with context index `0`. Each thread block reads its own per-CTA signal slot (`signalIndex == blockIdx.x`) before `bar.sync()` at kernel entry. The [`ncclGinBarrierSession`](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/api/device_gin.html#_CPPv4I0E21ncclGinBarrierSession "ncclGinBarrierSession") uses `ncclTeamTagWorld()` and `blockIdx.x`. The barrier ensures all ranks are ready before the AlltoAll exchange (`bar.sync()` at kernel entry).
 
@@ -316,6 +337,6 @@ The host setup, kernel, and explanation above reflect the NCCL 2.30 version and 
 
   * **Before NCCL 2.30 — no** `worldGinBarrierCount` — [`ncclGinBarrierSession`](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/api/device_gin.html#_CPPv4I0E21ncclGinBarrierSession "ncclGinBarrierSession") was only usable for rail connectivity, with the corresponding `railGinBarrierCount`. For world-team GIN barriers, set `barrierCount` to the number of CTAs (same as `gridDim.x`). In the kernel, use the hybrid `ncclBarrierSession` with `ncclTeamTagWorld()` together with `ncclGin` instead of [`ncclGinBarrierSession`](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/api/device_gin.html#_CPPv4I0E21ncclGinBarrierSession "ncclGinBarrierSession") with `ncclTeamTagWorld()`.
 
-  * **Before NCCL 2.29.7 — no** `ginConnectionType` — Set `ginForceEnable` to `true` to enable full GIN connectivity (equivalent to `NCCL_GIN_CONNECTION_FULL` once `ginConnectionType` exists). The `ginConnectionType` field is available starting with NCCL 2.29.7 (see [`ncclDevCommRequirements`](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/api/device_setup.html#c.ncclDevCommRequirements "ncclDevCommRequirements") in [Device API – Host-Side Setup](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/api/device_setup.html#device-api-setup)).
+  * **Before NCCL 2.29.7 — no** `ginConnectionType` — Set `ginForceEnable` to `true` to enable full GIN connectivity (equivalent to [`NCCL_GIN_CONNECTION_FULL`](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/api/device_setup.html#c.ncclGinConnectionType_t.NCCL_GIN_CONNECTION_FULL "ncclGinConnectionType_t.NCCL_GIN_CONNECTION_FULL") once `ginConnectionType` exists). The `ginConnectionType` field is available starting with NCCL 2.29.7 (see [`ncclDevCommRequirements`](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/api/device_setup.html#c.ncclDevCommRequirements "ncclDevCommRequirements") in [Device API – Host-Side Setup](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/api/device_setup.html#device-api-setup)).
 
   * **Deprecated** `ginForceEnable` — Prefer `ginConnectionType` on NCCL 2.29.7 and later. `ginForceEnable` is deprecated since NCCL 2.29.7.

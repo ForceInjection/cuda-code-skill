@@ -4,11 +4,11 @@
 
 ## Table of Contents
 
-- [Local Documentation](#local-documentation) — 41 markdown files, 528 KB
+- [Local Documentation](#local-documentation) — 45 markdown files, 548 KB
 - [When to Use CUDA Math API Documentation](#when-to-use-cuda-math-api-documentation) — Device intrinsics, narrow-precision types, casting
 - [Quick Search Examples](#quick-search-examples) — Fast intrinsics, FP8, half, bfloat16, SIMD
 - [Precision Hierarchy](#precision-hierarchy) — Standard vs intrinsic functions
-- [Documentation Structure](#documentation-structure) — 14 modules + 26 data structures
+- [Documentation Structure](#documentation-structure) — 14 modules + 30 data structures
 - [Narrow-Precision Type Guide](#narrow-precision-type-guide) — FP8/FP6/FP4 type selection
 - [Search Tips](#search-tips) — Function naming patterns
 - [Common Workflows](#common-workflows) — Activation functions, type casting, FP8 conversion
@@ -20,10 +20,10 @@
 The documentation has been converted to markdown with:
 
 - ✅ All device function signatures and descriptions preserved
-- ✅ 41 files: 14 modules + 26 data structures (528 KB)
+- ✅ 45 files: 14 modules + 30 data structures (548 KB)
 - ✅ Full searchability with grep/ripgrep
 - ✅ Type layouts and bit-field definitions preserved
-- ✅ Navigation, duplicate TOC, and footer removed (26.5% size reduction)
+- ✅ Navigation, duplicate TOC, and footer removed (22% size reduction)
 
 **Note:** All functions are `__device__` unless noted. For `__host__ __device__` variants see Standard C math.
 
@@ -141,7 +141,7 @@ cuda-math-docs/
 │   ├── group__cuda__math__int.md                    # 12. Integer Mathematical Functions
 │   ├── group__cuda__math__intrinsic__simd.md        # 14. SIMD Intrinsics
 │   └── group__cuda__math__quad.md                   # 10. FP128 Quad Precision
-├── data-structures/                                   # 26 files
+├── data-structures/                                   # 30 files
 │   ├── struct____half.md                             # __half type layout + all member functions
 │   ├── struct____half2.md                            # __half2 (packed 2x half)
 │   ├── struct____nv__bfloat16.md                    # __nv_bfloat16 layout + ops
@@ -238,7 +238,7 @@ grep "^__device__.*unsigned int\|vadd\|vmax\|vsub" cuda-math-docs/modules/group_
 
 ## Version Information
 
-- **CUDA Math API Version**: 13.3
-- **Total Size**: 528 KB (26.5% reduction from 0.6 MB raw)
-- **Files**: 14 modules + 26 data structures + 1 index
+- **CUDA Math API Version**: 13.4
+- **Total Size**: 548 KB (22% reduction from 704K raw)
+- **Files**: 14 modules + 30 data structures + 1 index
 - **Source**: https://docs.nvidia.com/cuda/cuda-math-api/

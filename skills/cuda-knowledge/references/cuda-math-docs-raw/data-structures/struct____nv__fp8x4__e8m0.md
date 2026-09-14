@@ -1,10 +1,10 @@
-# 15.26. __nv_fp8x4_e8m0
+# 15.28. __nv_fp8x4_e8m0
 
 **Source:** [struct____nv__fp8x4__e8m0.html](https://docs.nvidia.com/cuda/cuda-math-api/cuda_math_api/struct____nv__fp8x4__e8m0.html)
 
 ---
 
-#  15.26. __nv_fp8x4_e8m0[](#nv-fp8x4-e8m0 "Permalink to this headline")
+#  15.28. __nv_fp8x4_e8m0[](#nv-fp8x4-e8m0 "Permalink to this headline")
 
 struct __nv_fp8x4_e8m0[](#_CPPv415__nv_fp8x4_e8m0 "Permalink to this definition")  
 

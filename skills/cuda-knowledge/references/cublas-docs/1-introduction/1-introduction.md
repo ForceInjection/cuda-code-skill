@@ -63,7 +63,7 @@ The new cuBLAS library API can be used by including the header file `cublas_v2.h
   * The function `cublasSetKernelStream()` was renamed `cublasSetStream()` to be more consistent with the other CUDA libraries.
 
 
-The legacy cuBLAS API, explained in more detail in [Using the cuBLAS Legacy API](#id124), can be used by including the header file `cublas.h`. Since the legacy API is identical to the previously released cuBLAS library API, existing applications will work out of the box and automatically use this legacy API without any source code changes.
+The legacy cuBLAS API, explained in more detail in [Using the cuBLAS Legacy API](#id125), can be used by including the header file `cublas.h`. Since the legacy API is identical to the previously released cuBLAS library API, existing applications will work out of the box and automatically use this legacy API without any source code changes.
 
 The current and the legacy cuBLAS APIs cannot be used simultaneously in a single translation unit: including both `cublas.h` and `cublas_v2.h` header files will lead to compilation errors due to incompatible symbol redeclarations.
 
@@ -257,12 +257,12 @@ cuBLAS library can work on future GPUs in most cases thanks to PTX JIT. However,
 
 ##  1.5. Floating Point Emulation 
 
-Floating point emulation was first introduced in CUDA 12.9 and is used to further accelerate matrix multiplication for higher precision data types. Floating point emulation works by first transforming the inputs into multiple lower precision values, then leverages lower precision hardware units to compute partial results, and finally recombines the results back into full precision. These algorithms can provide a significant performance advantage over native precision arithmetic while maintaining the same or better accuracy; however, the results are not IEEE-754 compliant.
+Floating point emulation was first introduced in CUDA 12.9 and is used to further accelerate matrix multiplication for higher precision data types. Floating point emulation works by first transforming the inputs into multiple lower precision values, then leverages lower precision hardware units to compute partial results, and finally recombines the results back into full precision. These algorithms can provide a significant performance advantage over native precision arithmetic while maintaining the same or better accuracy.
 
 Floating Point Emulation Support Overview Floating Point Emulation Algorithm | Precision Emulated | Supported compute capabilities | CUDA Version  
 ---|---|---|---  
 [BF16x9](#bf16x9) | FP32 | 10.0, 10.3 | 12.9+  
-[Fixed-Point](#fixed-point) | FP64 | 8.x, 9.0, 10.0, 11.0, 12.x | 13.0u2+  
+[Fixed-Point](#fixed-point) | FP64 | 8.x, 9.0, 10.x, 11.0, 12.x | 13.0u2+  
   
 To enable floating point emulation without any code changes, the following environment variables can be used.
 
@@ -290,35 +290,27 @@ While BF16x9 can be supported on all hardware, it only provides a performance ad
 
 ###  1.5.2. Fixed-Point 
 
-Fixed-point emulation is used for emulating FP64 arithmetic and follows the [Ozaki Scheme](https://doi.org/10.1177/10943420241239588). Fixed-point representations emulate floating point through the addition of a shared power of two scaling factor and by encoding the remaining dynamic range of floating point within mantissa bits. The scaling factor is shared for elements in the same row of the A matrix or column of the B matrix and is used to logically scale all elements to be between -1 and 1 inclusively.
+Fixed-point emulation is used for emulating FP64 arithmetic and uses algorithms based on the [Ozaki-I](https://doi.org/10.1177/10943420241313064) and [Ozaki-II](https://dl.acm.org/doi/10.1145/3731599.3767539) schemes.
 
-Due to the large dynamic range of FP64, there is no single configuration of fixed-point which is both performant and accurate for all floating point inputs. Therefore, we enable two flavors of fixed-point emulation: [Dynamic Mantissa Control](#dynamic-mantissa-control) and [Fixed Mantissa Control](#fixed-mantissa-control). These configurations can be set with [cublasSetFixedPointEmulationMantissaControl()](#cublassetfixedpointemulationmantissacontrol).
+Fixed-point emulation works by converting input matrices to a fixed-point representation: a shared power-of-2 scaling factor multiplied by a \\(M\\)-bit integer mantissa in the range \\((-2^{M-1}, 2^{M-1})\\). Elements in the same row of the A matrix, or column of the B matrix, share the same scaling factor, so the dynamic range within an A row or B column is encoded as part of the mantissa.
+
+Due to the large dynamic range of FP64, there is no single mantissa bit count \\(M\\) which is both performant and accurate for all floating point inputs. Therefore, cuBLAS exposes two flavors of fixed-point emulation: [Dynamic Mantissa Control](#dynamic-mantissa-control) and [Fixed Mantissa Control](#fixed-mantissa-control), which can be configured with [cublasSetFixedPointEmulationMantissaControl()](#cublassetfixedpointemulationmantissacontrol).
 
 ####  1.5.2.1. Dynamic Mantissa Control 
 
-Dynamic mantissa control represents the cuBLAS library default mantissa control. Our automatic dynamic precision framework computes the proper number of fixed-point mantissa bits required to maintain equal or better accuracy than FP64. If the number of required mantissa bits exceeds a library defined default (see [Default Library Configurations](#default-library-configurations)) or a user provided maximum number of bits (see [cublasSetFixedPointEmulationMaxMantissaBitCount()](#cublassetfixedpointemulationmaxmantissabitcount)), the framework dynamically dispatches to native FP64.
+Dynamic mantissa control is the default cuBLAS behavior. Our automatic dynamic precision (ADP) framework computes the proper number of fixed-point mantissa bits required to maintain accuracy equal or better than FP64. If the number of required mantissa bits exceeds a library-defined default (see [Default Library Configurations](#default-library-configurations)) or a user-provided maximum number of bits (see [cublasSetFixedPointEmulationMaxMantissaBitCount()](#cublassetfixedpointemulationmaxmantissabitcount)), the framework dynamically dispatches to native FP64. More details on the ADP algorithm can be found in [this paper](https://dl.acm.org/doi/10.1145/3773656.3773670).
 
 ####  1.5.2.2. Fixed Mantissa Control 
 
-Fixed mantissa control can be leveraged to further accelerate fixed-point emulation. The user can provide the number of mantissa bits for the fixed-point representation via [cublasSetFixedPointEmulationMaxMantissaBitCount()](#cublassetfixedpointemulationmaxmantissabitcount); however, without the automatic dynamic precision framework, it is not possible to guarantee equal or better accuracy than FP64 arithmetic.
+Fixed mantissa control allows the user to specify an exact number of mantissa bits for the fixed-point representation for better performance or for finer accuracy control. The number of mantissa bits may be provided via [cublasSetFixedPointEmulationMaxMantissaBitCount()](#cublassetfixedpointemulationmaxmantissabitcount). Lower mantissa bit counts offer higher performance if full FP64 accuracy is not needed for the user’s application. Conversely, higher accuracy can be obtained by increasing the mantissa bit count, potentially exceeding the accuracy of standard FP64 arithmetic.
 
-####  1.5.2.3. Representation and Mappings 
-
-The fixed-point representation consists of a shared scaling factor for elements in the same row or column of a matrix, a sign bit, and mantissa bits. We store the sign bit and mantissa bits within 8-bit integers. Each matrix of 8-bit integers are referred to as a slice and the computational cost grows quadratically with the number of slices. The formula to convert mantissa bit count to slice count is as follows:
-
-\\[\text{sliceCount} = \text{ceildiv}(\text{mantissaBitCount} + 1, 8)\\]
-
-Note
-
-The number of mantissa bits will always be rounded up to fully occupy the least significant slice
-
-####  1.5.2.4. Fixed-Point Workspace Requirements 
+####  1.5.2.3. Fixed-Point Workspace Requirements 
 
 When fixed-point emulation is used, the library requires workspace memory to store internal fixed-point representations and intermediate results. The amount of memory required depends on problem size, mantissa bit count, GPU architecture, and library version, but never exceeds 8 GB. It is recommended to set aside memory with [cublasSetWorkspace()](#cublassetworkspace), which can be used to guarantee [reproducible results](#results-reproducibility) and [improve performance](#fixed-point-performance-guide).
 
-####  1.5.2.5. Fixed-Point Performance Guide 
+####  1.5.2.4. Fixed-Point Performance Guide 
 
-Fixed-point emulation allows users to make performance and precision trade-offs for further acceleration. For dynamic mantissa control, users are able to configure the automatic dynamic precision framework to use fewer or more bits than the accuracy of native FP64 requires with [cublasSetFixedPointEmulationMantissaBitOffset()](#cublassetfixedpointemulationmantissabitoffset). Fixed mantissa control can be similarly tuned by increasing or decreasing the number of mantissa bits with [cublasSetFixedPointEmulationMaxMantissaBitCount()](#cublassetfixedpointemulationmaxmantissabitcount).
+Fixed-point emulation allows users to make performance and precision trade-offs for further acceleration. For dynamic mantissa control, users are able to configure the ADP framework to use fewer or more bits than the accuracy of native FP64 requires with [cublasSetFixedPointEmulationMantissaBitOffset()](#cublassetfixedpointemulationmantissabitoffset). Fixed mantissa control can be similarly tuned by increasing or decreasing the number of mantissa bits with [cublasSetFixedPointEmulationMaxMantissaBitCount()](#cublassetfixedpointemulationmaxmantissabitcount).
 
 When the per-handle workspace is insufficient to meet the [fixed-point workspace requirements](#fixed-point-workspace-requirements), the library dynamically allocates additional memory with cudaMallocAsync(). This dynamically allocated memory is freed on stream synchronizations including [cudaDeviceSynchronize](https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__DEVICE.html#group__CUDART__DEVICE_1g10e20b05a95f638a4071a655503df25d), [cudaStreamSynchronize](https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__STREAM.html#group__CUDART__STREAM_1g82b5784f674c17c6df64affe618bf45e), and [cudaStreamWaitEvent](https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__STREAM.html#group__CUDART__STREAM_1g7840e3984799941a61839de40413d1d9). In cases where the number of invocations is too small to amortize the cost of memory allocation, or very frequent CUDA stream synchronization occurs, users can improve performance by:
 
@@ -344,14 +336,18 @@ Emulation Configuration Default Values API | Mantissa Control | Default Behavior
 [cublasGetEmulationStrategy()](#cublasgetemulationstrategy) | Not applicable | `CUBLAS_EMULATION_STRATEGY_DEFAULT`  
 [cublasGetEmulationSpecialValuesSupport()](#cublasgetemulationspecialvaluessupport) | Not applicable | `CUBLAS_EMULATION_SPECIAL_VALUES_SUPPORT_DEFAULT`  
 [cublasGetFixedPointEmulationMantissaControl()](#cublasgetfixedpointemulationmantissacontrol) | Not applicable | `CUDA_EMULATION_MANTISSA_CONTROL_DYNAMIC`  
-[cublasGetFixedPointEmulationMaxMantissaBitCount()](#cublasgetfixedpointemulationmaxmantissabitcount) | CUDA_EMULATION_MANTISSA_CONTROL_DYNAMIC | 79  
+[cublasGetFixedPointEmulationMaxMantissaBitCount()](#cublasgetfixedpointemulationmaxmantissabitcount) | CUDA_EMULATION_MANTISSA_CONTROL_DYNAMIC | varies _(see note below)_  
 [cublasGetFixedPointEmulationMaxMantissaBitCount()](#cublasgetfixedpointemulationmaxmantissabitcount) | CUDA_EMULATION_MANTISSA_CONTROL_FIXED | 55  
 [cublasGetFixedPointEmulationMantissaBitOffset()](#cublasgetfixedpointemulationmantissabitoffset) | Not applicable | 0  
 [cublasGetFixedPointEmulationMantissaBitCountPointer()](#cublasgetfixedpointemulationmantissabitcountpointer) | Not applicable | NULL  
   
+Note
+
+The default maximum mantissa bit count for dynamic mantissa control is automatically chosen by cuBLAS and may vary based on problem size and GPU architecture.
+
 ###  1.5.4. Support For Floating Point Special Values 
 
-The implementations of floating point emulation algorithms maintain the accuracy of the emulated precision for both normal and denormalized values but may not adhere to the IEEE-754 standard with respect to \\(\text{Inf}\\), \\(\text{NaN}\\), or signed zeros. If the underlying emulated algorithm cannot implicitly support a given special value, and the library is configured to support it (see [cublasSetEmulationSpecialValuesSupport()](#cublassetemulationspecialvaluessupport)), then extra steps are taken to support it. The following table shows which special values are implicitly supported for each emulation algorithm.
+The cuBLAS floating point emulation algorithms support the full range of finite input values (including denormals) but may differ from a standard floating-point implementation in their handling of nonfinite (\\(\text{Inf}\\), \\(\text{NaN}\\)) inputs. If the underlying emulated algorithm cannot implicitly support a given special value, and the library is configured to support it (see [cublasSetEmulationSpecialValuesSupport()](#cublassetemulationspecialvaluessupport)), then extra steps are taken to support it, possibly decreasing performance. The following table shows which special values are implicitly supported for each emulation algorithm.
 
 Emulation Algorithms Implicit Special Values Support Floating Point Emulation Algorithm | Implicitly Supported Special Values  
 ---|---  

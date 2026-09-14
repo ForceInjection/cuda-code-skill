@@ -26,6 +26,7 @@ The [`Communicator`](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/n
   * [Communicator Class](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/nccl4py/communicator/class.html)
     * [`Communicator`](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/nccl4py/communicator/class.html#nccl.core.Communicator)
     * [Properties](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/nccl4py/communicator/class.html#properties)
+    * [Teams](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/nccl4py/communicator/class.html#teams)
   * [Creation and Lifecycle Methods](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/nccl4py/communicator/lifecycle.html)
     * [Construction](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/nccl4py/communicator/lifecycle.html#construction)
     * [Bootstrap identifier](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/nccl4py/communicator/lifecycle.html#bootstrap-identifier)

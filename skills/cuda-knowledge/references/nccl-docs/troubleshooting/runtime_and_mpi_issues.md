@@ -65,6 +65,8 @@ Starting with version 2.23, NCCL supports an alternative shared memory mechanism
 
 However, cuMem host allocations rely on correctly configured and working NUMA support, which may not be available in some VM and containerization scenarios. In particular, Docker by default disables NUMA support (it can be enabled by invoking Docker with `--cap-add SYS_NICE`). From version 2.26.5, NCCL checks if cuMem host allocations work and, if needed, automatically falls back to the /dev/shm code. In prior versions, the same outcome can be achieved by manually specifying `NCCL_CUMEM_HOST_ENABLE=0`. We still recommend configuring the underlying system to ensure that cuMem host allocations work, as they provide improved reliability during communicator aborts.
 
+NUMA support is also important for memory affinity. For best performance, place each rank and its host memory close to the GPU and NIC it uses. See [CPU and memory affinity](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/troubleshooting/performance_and_tuning.html#cpu-memory-affinity) for details.
+
 cuMem host allocations may fail on systems without CUDA P2P connectivity if CUDA driver version prior to 13.0 is being used. Furthermore, [CUDA Forward Compatibility](https://docs.nvidia.com/deploy/cuda-compatibility/forward-compatibility.html) feature can affect NCCL’s ability to accurately determine the current driver version, resulting in cuMem host allocations being enabled on older drivers than intended. We continue to investigate additional mechanisms to detect such circumstances; in the meantime, use `NCCL_CUMEM_HOST_ENABLE=0` to deactivate this feature if it causes issues.
 
 ### Stack size[](#stack-size "Permalink to this heading")

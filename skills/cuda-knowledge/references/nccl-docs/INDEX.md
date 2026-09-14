@@ -1,6 +1,6 @@
 # NCCL Documentation Index
 
-**Pages:** 56
+**Pages:** 60
 
 - [Overview of NCCL](overview.md)
 - [Setup](setup.md)
@@ -16,6 +16,7 @@
 - [Using NCCL with CUDA Graphs](usage/cudagraph.md)
 - [User Buffer Registration](usage/bufferreg.md)
 - [Device-Initiated Communication](usage/deviceapi.md)
+- [Compute Fabric Transport](usage/cft.md)
 - [NCCL API](api.md)
 - [Communicator Creation and Management Functions](api/comms.md)
 - [Collective Communication Functions](api/colls.md)
@@ -28,6 +29,7 @@
 - [Device API – Host-Side Setup](api/device_setup.md)
 - [Device API – Memory and LSA](api/device_memory.md)
 - [Device API – GIN](api/device_gin.md)
+- [Device API - CFT](api/device_cft.md)
 - [Device API – Remote Reduce and Copy: Building Blocks for Custom Communication Kernels](api/device_reducecopy.md)
 - [NCCL Parameter API](api/param.md)
 - [Language Bindings](bindings.md)
@@ -45,6 +47,7 @@
 - [Memory Management](nccl4py/memory.md)
 - [Communicator Resources](nccl4py/resources.md)
 - [Types and Constants](nccl4py/types.md)
+- [Parameters](nccl4py/parameters.md)
 - [Versions](nccl4py/versions.md)
 - [Framework Interop](nccl4py/interop.md)
 - [Migrating from NCCL 1 to NCCL 2](nccl1.md)
@@ -52,6 +55,7 @@
 - [NCCL and MPI](mpi.md)
 - [Environment Variables](env.md)
 - [Troubleshooting](troubleshooting.md)
+- [Diagnostics](troubleshooting/diagnostics.md)
 - [GPU troubleshooting](troubleshooting/gpu_troubleshooting.md)
 - [Networking Troubleshooting](troubleshooting/networking_troubleshooting.md)
 - [Runtime and MPI issues](troubleshooting/runtime_and_mpi_issues.md)

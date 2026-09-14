@@ -216,22 +216,22 @@ nvcc program.cu -lnvToolsExt -o program
 
 Complete reference documentation available for grep-based search:
 
-**PTX ISA 9.3** — `references/ptx-docs/` (679 files, 7.6MB)
+**PTX ISA 9.4** — `references/ptx-docs/` (870 files, 10MB)
 
 - Search guide: `references/ptx-isa.md`
 - Use for: Instruction-level optimization, inline PTX, TensorCore operations (WMMA, WGMMA, TMA), memory swizzling
 
-**CUDA Runtime API 13.3** — `references/cuda-runtime-docs/` (104 files, 1.1MB)
+**CUDA Runtime API 13.4** — `references/cuda-runtime-docs/` (104 files, 1.1MB)
 
 - Search guide: `references/cuda-runtime.md`
 - Use for: Error codes, API parameters, device properties (`cudaDeviceProp`), memory management, stream behavior
 
-**CUDA Driver API 13.3** — `references/cuda-driver-docs/` (129 files, 1.2MB)
+**CUDA Driver API 13.4** — `references/cuda-driver-docs/` (129 files, 1.2MB)
 
 - Search guide: `references/cuda-driver.md`
 - Use for: Context management (`cuCtxCreate`), module loading (`cuModuleLoad`), virtual memory, Driver errors (`CUDA_ERROR_*`), advanced features
 
-**cuBLAS 13.3** — `references/cublas-docs/` (354 files, 3.0MB)
+**cuBLAS 13.4** — `references/cublas-docs/` (357 files, 3.0MB)
 
 - Search guide: `references/cublas.md`
 - Chapters: `1-introduction/`, `2-using-the-cublas-api/`, `3-using-the-cublaslt-api/`, `4-using-the-cublasxt-api/`
@@ -242,11 +242,11 @@ Complete reference documentation available for grep-based search:
   - `3-using-the-cublaslt-api/3.3-cublaslt-datatypes-reference.md` — cublasLtEpilogue_t, layout attributes
   - `2-using-the-cublas-api/2.8-blas-like-extension.md` — GemmEx, GemmBatchedEx, GemmStridedBatchedEx
 
-**CUDA Math API** — `references/cuda-math-docs/` (41 files, 528K)
+**CUDA Math API** — `references/cuda-math-docs/` (45 files, 548K)
 
 - Search guide: `references/cuda-math.md`
 - Modules: `modules/` (14 files) — single/double precision, intrinsics for half, bfloat16, FP8, FP6, FP4, SIMD, cast, integer
-- Data structures: `data-structures/` (26 files) — `__half`, `__half2`, `__nv_bfloat16`, `__nv_fp8_e4m3`, `__nv_fp8_e5m2`, `__nv_fp6_*`, `__nv_fp4_*`
+- Data structures: `data-structures/` (30 files) — `__half`, `__half2`, `__nv_bfloat16`, `__nv_fp8_e4m3`, `__nv_fp8_e5m2`, `__nv_fp8_ue5m3`, `__nv_fp6_*`, `__nv_fp4_*`, `__nv_tf32`
 - Use for: Device math functions (`sinf`, `__expf`, `__fmaf_rn`), narrow-precision type layouts (FP8/FP6/FP4 E2M1/E2M3/E3M2/E4M3/E5M2/E8M0), half/bfloat16 arithmetic intrinsics, SIMD byte/short operations
 - Key files:
   - `modules/group__cuda__math__single.md` — standard single-precision math functions
@@ -254,10 +254,10 @@ Complete reference documentation available for grep-based search:
   - `modules/group__cuda__math__intrinsic__half.md` — `__half` arithmetic operations
   - `modules/group__cuda__math__intrinsic__bfloat16.md` — `__nv_bfloat16` operations
 
-**NCCL** — `references/nccl-docs/` (57 files, 760K)
+**NCCL** — `references/nccl-docs/` (61 files, 876K)
 
 - Search guide: `references/nccl.md`
-- Structure: `usage/` (11 files — communicators, collectives, streams, P2P, CUDA graphs), `api/` (12 files — colls, comms, p2p, types, device API), top-level guides (overview, env, troubleshooting, examples, mpi)
+- Structure: `usage/` (12 files — communicators, collectives, streams, P2P, CUDA graphs), `api/` (14 files — colls, comms, p2p, types, device API), `nccl4py/` (16 files — Python bindings), `troubleshooting/` (7 files), top-level guides (overview, env, examples, mpi)
 - Use for: `ncclAllReduce` / `ncclReduceScatter` / `ncclAllGather` signatures, communicator setup (`ncclCommInitRank`, `ncclGetUniqueId`), P2P send/recv for pipeline parallel, environment variable tuning (`NCCL_DEBUG`, `NCCL_ALGO`, `NCCL_IB_*`), device-initiated communication (GIN)
 - Key files:
   - `api/colls.md` — all collective function signatures

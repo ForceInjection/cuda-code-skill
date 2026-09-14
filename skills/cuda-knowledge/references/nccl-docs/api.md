@@ -75,6 +75,7 @@ The following sections describe the NCCL methods and operations.
     * [Device API – Host-Side Setup](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/api/device_setup.html)
     * [Device API – Memory and LSA](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/api/device_memory.html)
     * [Device API – GIN](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/api/device_gin.html)
+    * [Device API - CFT](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/api/device_cft.html)
     * [Device API – Remote Reduce and Copy: Building Blocks for Custom Communication Kernels](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/api/device_reducecopy.html)
   * [NCCL Parameter API](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/api/param.html)
     * [Types](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/api/param.html#types)

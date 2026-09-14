@@ -125,7 +125,7 @@ Communicator.put_signal(_local_buffer : [Buffer](https://nvidia.github.io/cuda-p
 
 Puts data from a local buffer to a peer’s window and sends a signal.
 
-Enqueues a put-with-signal operation on the specified CUDA stream that transfers the local buffer contents to the target peer’s registered window and notifies that peer. The peer can wait for this signal (and thus for the put to complete) using [`wait_signal()`](#nccl.core.Communicator.wait_signal "nccl.core.Communicator.wait_signal"). The peer’s memory must be registered with [`register_window()`](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/nccl4py/communicator/registration.html#nccl.core.Communicator.register_window "nccl.core.Communicator.register_window"); pass the peer’s window handle as `peer_window` (e.g. obtained via an allgather of window handles).
+Enqueues a put-with-signal operation on the specified CUDA stream that transfers the local buffer contents to the target peer’s registered window and notifies that peer. The peer can wait for this signal (and thus for the put to complete) using [`wait_signal()`](#nccl.core.Communicator.wait_signal "nccl.core.Communicator.wait_signal"). Both the peer’s memory and `local_buffer` must be registered with [`register_window()`](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/nccl4py/communicator/registration.html#nccl.core.Communicator.register_window "nccl.core.Communicator.register_window"); pass the peer’s window handle as `peer_window` (e.g. obtained via an allgather of window handles).
 
 Parameters:
     
@@ -161,28 +161,19 @@ See also
 _class _nccl.core.WaitSignalDesc(_peer : int_, _op_count : int = 1_, _signal_index : int = 0_, _context : int = 0_)[](#nccl.core.WaitSignalDesc "Permalink to this definition")
     
 
-Bases: `object`
+Bases: `LowppSpec`
 
 Descriptor for a wait-signal operation.
 
 Describes a single signal-wait operation for use with [`Communicator.wait_signal()`](#nccl.core.Communicator.wait_signal "nccl.core.Communicator.wait_signal"). Each descriptor specifies which peer to wait for, how many signal operations to wait for, and additional context for the wait operation.
 
-peer _: int_[](#nccl.core.WaitSignalDesc.peer "Permalink to this definition")
+context _: int_ _ = 0_[](#nccl.core.WaitSignalDesc.context "Permalink to this definition")
     
-
-Target peer rank to wait for signals from.
 
 op_count _: int_ _ = 1_[](#nccl.core.WaitSignalDesc.op_count "Permalink to this definition")
     
 
-Number of signal operations to wait for from the peer. Defaults to 1.
-
 signal_index _: int_ _ = 0_[](#nccl.core.WaitSignalDesc.signal_index "Permalink to this definition")
     
 
-Signal index identifier. Currently must be 0. Defaults to 0.
-
-context _: int_ _ = 0_[](#nccl.core.WaitSignalDesc.context "Permalink to this definition")
-    
-
-Context identifier. Currently must be 0. Defaults to 0.
+peer _: int_[](#nccl.core.WaitSignalDesc.peer "Permalink to this definition")

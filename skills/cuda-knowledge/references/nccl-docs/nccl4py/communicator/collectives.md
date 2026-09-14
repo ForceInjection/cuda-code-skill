@@ -71,7 +71,7 @@ Parameters:
 
   * **recvbuf** – Destination buffer for the reduced result. Only used on the root rank in Reduce mode.
 
-  * **op** – Reduction operator (e.g. `SUM`, `MAX`, `MIN`, `AVG`, `PROD`, or a [`CustomRedOp`](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/nccl4py/resources.html#nccl.core.CustomRedOp "nccl.core.CustomRedOp")).
+  * **op** – Reduction operator (e.g. [`NcclRedOp.SUM`](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/nccl4py/types.html#nccl.core.NcclRedOp.SUM "nccl.core.NcclRedOp.SUM"), [`NcclRedOp.MAX`](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/nccl4py/types.html#nccl.core.NcclRedOp.MAX "nccl.core.NcclRedOp.MAX"), [`NcclRedOp.MIN`](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/nccl4py/types.html#nccl.core.NcclRedOp.MIN "nccl.core.NcclRedOp.MIN"), [`NcclRedOp.AVG`](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/nccl4py/types.html#nccl.core.NcclRedOp.AVG "nccl.core.NcclRedOp.AVG"), [`NcclRedOp.PROD`](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/nccl4py/types.html#nccl.core.NcclRedOp.PROD "nccl.core.NcclRedOp.PROD"), or a [`CustomRedOp`](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/nccl4py/resources.html#nccl.core.CustomRedOp "nccl.core.CustomRedOp")).
 
   * **root** – Root rank that receives the reduced result (0 to `nranks - 1`). If `None`, performs an all-reduce. Defaults to `None`.
 
@@ -118,7 +118,7 @@ Parameters:
 
   * **recvbuf** – Destination buffer with `recvcount` elements.
 
-  * **op** – Reduction operator (e.g. `SUM`, `MAX`, `MIN`, `AVG`, `PROD`, or a [`CustomRedOp`](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/nccl4py/resources.html#nccl.core.CustomRedOp "nccl.core.CustomRedOp")).
+  * **op** – Reduction operator (e.g. [`NcclRedOp.SUM`](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/nccl4py/types.html#nccl.core.NcclRedOp.SUM "nccl.core.NcclRedOp.SUM"), [`NcclRedOp.MAX`](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/nccl4py/types.html#nccl.core.NcclRedOp.MAX "nccl.core.NcclRedOp.MAX"), [`NcclRedOp.MIN`](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/nccl4py/types.html#nccl.core.NcclRedOp.MIN "nccl.core.NcclRedOp.MIN"), [`NcclRedOp.AVG`](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/nccl4py/types.html#nccl.core.NcclRedOp.AVG "nccl.core.NcclRedOp.AVG"), [`NcclRedOp.PROD`](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/nccl4py/types.html#nccl.core.NcclRedOp.PROD "nccl.core.NcclRedOp.PROD"), or a [`CustomRedOp`](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/nccl4py/resources.html#nccl.core.CustomRedOp "nccl.core.CustomRedOp")).
 
   * **stream** – CUDA stream for the operation. Defaults to `None` (the default stream).
 
@@ -235,7 +235,7 @@ Communicator.create_pre_mul_sum(_scalar : int | float | numpy.ndarray | [Buffer]
 
 Creates a PreMulSum custom reduction operator.
 
-Performs `output = scalar * sum(inputs)` and is useful for averaging (`scalar = 1/N`) or weighted reductions. The returned [`CustomRedOp`](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/nccl4py/resources.html#nccl.core.CustomRedOp "nccl.core.CustomRedOp") is tracked by the communicator and may be released explicitly via its `close()` method, or automatically when the communicator is destroyed or aborted.
+Performs `output = scalar * sum(inputs)` and is useful for averaging (`scalar = 1/N`) or weighted reductions. The returned [`CustomRedOp`](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/nccl4py/resources.html#nccl.core.CustomRedOp "nccl.core.CustomRedOp") is tracked by the communicator and may be released explicitly via its [`close()`](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/nccl4py/resources.html#nccl.core.CustomRedOp.close "nccl.core.CustomRedOp.close") method, or automatically when the communicator is destroyed or aborted.
 
 Parameters:
     

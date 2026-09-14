@@ -4,7 +4,7 @@
 
 ## Table of Contents
 
-- [Local Documentation](#local-documentation) — 679 markdown files, 7.6MB
+- [Local Documentation](#local-documentation) — 870 markdown files, 10MB
 - [When to Use PTX Documentation](#when-to-use-ptx-documentation) — Inspecting code, inline PTX, TensorCore ops
 - [Quick Search Examples](#quick-search-examples) — WGMMA fragments, TMA swizzling, specific instructions
 - [Documentation Structure](#documentation-structure) — Chapter organization
@@ -16,14 +16,14 @@
 
 ## Local Documentation
 
-**Complete PTX ISA 9.1 documentation is available locally at `ptx-docs/`**
+**Complete PTX ISA 9.4 documentation is available locally at `ptx-docs/`**
 
 The documentation has been converted to markdown with:
 - ✅ All tables, code blocks, and formatting preserved
-- ✅ 679 files organized by chapter
+- ✅ 870 files organized by chapter
 - ✅ Full searchability with grep/ripgrep
 - ✅ Section numbers for precise navigation
-- ✅ 1049 diagrams referenced as URLs (NVIDIA CDN)
+- ✅ 1849 diagram references, 272 unique URLs (NVIDIA CDN)
 
 **Note:** Documentation is local and searchable with grep. Links to online resources provided for reference only.
 
@@ -102,13 +102,16 @@ ptx-docs/
 ├── 6-instruction-operands/           # Operand types
 ├── 7-abstracting-the-abi/           # Functions, calling conventions
 ├── 8-memory-consistency-model/       # Memory ordering, atomics
-├── 9-instruction-set/               # Complete instruction reference (213 files!)
+├── 9-instruction-set/               # Complete instruction reference (475 files!)
 │   ├── 9.7.1-*                      # Integer arithmetic
 │   ├── 9.7.3-*                      # Floating point
 │   ├── 9.7.9-*                      # Data movement (includes TMA)
 │   ├── 9.7.14-*                     # WMMA (warp-level MMA)
 │   ├── 9.7.15-*                     # WGMMA (warpgroup-level MMA)
-│   └── 9.7.16-*                     # TensorCore Gen5 (Hopper)
+│   ├── 9.7.16-*                     # TensorCore Gen5
+│   ├── 9.7.17-*                     # Asynchronous warpgroup MMA
+│   ├── 9.7.18-*, 9.7.19-*           # Stack manipulation
+│   └── 9.7.20-*, 9.7.21-*           # Miscellaneous
 ├── 10-special-registers/            # %tid, %ctaid, %clock64, etc.
 ├── 11-directives/                   # .version, .target, .entry
 ├── 12-descriptions-ofpragmastrings/ # Pragma directives
@@ -233,5 +236,5 @@ For understanding async operations, memory ordering, and barriers:
 ## External Resources
 
 - Official PTX docs online: https://docs.nvidia.com/cuda/parallel-thread-execution/
-- PTX ISA PDF: https://docs.nvidia.com/cuda/pdf/ptx_isa_9.3.pdf
+- PTX ISA PDF: https://docs.nvidia.com/cuda/pdf/ptx_isa_9.4.pdf
 - CUTLASS library: https://github.com/NVIDIA/cutlass (uses PTX heavily)

@@ -15,7 +15,9 @@ Communicator.create_dev_comm(_requirements : [NCCLDevCommRequirements](https://d
 
 Creates a device communicator for device-side NCCL operations.
 
-Device communicators enable direct GPU kernel access to NCCL communication primitives. Multiple device communicators can be created from one host communicator. The returned [`DevCommResource`](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/nccl4py/resources.html#nccl.core.DevCommResource "nccl.core.DevCommResource") is tracked by the communicator and may be released explicitly via its `close()` method, or automatically when the communicator is destroyed or aborted. Access the device communicator pointer via [`DevCommResource.ptr`](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/nccl4py/resources.html#nccl.core.DevCommResource.ptr "nccl.core.DevCommResource.ptr") or `resource.dev_comm.ptr`.
+This is a collective call: every rank in the communicator must participate. When called inside a group, the result may not be filled in until the group completes.
+
+Device communicators enable direct GPU kernel access to NCCL communication primitives. Multiple device communicators can be created from one host communicator. The returned [`DevCommResource`](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/nccl4py/resources.html#nccl.core.DevCommResource "nccl.core.DevCommResource") is tracked by the communicator and may be released explicitly via its [`close()`](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/nccl4py/resources.html#nccl.core.DevCommResource.close "nccl.core.DevCommResource.close") method, or automatically when the communicator is destroyed or aborted. Access the device communicator pointer via [`DevCommResource.ptr`](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/nccl4py/resources.html#nccl.core.DevCommResource.ptr "nccl.core.DevCommResource.ptr") or `resource.dev_comm.ptr`.
 
 Parameters:
     
@@ -38,11 +40,11 @@ See also
 
 ## GIN type enums[](#gin-type-enums "Permalink to this heading")
 
-GPU Interconnect Network (GIN) enums describing what device-side network transport is available on a communicator and which connection topology the user requires.
+GPU-Initiated Networking (GIN) enums describing what device-side network transport is available on a communicator and which connection topology the user requires.
 
 ### NcclGinType[](#ncclgintype "Permalink to this heading")
 
-_class _nccl.core.NcclGinType(_value_ , _names= <not given>_, _*values_ , _module=None_ , _qualname=None_ , _type=None_ , _start=1_ , _boundary=None_)[](#nccl.core.NcclGinType "Permalink to this definition")
+_class _nccl.core.NcclGinType(_* values_)[](#nccl.core.NcclGinType "Permalink to this definition")
     
 
 Bases: `IntEnum`
@@ -54,26 +56,18 @@ Reported by [`Communicator.gin_type`](https://docs.nvidia.com/deeplearning/nccl/
 NONE _ = 0_[](#nccl.core.NcclGinType.NONE "Permalink to this definition")
     
 
-GIN not available on this communicator.
-
 PROXY _ = 2_[](#nccl.core.NcclGinType.PROXY "Permalink to this definition")
     
-
-Proxy-based GIN. Network operations issued from a device kernel are relayed through a CPU proxy thread.
 
 GDAKI _ = 3_[](#nccl.core.NcclGinType.GDAKI "Permalink to this definition")
     
 
-GPUDirect Async Kernel-Initiated (GDA-KI). The kernel directly issues network operations to the NIC, bypassing the CPU proxy.
-
 GPI _ = 4_[](#nccl.core.NcclGinType.GPI "Permalink to this definition")
     
 
-GPU-Push Interface. GPU threads push network descriptors directly to a NIC-visible MMIO queue, with no CPU involvement and no memory barriers.
-
 ### NcclGinConnectionType[](#ncclginconnectiontype "Permalink to this heading")
 
-_class _nccl.core.NcclGinConnectionType(_value_ , _names= <not given>_, _*values_ , _module=None_ , _qualname=None_ , _type=None_ , _start=1_ , _boundary=None_)[](#nccl.core.NcclGinConnectionType "Permalink to this definition")
+_class _nccl.core.NcclGinConnectionType(_* values_)[](#nccl.core.NcclGinConnectionType "Permalink to this definition")
     
 
 Bases: `IntEnum`
@@ -85,14 +79,7 @@ Set on the `gin_connection_type` field of [`NCCLDevCommRequirements`](https://do
 NONE _ = 0_[](#nccl.core.NcclGinConnectionType.NONE "Permalink to this definition")
     
 
-No GIN connection requested.
-
 FULL _ = 1_[](#nccl.core.NcclGinConnectionType.FULL "Permalink to this definition")
     
 
-Fully connected. Every rank in the communicator must be reachable from every other rank via GIN.
-
 RAIL _ = 2_[](#nccl.core.NcclGinConnectionType.RAIL "Permalink to this definition")
-    
-
-Rail-restricted. Ranks must be reachable via GIN only within the same rail (network plane).

@@ -1,10 +1,10 @@
-# 15.21. __nv_fp8x2_e4m3
+# 15.22. __nv_fp8x2_e4m3
 
 **Source:** [struct____nv__fp8x2__e4m3.html](https://docs.nvidia.com/cuda/cuda-math-api/cuda_math_api/struct____nv__fp8x2__e4m3.html)
 
 ---
 
-#  15.21. __nv_fp8x2_e4m3[](#nv-fp8x2-e4m3 "Permalink to this headline")
+#  15.22. __nv_fp8x2_e4m3[](#nv-fp8x2-e4m3 "Permalink to this headline")
 
 struct __nv_fp8x2_e4m3[](#_CPPv415__nv_fp8x2_e4m3 "Permalink to this definition")  
 
@@ -51,6 +51,12 @@ __host__ __device__ inline explicit operator [__half2](https://docs.nvidia.com/c
     
 
 Conversion operator to `[__half2](https://docs.nvidia.com/cuda/cuda-math-api/cuda_math_api/struct____half2.html#struct____half2)` data type. 
+
+__host__ __device__ inline explicit operator [__nv_bfloat162](https://docs.nvidia.com/cuda/cuda-math-api/cuda_math_api/struct____nv__bfloat162.html#_CPPv414__nv_bfloat162 "__nv_bfloat162")() const[](#_CPPv4NK15__nv_fp8x2_e4m3cv14__nv_bfloat162Ev "Permalink to this definition")  
+
+    
+
+Conversion operator to `[__nv_bfloat162](https://docs.nvidia.com/cuda/cuda-math-api/cuda_math_api/struct____nv__bfloat162.html#struct____nv__bfloat162)` data type. 
 
 __host__ __device__ inline explicit operator float2() const[](#_CPPv4NK15__nv_fp8x2_e4m3cv6float2Ev "Permalink to this definition")  
 

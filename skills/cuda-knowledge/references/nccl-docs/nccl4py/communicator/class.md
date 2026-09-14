@@ -128,7 +128,7 @@ Raises:
 Communicator.gin_type[](#nccl.core.Communicator.gin_type "Permalink to this definition")
     
 
-GPU Interconnect Network (GIN) type.
+GPU-Initiated Networking (GIN) type.
 
 If equal to NcclGinType.NONE, a device communicator cannot be created with GIN resources.
 
@@ -140,7 +140,7 @@ Raises:
 Communicator.n_lsa_teams[](#nccl.core.Communicator.n_lsa_teams "Permalink to this definition")
     
 
-Number of Local Shared Array (LSA) teams for this communicator.
+Number of Load/Store Accessible (LSA) teams for this communicator.
 
 Raises:
     
@@ -163,6 +163,90 @@ Communicator.railed_gin_type[](#nccl.core.Communicator.railed_gin_type "Perma
 Railed GIN type supported by this communicator.
 
 If equal to [`NcclGinType.NONE`](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/nccl4py/communicator/device_setup.html#nccl.core.NcclGinType.NONE "nccl.core.NcclGinType.NONE"), a device communicator cannot be created with GIN connection type [`NcclGinConnectionType.RAIL`](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/nccl4py/communicator/device_setup.html#nccl.core.NcclGinConnectionType.RAIL "nccl.core.NcclGinConnectionType.RAIL").
+
+Raises:
+    
+
+[**NcclInvalid**](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/nccl4py/types.html#nccl.core.NcclInvalid "nccl.core.NcclInvalid") – If the communicator is not initialized.
+
+## Teams[](#teams "Permalink to this heading")
+
+A [`NCCLTeam`](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/nccl4py/types.html#nccl.core.NCCLTeam "nccl.core.NCCLTeam") names a strided subset of the communicator’s ranks. These properties return the predefined teams; pass one to [`TeamRequirement`](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/nccl4py/configuration.html#nccl.core.TeamRequirement "nccl.core.TeamRequirement") or to the rank converters below. See [Teams](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/usage/deviceapi.html#devapi-teams) for team semantics.
+
+Communicator.team_world[](#nccl.core.Communicator.team_world "Permalink to this definition")
+    
+
+The world team for this communicator.
+
+Raises:
+    
+
+[**NcclInvalid**](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/nccl4py/types.html#nccl.core.NcclInvalid "nccl.core.NcclInvalid") – If the communicator is not initialized.
+
+Communicator.team_lsa[](#nccl.core.Communicator.team_lsa "Permalink to this definition")
+    
+
+The LSA team for this communicator.
+
+Raises:
+    
+
+[**NcclInvalid**](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/nccl4py/types.html#nccl.core.NcclInvalid "nccl.core.NcclInvalid") – If the communicator is not initialized.
+
+Communicator.team_rail[](#nccl.core.Communicator.team_rail "Permalink to this definition")
+    
+
+The rail team for this communicator.
+
+Raises:
+    
+
+[**NcclInvalid**](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/nccl4py/types.html#nccl.core.NcclInvalid "nccl.core.NcclInvalid") – If the communicator is not initialized.
+
+Communicator.team_rank_to_world(_team : [NCCLTeam](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/nccl4py/types.html#nccl.core.NCCLTeam "nccl.core.team.NCCLTeam")_, _team_rank : int_) → int[](#nccl.core.Communicator.team_rank_to_world "Permalink to this definition")
+    
+
+Maps a rank within `team` to its rank in this communicator.
+
+`team` is anchored at this rank, so `team.rank` maps back to [`rank`](#nccl.core.Communicator.rank "nccl.core.Communicator.rank") and neighbours are offset by `team.stride`.
+
+Parameters:
+    
+
+  * **team** – The team `team_rank` is expressed in, as returned by [`team_world`](#nccl.core.Communicator.team_world "nccl.core.Communicator.team_world"), [`team_lsa`](#nccl.core.Communicator.team_lsa "nccl.core.Communicator.team_lsa"), or [`team_rail`](#nccl.core.Communicator.team_rail "nccl.core.Communicator.team_rail").
+
+  * **team_rank** – Rank within `team`.
+
+
+Returns:
+    
+
+The corresponding rank in this communicator.
+
+Raises:
+    
+
+[**NcclInvalid**](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/nccl4py/types.html#nccl.core.NcclInvalid "nccl.core.NcclInvalid") – If the communicator is not initialized.
+
+Communicator.team_rank_to_lsa(_team : [NCCLTeam](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/nccl4py/types.html#nccl.core.NCCLTeam "nccl.core.team.NCCLTeam")_, _team_rank : int_) → int[](#nccl.core.Communicator.team_rank_to_lsa "Permalink to this definition")
+    
+
+Maps a rank within `team` to its rank in the LSA team.
+
+The LSA-relative counterpart of [`team_rank_to_world()`](#nccl.core.Communicator.team_rank_to_world "nccl.core.Communicator.team_rank_to_world"): `team.rank` maps back to this rank’s index in [`team_lsa`](#nccl.core.Communicator.team_lsa "nccl.core.Communicator.team_lsa"). Only meaningful when `team_rank` names a peer that shares this rank’s LSA team.
+
+Parameters:
+    
+
+  * **team** – The team `team_rank` is expressed in, as returned by [`team_world`](#nccl.core.Communicator.team_world "nccl.core.Communicator.team_world"), [`team_lsa`](#nccl.core.Communicator.team_lsa "nccl.core.Communicator.team_lsa"), or [`team_rail`](#nccl.core.Communicator.team_rail "nccl.core.Communicator.team_rail").
+
+  * **team_rank** – Rank within `team`.
+
+
+Returns:
+    
+
+The corresponding rank in the LSA team, or `-1` if the device resource state could not be initialized.
 
 Raises:
     

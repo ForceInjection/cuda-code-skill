@@ -42,6 +42,24 @@ Related links:
 > 
 
 
+## Using MIG instances[](#using-mig-instances "Permalink to this heading")
+
+(since 2.31) (experimental)
+
+Starting with NCCL 2.31, a communicator can use multiple Multi-Instance GPU (MIG) instances. Each rank must select a distinct MIG instance as its CUDA device; multiple ranks using the same MIG instance are not supported. Because each MIG instance is a distinct CUDA device, this configuration does not require `NCCL_MULTI_RANK_GPU_ENABLE`.
+
+Since MIG does not support NVLink P2P from CUDA driver, Multi-Node NVLink (MNNVL) needs to be disabled when using NCCL with MIG: `NCCL_MNNVL_ENABLE=0`.
+
+NCCL will not use NVLink SHARP because NVLS is not supported with MIG.
+
+Requires CUDA driver version 13.0 or greater.
+
+Warning
+
+Note that MIG support in NCCL is experimental and not thoroughly tested with large scale deployment. In the 2.31 release, we have validated up to 8 GPUs with 7 MIG instances on each GPU and running the typical `nccl-tests` collectives. Given the massive validation combinations possible with this feature, we will keep expanding test coverage in future releases.
+
+For information about configuring MIG instances and selecting them as CUDA devices, see the [NVIDIA Multi-Instance GPU User Guide](https://docs.nvidia.com/datacenter/tesla/mig-user-guide/getting-started-with-mig.html).
+
 ## Creating a communicator with options[](#creating-a-communicator-with-options "Permalink to this heading")
 
 The [`ncclCommInitRankConfig()`](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/api/comms.html#c.ncclCommInitRankConfig "ncclCommInitRankConfig") function allows creating a NCCL communicator with specific options.
@@ -307,6 +325,8 @@ When running on CUDA 12.3 or later, the implicit ordering of the operations is c
 ## Finalizing a communicator[](#finalizing-a-communicator "Permalink to this heading")
 
 ncclCommFinalize will transition a communicator from the _ncclSuccess_ state to the _ncclInProgress_ state, start completing all operations in the background and synchronize with other ranks which may be using resources for their communications with other ranks. All uncompleted operations and network-related resources associated to a communicator will be flushed and freed with ncclCommFinalize. Once all NCCL operations are complete, the communicator will transition to the _ncclSuccess_ state. Users can query that state with ncclCommGetAsyncError. If a communicator is marked as nonblocking, this operation is nonblocking; otherwise, it is blocking.
+
+ncclCommFinalize is an intra-node collective call. When a single thread finalizes multiple ranks (multiple GPUs per thread), the calls must be grouped with ncclGroupStart/ncclGroupEnd to avoid a hang.
 
 Related link: [`ncclCommFinalize()`](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/api/comms.html#c.ncclCommFinalize "ncclCommFinalize")
 

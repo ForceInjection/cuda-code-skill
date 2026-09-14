@@ -139,8 +139,12 @@ Unless otherwise specified, memory operations as defined in [Operation types](#o
 
   * async-proxy and tensormap-proxy accesses by .async.bulk operations,
 
-  * fabric-proxy accesses by fabric operations.
+  * fabric-proxy accesses by fabric operations,
 
+  * readonly-proxy accesses by `ld.proxy::readonly` operations.
+
+
+The _readonly proxy_ may be used to load read-only data. Refer to [Data Movement and Conversion Instructions: ld](#data-movement-and-conversion-instructions-ld) for details.
 
 ###  8.6.1. [Strong Proxy Accesses](#strong-proxy-accesses)
 

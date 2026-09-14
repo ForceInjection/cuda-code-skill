@@ -54,9 +54,13 @@ Write data from `localbuff` to rank `peer`’s registered memory window `peerWin
 
 The target memory window `peerWin` must be registered using [`ncclCommWindowRegister()`](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/api/comms.html#c.ncclCommWindowRegister "ncclCommWindowRegister").
 
-The `sigIdx` is the signal index identifier for the operation. It must be set to 0 for now.
+Note
 
-The `ctx` is the context identifier for the operation. It must be set to 0 for now.
+`localbuff` must currently also be registered with [`ncclCommWindowRegister()`](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/api/comms.html#c.ncclCommWindowRegister "ncclCommWindowRegister"). This requirement may be relaxed in a future release.
+
+The `sigIdx` is the signal index identifier for the operation. Prior to NCCL 2.31, it must be set to 0. Since NCCL 2.31, it may be set in the range `[0, numRmaSig)` (see `numRmaSig`).
+
+The `ctx` selects the communication context. Prior to NCCL 2.31, it must be set to 0. Since NCCL 2.31, it may be set in the range `[0, numRmaCtx)` (see `numRmaCtx`).
 
 The `flags` parameter is reserved for future use. It must be set to 0 for now.
 
@@ -72,9 +76,9 @@ Related links: [Point-to-point communication](https://docs.nvidia.com/deeplearni
 
 Send a signal to rank `peer` without transferring data.
 
-The `sigIdx` is the signal index identifier for the operation. It must be set to 0 for now.
+The `sigIdx` is the signal index identifier for the operation. Prior to NCCL 2.31, it must be set to 0. Since NCCL 2.31, it may be set in the range `[0, numRmaSig)` (see `numRmaSig`).
 
-The `ctx` is the context identifier for the operation. It must be set to 0 for now.
+The `ctx` selects the communication context. Prior to NCCL 2.31, it must be set to 0. Since NCCL 2.31, it may be set in the range `[0, numRmaCtx)` (see `numRmaCtx`).
 
 The `flags` parameter is reserved for future use. It must be set to 0 for now.
 
@@ -106,13 +110,13 @@ int sigIdx[](#c.ncclWaitSignalDesc_t.sigIdx "Permalink to this definition")
 
     
 
-Signal index identifier. Must be set to 0 for now.
+Signal index identifier. Prior to NCCL 2.31, it must be set to 0. Since NCCL 2.31, it may be set in the range `[0, numRmaSig)` (see `numRmaSig`).
 
 int ctx[](#c.ncclWaitSignalDesc_t.ctx "Permalink to this definition")  
 
     
 
-Context identifier. Must be set to 0 for now.
+Communication context. Prior to NCCL 2.31, it must be set to 0. Since NCCL 2.31, it may be set in the range `[0, numRmaCtx)` (see `numRmaCtx`).
 
 [ncclResult_t](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/api/types.html#c.ncclResult_t "ncclResult_t") ncclWaitSignal(int nDesc, [ncclWaitSignalDesc_t](#c.ncclWaitSignalDesc_t "ncclWaitSignalDesc_t") *signalDescs, [ncclComm_t](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/api/types.html#c.ncclComm_t "ncclComm_t") comm, cudaStream_t stream)[](#c.ncclWaitSignal "Permalink to this definition")  
 

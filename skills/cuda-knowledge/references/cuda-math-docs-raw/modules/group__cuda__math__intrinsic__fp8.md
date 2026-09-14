@@ -29,6 +29,9 @@ Groups
 [C++ struct for handling vector type of four fp8 values of e5m2 kind.](https://docs.nvidia.com/cuda/cuda-math-api/cuda_math_api/group__CUDA__MATH__FP8X4__E5M2__STRUCT.html#group__cuda__math__fp8x4__e5m2__struct)
     
 
+[C++ struct for handling vector type of four fp8 values of ue5m3 kind.](https://docs.nvidia.com/cuda/cuda-math-api/cuda_math_api/group__CUDA__MATH__FP8X4__UE5M3__STRUCT.html#group__cuda__math__fp8x4__ue5m3__struct)
+    
+
 [C++ struct for handling vector type of four scale factors of e8m0 kind.](https://docs.nvidia.com/cuda/cuda-math-api/cuda_math_api/group__CUDA__MATH__FP8X4__E8M0__STRUCT.html#group__cuda__math__fp8x4__e8m0__struct)
     
 
@@ -36,6 +39,9 @@ Groups
     
 
 [C++ struct for handling vector type of two fp8 values of e5m2 kind.](https://docs.nvidia.com/cuda/cuda-math-api/cuda_math_api/group__CUDA__MATH__FP8X2__E5M2__STRUCT.html#group__cuda__math__fp8x2__e5m2__struct)
+    
+
+[C++ struct for handling vector type of two fp8 values of ue5m3 kind.](https://docs.nvidia.com/cuda/cuda-math-api/cuda_math_api/group__CUDA__MATH__FP8X2__UE5M3__STRUCT.html#group__cuda__math__fp8x2__ue5m3__struct)
     
 
 [C++ struct for handling vector type of two scale factors of e8m0 kind.](https://docs.nvidia.com/cuda/cuda-math-api/cuda_math_api/group__CUDA__MATH__FP8X2__E8M0__STRUCT.html#group__cuda__math__fp8x2__e8m0__struct)

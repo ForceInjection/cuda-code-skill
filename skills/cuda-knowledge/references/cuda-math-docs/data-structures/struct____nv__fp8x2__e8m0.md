@@ -1,9 +1,9 @@
-# 15.23. __nv_fp8x2_e8m0
+# 15.24. __nv_fp8x2_e8m0
 
 **Source:** struct____nv__fp8x2__e8m0.html
 
 
-#  15.23. __nv_fp8x2_e8m0
+#  15.24. __nv_fp8x2_e8m0
 
 struct __nv_fp8x2_e8m0
 

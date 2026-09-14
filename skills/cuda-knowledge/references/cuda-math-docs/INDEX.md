@@ -1,7 +1,7 @@
 # CUDA Math API Documentation Index
 
 **Modules:** 14  
-**Data structures:** 26  
+**Data structures:** 30  
 
 ## Modules
 
@@ -42,9 +42,13 @@
 - [Struct____Nv__Fp8X2__E4M3](data-structures/struct____nv__fp8x2__e4m3.md)
 - [Struct____Nv__Fp8X2__E5M2](data-structures/struct____nv__fp8x2__e5m2.md)
 - [Struct____Nv__Fp8X2__E8M0](data-structures/struct____nv__fp8x2__e8m0.md)
+- [Struct____Nv__Fp8X2__Ue5M3](data-structures/struct____nv__fp8x2__ue5m3.md)
 - [Struct____Nv__Fp8X4__E4M3](data-structures/struct____nv__fp8x4__e4m3.md)
 - [Struct____Nv__Fp8X4__E5M2](data-structures/struct____nv__fp8x4__e5m2.md)
 - [Struct____Nv__Fp8X4__E8M0](data-structures/struct____nv__fp8x4__e8m0.md)
+- [Struct____Nv__Fp8X4__Ue5M3](data-structures/struct____nv__fp8x4__ue5m3.md)
 - [Struct____Nv__Fp8__E4M3](data-structures/struct____nv__fp8__e4m3.md)
 - [Struct____Nv__Fp8__E5M2](data-structures/struct____nv__fp8__e5m2.md)
 - [Struct____Nv__Fp8__E8M0](data-structures/struct____nv__fp8__e8m0.md)
+- [Struct____Nv__Fp8__Ue5M3](data-structures/struct____nv__fp8__ue5m3.md)
+- [Struct____Nv__Tf32](data-structures/struct____nv__tf32.md)

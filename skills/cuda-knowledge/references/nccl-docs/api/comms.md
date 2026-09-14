@@ -165,6 +165,8 @@ After revoke completes, the communicator is quiesced and safe for destroy, split
 
 Finalize a communicator object _comm_. When the communicator is marked as nonblocking, _ncclCommFinalize_ is a nonblocking function. Successful return from it will set communicator state as _ncclInProgress_ and indicates the communicator is under finalization where all uncompleted operations and the network-related resources are being flushed and freed. Once all NCCL operations are complete, the communicator will transition to the _ncclSuccess_ state. Users can query that state with _ncclCommGetAsyncError_.
 
+This function is an intra-node collective call. When a single thread finalizes multiple ranks (multiple GPUs per thread), the calls must be grouped with _ncclGroupStart_ /_ncclGroupEnd_ to avoid a hang.
+
 ## ncclCommDestroy[](#ncclcommdestroy "Permalink to this heading")
 
 [ncclResult_t](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/api/types.html#c.ncclResult_t "ncclResult_t") ncclCommDestroy([ncclComm_t](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/api/types.html#c.ncclComm_t "ncclComm_t") comm)[](#c.ncclCommDestroy "Permalink to this definition")  

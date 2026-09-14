@@ -244,6 +244,36 @@ The scalar resides on device visible memory and should be dereferenced once need
 
 ## ncclConfig_t[](#ncclconfig-t "Permalink to this heading")
 
+type ncclHostCftMode_t[](#c.ncclHostCftMode_t "Permalink to this definition")  
+
+    
+
+Values for the `hostCftMode` communicator configuration.
+
+ncclHostCftDefault[](#c.ncclHostCftMode_t.ncclHostCftDefault "Permalink to this definition")  
+
+    
+
+Use the version-specific default.
+
+ncclHostCftEnable[](#c.ncclHostCftMode_t.ncclHostCftEnable "Permalink to this definition")  
+
+    
+
+Enable host-side CFT support.
+
+ncclHostCftDisable[](#c.ncclHostCftMode_t.ncclHostCftDisable "Permalink to this definition")  
+
+    
+
+Disable host-side CFT support.
+
+ncclHostCftFallback[](#c.ncclHostCftMode_t.ncclHostCftFallback "Permalink to this definition")  
+
+    
+
+Try to create CFT logical endpoints. In case of an error, host-side CFT will be disabled.
+
 type ncclConfig_t[](#c.ncclConfig_t "Permalink to this definition")  
 
     
@@ -354,11 +384,66 @@ Defaults to `NCCL_CONFIG_UNDEF_INT` (inherits [NCCL_GRAPH_STREAM_ORDERING](https
 
 **Mixed values on one GPU:** A communicator set to `1` still receives NCCL’s internal serialization for its own kernels, but NCCL does **not** insert cross-communicator ordering with a peer set to `0`—its kernels may overlap in situations NCCL would have serialized. Use `0` only when the application guarantees ordering of **all** NCCL communication kernels that may run concurrently on the GPU.
 
+launchOrderImplicit[](#c.ncclConfig_t.launchOrderImplicit "Permalink to this definition")  
+
+    
+
+(since 2.31)
+
+Per-communicator request for [NCCL_LAUNCH_ORDER_IMPLICIT](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/env.html#nccl-launch-order-implicit). `1` enables implicit launch ordering for this communicator; `0` disables it. `NCCL_CONFIG_UNDEF_INT` is the default and has the same effective behavior as `0`.
+
+Communicators with different effective values can coexist. Overlap safety is about communication operations that may run concurrently on the same GPU:
+
+  * Operations on disabled/default communicators retain the existing multiple-communicator ordering guarantees.
+
+  * Operations on enabled communicators may overlap with operations on other enabled communicators if the application follows the host-side ordering requirements described for [NCCL_LAUNCH_ORDER_IMPLICIT](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/env.html#nccl-launch-order-implicit).
+
+  * Operations on enabled communicators must not overlap with operations on disabled/default communicators. The application must order or synchronize those operations so they do not overlap, or configure the communicators consistently.
+
+
+NCCL logs an `INFO` message if a CUDA context has used both enabled and disabled/default effective values, but it still initializes the communicator.
+
+If [NCCL_LAUNCH_ORDER_IMPLICIT](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/env.html#nccl-launch-order-implicit) is set in the environment, it overrides this field before initialization.
+
 maxP2pPeers[](#c.ncclConfig_t.maxP2pPeers "Permalink to this definition")  
 
     
 
 Set the maximum number of peers any rank will concurrently communicate with using P2P communication. Setting this value will influence all send/recv and send/recv-based collectives (all-to-all, scatter, gather). Values less than one or greater than the number of ranks will default to the number of ranks in the communicator.
+
+numRmaCtx[](#c.ncclConfig_t.numRmaCtx "Permalink to this definition")  
+
+    
+
+(since 2.31)
+
+Number of one-sided RMA communication contexts to provision on the communicator. The `ctx` argument of [`ncclPutSignal()`](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/api/p2p.html#c.ncclPutSignal "ncclPutSignal"), [`ncclSignal()`](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/api/p2p.html#c.ncclSignal "ncclSignal"), and [`ncclWaitSignal()`](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/api/p2p.html#c.ncclWaitSignal "ncclWaitSignal") must lie in `[0, numRmaCtx)`. The default value is 1.
+
+numRmaSig[](#c.ncclConfig_t.numRmaSig "Permalink to this definition")  
+
+    
+
+(since 2.31)
+
+Set the number of one-sided RMA signal indexes available per context. The default value is `1`. Host one-sided RMA operations such as [`ncclPutSignal()`](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/api/p2p.html#c.ncclPutSignal "ncclPutSignal"), [`ncclSignal()`](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/api/p2p.html#c.ncclSignal "ncclSignal"), and [`ncclWaitSignal()`](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/api/p2p.html#c.ncclWaitSignal "ncclWaitSignal") use `sigIdx` values in the range `[0, numRmaSig)`.
+
+rmaEagerInit[](#c.ncclConfig_t.rmaEagerInit "Permalink to this definition")  
+
+    
+
+(since 2.31)
+
+Controls when the collective one-sided RMA signal setup is initialized. With `0` (default), it is initialized during the first window registration ([`ncclCommWindowRegister()`](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/api/comms.html#c.ncclCommWindowRegister "ncclCommWindowRegister")), a collective point. Use `1` to initialize it at communicator-init time instead; this is required if a communicator issues [`ncclSignal()`](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/api/p2p.html#c.ncclSignal "ncclSignal") or [`ncclWaitSignal()`](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/api/p2p.html#c.ncclWaitSignal "ncclWaitSignal") without first registering a window, which otherwise returns `ncclInvalidUsage`.
+
+If [NCCL_RMA_EAGER_INIT](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/env.html#nccl-rma-eager-init) is set in the environment, it overrides this field before initialization.
+
+hostCftMode[](#c.ncclConfig_t.hostCftMode "Permalink to this definition")  
+
+    
+
+(since 2.31)
+
+Controls support for host-side Compute Fabric Transport (CFT) queries. `ncclHostCftEnable` creates the communicator’s unicast and multicast logical endpoints during the first [`ncclCommWindowRegister()`](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/api/comms.html#c.ncclCommWindowRegister "ncclCommWindowRegister") call on a CFT-capable communicator. `ncclHostCftDisable` disables support, and `ncclHostCftFallback` tries to create logical endpoints and disables host-side CFT in case of error. `ncclHostCftDefault` selects the library-defined default behavior.
 
 ## ncclSimInfo_t[](#ncclsiminfo-t "Permalink to this heading")
 

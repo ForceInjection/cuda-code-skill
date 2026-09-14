@@ -70,6 +70,7 @@ Syntax
                sm_100a, sm_100f, sm_100,          // sm_10x target architectures
                sm_101a, sm_101f, sm_101,          // sm_10x target architectures
                sm_103a, sm_103f, sm_103           // sm_10x target architectures
+               sm_107a, sm_107f, sm_107           // sm_10x target architectures
                sm_90a, sm_90,                     // sm_9x target architectures
                sm_80, sm_86, sm_87, sm_88, sm_89, // sm_8x target architectures
                sm_70, sm_72, sm_75,               // sm_7x target architectures
@@ -91,11 +92,11 @@ Target architectures with suffix “`a`”, such as `sm_90a`, include architectu
 
 Target architectures with suffix “`f`”, such as `sm_100f`, include family-specific features that are supported only within the same architecture family. Therefore, PTX code generated for such targets can run only on later generation devices in the same family. Family-specific features can be used with f-targets as well as a-targets of later generation devices in the same family.
 
-[Table 61](#architecture-family-definition) defines the architecture families.
+[Table 70](#architecture-family-definition) defines the architecture families.
 
-Table 61 Architecture Families Family | Target SM architectures included  
+Table 70 Architecture Families Family | Target SM architectures included  
 ---|---  
-sm_10x family | sm_100f, sm_103f, future targets in sm_10x family  
+sm_10x family | sm_100f, sm_103f, sm_107f, future targets in sm_10x family  
 sm_11x family | sm_110f, sm_101f, future targets in sm_11x family  
 sm_12x family | sm_120f, sm_121f, future targets in sm_12x family  
   
@@ -129,6 +130,9 @@ Target | Description
 `sm_103` | Baseline feature set for `sm_103` architecture.  
 `sm_103f` | Adds support for `sm_103f` family specific features.  
 `sm_103a` | Adds support for `sm_103a` architecture-specific features.  
+`sm_107` | Baseline feature set for `sm_107` architecture.  
+`sm_107f` | Adds support for `sm_107f` family specific features.  
+`sm_107a` | Adds support for `sm_107a` architecture-specific features.  
 Target | Description  
 ---|---  
 `sm_90` | Baseline feature set for `sm_90` architecture.  
@@ -154,7 +158,7 @@ Target | Description
 ---|---  
 `sm_50` | Baseline feature set for `sm_50` architecture.  
 `sm_52` | Baseline feature set for `sm_50` architecture.  
-`sm_53` | Adds support for arithmetic, comparsion and texture instructions for `.f16` and `.f16x2` types.  
+`sm_53` | Adds support for arithmetic, comparison and texture instructions for `.f16` and `.f16x2` types.  
 Target | Description  
 ---|---  
 `sm_30` | Baseline feature set for `sm_30` architecture.  
@@ -246,6 +250,12 @@ Target string `sm_103` introduced in PTX ISA version 8.8.
 Target string `sm_103f` introduced in PTX ISA version 8.8.
 
 Target string `sm_103a` introduced in PTX ISA version 8.8.
+
+Target string `sm_107` introduced in PTX ISA version 9.4.
+
+Target string `sm_107f` introduced in PTX ISA version 9.4.
+
+Target string `sm_107a` introduced in PTX ISA version 9.4.
 
 Target string `sm_110` introduced in PTX ISA version 9.0.
 
@@ -797,6 +807,8 @@ To provide a mechanism for low-level performance tuning, PTX supports the follow
 
   * `.abi_preserve_control`
 
+  * `.minperctamemory`
+
 
 The `.maxnreg` directive specifies the maximum number of registers to be allocated to a single thread; the `.maxntid` directive specifies the maximum number of threads in a thread block (CTA); the `.reqntid` directive specifies the required number of threads in a thread block (CTA); and the `.minnctapersm` directive specifies a minimum number of thread blocks to be scheduled on a single multiprocessor (SM). These can be used, for example, to throttle the resource requirements (e.g., registers) to increase total thread count and provide a greater opportunity to hide memory latency. The `.minnctapersm` directive can be used together with either the `.maxntid` or `.reqntid` directive to trade-off registers-per-thread against multiprocessor utilization without needed to directly specify a maximum number of registers. This may achieve better performance when compiling PTX for multiple devices having different numbers of registers per SM.
 
@@ -1155,6 +1167,44 @@ Examples
     call (out), lpbar, (in), prot;
     
 
+###  11.4.10. [Performance-Tuning Directives: `.minperctamemory`](#performance-tuning-directives-minperctamemory)
+
+`.minperctamemory`
+
+Declare minimum per-CTA global memory required by a kernel.
+
+Syntax
+    
+    
+    .minperctamemory size;
+    
+    size = 32-bit unsigned integer (bytes)
+    
+
+Description
+
+The `.minperctamemory` directive specifies the minimum number of bytes of per-CTA global memory that must be available when this kernel is launched.
+
+The directive is only allowed on `.entry` functions and must appear between an `.entry` directive and its body.
+
+Only entry functions specifying this directive are allowed to use special registers `%perctamemoryoffset` or `%perctamemorysize`.
+
+PTX ISA Notes
+
+Introduced in PTX ISA version 9.4.
+
+Target ISA Notes
+
+Requires `sm_80` or higher.
+
+Examples
+    
+    
+    .entry foo .minperctamemory 2048 {
+        ...
+    }
+    
+
 
 ##  11.5. [Debugging Directives](#debugging-directives)
 
@@ -1167,6 +1217,10 @@ DWARF-format debug information is passed through PTX modules using the following
   * `.file`
 
   * `.loc`
+
+  * `.loc_intermediate`
+
+  * `.nv_intermediate_source_section`
 
 
 The `.section` directive was introduced in PTX ISA version 2.0 and replaces the `@@DWARF` syntax. The `@@DWARF` syntax was deprecated in PTX ISA version 2.0 but is supported for legacy PTX ISA version 1.x code.
@@ -1426,6 +1480,131 @@ Examples
          .b8 118 // v
          .b8 0
         }
+    
+
+###  11.5.5. [Debugging Directives: `.loc_intermediate`](#debugging-directives-loc-intermediate)
+
+`.loc_intermediate`
+
+Intermediate language source file location.
+
+Syntax
+    
+    
+    .loc_intermediate file_index line_number column_position
+    
+
+Description
+
+Declares the intermediate-language source location (source file, line number, and column position) to be associated with the immediately following PTX instruction. `.loc_intermediate` refers to `file_index` which must be defined by a `.file` directive that names an intermediate IR source file.
+
+A `.loc_intermediate` directive must be immediately preceded, in program order, by a `.loc` directive for the same instruction. Only one `.loc_intermediate` may appear per instruction. Unlike `.loc`, the `.loc_intermediate` directive does not support the `inlined_at` attribute.
+
+The intermediate source location is recorded in the secondary debug line table which is based on `ir-name` in `.nv_intermediate_source_section` and is not merged into the primary DWARF `.debug_line` or `.nv_debug_line_ptx` sections. The `.loc_intermediate` directive is allowed only inside kernel or device function bodies.
+
+PTX ISA Notes
+
+Introduced in PTX ISA version 9.4.
+
+Target ISA Notes
+
+Supported on all target architectures.
+
+Examples
+    
+    
+    .func (.param .b32 func_retval0) _Z17noinline_multiplyii(
+        .param .b32 _Z17noinline_multiplyii_param_0,
+        .param .b32 _Z17noinline_multiplyii_param_1
+    ) {
+        .reg .b32 %r<4>;
+        .loc 1 71 0
+        ld.param.b32  %r1, [_Z17noinline_multiplyii_param_0];
+        ld.param.b32  %r2, [_Z17noinline_multiplyii_param_1];
+        .loc 1 72 5
+        .loc_intermediate 2 23 6               // tileIR_source.ir:23:6
+        mul.lo.s32    %r3, %r2, %r1;
+        .loc 1 73 5
+        .loc_intermediate 2 24 0               // tileIR_source.ir:24:0
+        add.lo.s32    %r3, %r3, %r1;
+    }
+    .file 1 "/path/to/vectorAdd.cu"
+    .file 2 "./tileIR_source.ir"
+    
+
+###  11.5.6. [Debugging Directives: `.nv_intermediate_source_section`](#debugging-directives-nv-intermediate-source-section)
+
+`.nv_intermediate_source_section`
+
+Embed intermediate IR source code in the PTX module.
+
+Syntax
+    
+    
+    .nv_intermediate_source_section {
+        .code_block {
+            .ir_name:        ir-name-string
+            .sourceFileName: file-index
+            .source_begin
+                source-text
+            .source_end
+        }
+        [ .code_block { ... } ]*
+    }
+    
+    ir-name-string = quoted string identifier (e.g., "TileIR")
+    file-index     = unsigned integer matching a .file directive
+    source-text    = raw text of the intermediate IR source (heredoc)
+    
+
+Description
+
+The `.nv_intermediate_source_section` construct embeds the source code of one or more intermediate IR compilation units directly into the PTX module. Each `.code_block` entry associates an `ir_name` string (identifying the intermediate language, e.g., `"TileIR"`) with a `.file` index and the raw text of that source file.
+
+The `.sourceFileName` field must reference a `file_index` already declared by a `.file` directive in the same PTX module. The `.source_begin` and `.source_end` constructs indicate the start and end of the source text and may contain arbitrary text including newlines.
+
+Each `.code_block` produces a separate ELF section with name based on the specified `ir_name`. Currently only `"TileIR"` is supported for `ir-name`. The `.nv_intermediate_source_section` is allowed only at module scope. Multiple `.nv_intermediate_source_section` blocks may appear in a single PTX module; their `.code_block` entries are concatenated in order.
+
+PTX ISA Notes
+
+Introduced in PTX ISA version 9.4.
+
+Target ISA Notes
+
+Supported on all target architectures.
+
+Examples
+    
+    
+    .visible .entry _Z9vectorAddPf(
+        .param .u64 .ptr .align 1 _Z9vectorAddPf_param_0
+    ) {
+        .loc 1 11 15
+        .loc_intermediate 2 137 23
+        ld.b64 %rd2, [%SP];
+        .loc 1 12 15
+        .loc_intermediate 3 24 23
+        ld.b64 %rd3, [%SP];
+    }
+    .file 1 "./vectorAdd.cu"
+    .file 2 "./tileIR_source_A.ir"
+    .file 3 "./tileIR_source_B.ir"
+    .nv_intermediate_source_section {
+        .code_block {
+            .ir_name:        "TileIR"
+            .sourceFileName: 2
+            .source_begin
+                __global__ void vectorAdd(float *v) { float a, b; *v = a + b; }
+            .source_end
+        }
+        .code_block {
+            .ir_name:        "TileIR"
+            .sourceFileName: 3
+            .source_begin
+                __global__ void vectorSub(float *v) { float a, b; *v = a - b; }
+            .source_end
+        }
+    }
     
 
 

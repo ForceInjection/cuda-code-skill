@@ -107,6 +107,16 @@ A UniqueId is used to coordinate communicator initialization across multiple ran
   * **Pickle** : instances are picklable directly, so higher level object broadcast helpers like `mpi4py.MPI.Comm.bcast` (lowercase `b`) work out of the box.
 
 
+_property _as_bytes _: bytes_[](#nccl.core.UniqueId.as_bytes "Permalink to this definition")
+    
+
+Bytes representation of the unique ID, suitable for serialization or broadcast.
+
+_property _as_ndarray _: numpy.ndarray_[](#nccl.core.UniqueId.as_ndarray "Permalink to this definition")
+    
+
+NumPy array view of the unique ID data.
+
 _static _from_bytes(_b : bytes | bytearray | memoryview_) → [UniqueId](#nccl.core.UniqueId "nccl.core.utils.UniqueId")[](#nccl.core.UniqueId.from_bytes "Permalink to this definition")
     
 
@@ -121,16 +131,6 @@ Returns:
     
 
 Reconstructed [`UniqueId`](#nccl.core.UniqueId "nccl.core.UniqueId").
-
-_property _as_ndarray _: numpy.ndarray_[](#nccl.core.UniqueId.as_ndarray "Permalink to this definition")
-    
-
-NumPy array view of the unique ID data.
-
-_property _as_bytes _: bytes_[](#nccl.core.UniqueId.as_bytes "Permalink to this definition")
-    
-
-Bytes representation of the unique ID, suitable for serialization or broadcast.
 
 nccl.core.get_unique_id(_empty : bool = False_) → [UniqueId](#nccl.core.UniqueId "nccl.core.utils.UniqueId")[](#nccl.core.get_unique_id "Permalink to this definition")
     
@@ -322,7 +322,7 @@ Communicator.finalize() → None[](#nccl.core.Communicator.finalize "Permalin
 
 Finalizes the communicator, flushing uncompleted operations and network resources.
 
-Typically called before [`destroy()`](#nccl.core.Communicator.destroy "nccl.core.Communicator.destroy") to ensure all operations complete. This is a collective operation that must be called by all ranks.
+Typically called before [`destroy()`](#nccl.core.Communicator.destroy "nccl.core.Communicator.destroy") to ensure all operations complete. This is a collective operation that must be called by all ranks. When one thread manages multiple host-local ranks (multiple GPUs per thread), calls to [`finalize()`](#nccl.core.Communicator.finalize "nccl.core.Communicator.finalize") must be issued within [`group()`](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/nccl4py/group.html#nccl.core.group "nccl.core.group") so that all local ranks can enter finalization together; otherwise they will hang.
 
 For nonblocking communicators this is itself nonblocking: success sets the communicator state to `ncclInProgress` to indicate finalization is in progress. Once all NCCL operations complete, the communicator transitions to `ncclSuccess`. Users can query the state with [`get_async_error()`](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/nccl4py/communicator/status.html#nccl.core.Communicator.get_async_error "nccl.core.Communicator.get_async_error").
 
@@ -384,7 +384,7 @@ Raises:
 
 ### CommShrinkFlag[](#commshrinkflag "Permalink to this heading")
 
-_class _nccl.core.CommShrinkFlag(_value_ , _names= <not given>_, _*values_ , _module=None_ , _qualname=None_ , _type=None_ , _start=1_ , _boundary=None_)[](#nccl.core.CommShrinkFlag "Permalink to this definition")
+_class _nccl.core.CommShrinkFlag(_* values_)[](#nccl.core.CommShrinkFlag "Permalink to this definition")
     
 
 Bases: `IntEnum`
@@ -394,16 +394,12 @@ Behavior flag for [`Communicator.shrink()`](#nccl.core.Communicator.shrink "nccl
 DEFAULT _ = 0_[](#nccl.core.CommShrinkFlag.DEFAULT "Permalink to this definition")
     
 
-Shrink the parent communicator normally; outstanding NCCL operations must already be quiesced.
-
 ABORT _ = 1_[](#nccl.core.CommShrinkFlag.ABORT "Permalink to this definition")
     
 
-First terminate ongoing parent operations, then shrink. No resources are shared with the parent.
-
 ### CommSuspendFlag[](#commsuspendflag "Permalink to this heading")
 
-_class _nccl.core.CommSuspendFlag(_value_ , _names= <not given>_, _*values_ , _module=None_ , _qualname=None_ , _type=None_ , _start=1_ , _boundary=None_)[](#nccl.core.CommSuspendFlag "Permalink to this definition")
+_class _nccl.core.CommSuspendFlag(_* values_)[](#nccl.core.CommSuspendFlag "Permalink to this definition")
     
 
 Bases: `IntFlag`
@@ -411,6 +407,3 @@ Bases: `IntFlag`
 Behavior flag for [`Communicator.suspend()`](#nccl.core.Communicator.suspend "nccl.core.Communicator.suspend").
 
 MEM _ = 1_[](#nccl.core.CommSuspendFlag.MEM "Permalink to this definition")
-    
-
-Suspend memory by releasing dynamic GPU memory allocations held by the communicator.

@@ -4,7 +4,7 @@
 
 ## Table of Contents
 
-- [Local Documentation](#local-documentation) — 57 markdown files, 760 KB
+- [Local Documentation](#local-documentation) — 61 markdown files, 876 KB
 - [When to Use NCCL Documentation](#when-to-use-nccl-documentation) — Collectives, P2P, multi-GPU, multi-node
 - [Quick Search Examples](#quick-search-examples) — AllReduce, comm creation, env vars, errors
 - [Key API Functions](#key-api-functions) — Communicators, collectives, P2P
@@ -21,7 +21,7 @@
 The documentation has been converted to markdown with:
 
 - ✅ All function signatures, parameters, and return values preserved
-- ✅ 57 files organized by topic (760 KB)
+- ✅ 61 files organized by topic (876 KB)
 - ✅ Full searchability with grep/ripgrep
 - ✅ Environment variable reference
 - ✅ Usage guide + API reference + troubleshooting sections
@@ -98,6 +98,7 @@ grep -r "ncclDevKernelConfig\|ncclDevChannelMask" nccl-docs/api/device_setup.md
 nccl-docs/
 ├── overview.md                    # NCCL overview and concepts
 ├── setup.md                       # Installation and build
+├── bindings.md                    # Language bindings overview
 ├── usage.md                       # Using NCCL index page
 ├── usage/
 │   ├── communicators.md           # Creating and managing communicators
@@ -110,7 +111,8 @@ nccl-docs/
 │   ├── inplace.md                 # In-place operations
 │   ├── cudagraph.md               # Using NCCL with CUDA Graphs
 │   ├── bufferreg.md               # User buffer registration
-│   └── deviceapi.md               # Device-initiated communication
+│   ├── deviceapi.md               # Device-initiated communication
+│   └── cft.md                     # Compute Fabric Transport (NVLink fabric)
 ├── api.md                         # API reference index page
 ├── api/
 │   ├── colls.md                   # Collective functions (AllReduce, etc.)
@@ -120,17 +122,22 @@ nccl-docs/
 │   ├── types.md                   # ncclDataType_t, ncclResult_t, ncclRedOp_t
 │   ├── ops.md                     # User-defined reduction operators
 │   ├── flags.md                   # API supported flags
+│   ├── param.md                   # NCCL Parameter API (runtime tuning parameters)
 │   ├── device.md                  # Device API overview
 │   ├── device_setup.md            # Device API host-side setup
 │   ├── device_memory.md           # Device API memory and LSA
 │   ├── device_gin.md              # Device API GIN (GPU-Initiated NCCL)
+│   ├── device_cft.md              # Device API CFT (Compute Fabric Transport)
 │   └── device_reducecopy.md       # Remote reduce-and-copy primitives
+├── nccl4py.md                     # nccl4py Python bindings index
+├── nccl4py/                       # Python bindings: communicator, memory, interop, types, etc.
 ├── nccl1.md                       # Migration from NCCL 1 to NCCL 2
 ├── examples.md                    # Code examples
 ├── mpi.md                         # NCCL + MPI integration
 ├── env.md                         # Environment variables (NCCL_DEBUG, NCCL_IB_*, etc.)
 ├── troubleshooting.md             # Troubleshooting guide
-├── troubleshooting/ras.md         # RAS (Reliability, Availability, Serviceability)
+├── troubleshooting/               # diagnostics, GPU/networking/runtime issues, tuning, logging
+│   └── ras.md                     # RAS (Reliability, Availability, Serviceability)
 └── INDEX.md
 ```
 

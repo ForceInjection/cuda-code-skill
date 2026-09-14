@@ -14,6 +14,8 @@ The Device API allows communication to be initiated and performed from device (G
 
   * **GIN (GPU-Initiated Networking)** — One-sided transfers, signals, counters, and network barriers.
 
+  * **CFT (Compute Fabric Transport)** — CUDA fabric logical endpoint queries, fabric transfers, reductions, and CFT-backed barriers.
+
   * **Reduce, Broadcast, and Fused Building Blocks** — Building blocks for computation-fused kernels: reduce, copy (broadcast), and reduce-then-copy; used to implement algorithms such as AllReduce, AllGather, and ReduceScatter.
 
 
@@ -27,6 +29,14 @@ For an introduction and usage examples, see [Device-Initiated Communication](htt
     * [Multimem](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/api/device_memory.html#multimem)
   * [Device API – GIN](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/api/device_gin.html)
     * [GIN](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/api/device_gin.html#gin)
+  * [Device API - CFT](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/api/device_cft.html)
+    * [Compute Fabric Transport](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/api/device_cft.html#compute-fabric-transport)
+    * [CFT Communicator Requirements](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/api/device_cft.html#cft-communicator-requirements)
+    * [CFT Teams](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/api/device_cft.html#cft-teams)
+    * [Logical Endpoint Queries](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/api/device_cft.html#logical-endpoint-queries)
+    * [CFT Operations](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/api/device_cft.html#cft-operations)
+    * [Reduction Operations](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/api/device_cft.html#reduction-operations)
+    * [CFT Barriers](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/api/device_cft.html#cft-barriers)
   * [Device API – Remote Reduce and Copy: Building Blocks for Custom Communication Kernels](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/api/device_reducecopy.html)
     * [Compile-Time Requirements](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/api/device_reducecopy.html#compile-time-requirements)
     * [API Overview](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/api/device_reducecopy.html#api-overview)

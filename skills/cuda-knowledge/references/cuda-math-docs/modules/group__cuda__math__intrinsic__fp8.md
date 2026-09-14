@@ -28,6 +28,9 @@ C++ struct for handling vector type of four fp8 values of e4m3 kind.
 C++ struct for handling vector type of four fp8 values of e5m2 kind.
 
 
+C++ struct for handling vector type of four fp8 values of ue5m3 kind.
+
+
 C++ struct for handling vector type of four scale factors of e8m0 kind.
 
 
@@ -35,6 +38,9 @@ C++ struct for handling vector type of two fp8 values of e4m3 kind.
 
 
 C++ struct for handling vector type of two fp8 values of e5m2 kind.
+
+
+C++ struct for handling vector type of two fp8 values of ue5m3 kind.
 
 
 C++ struct for handling vector type of two scale factors of e8m0 kind.

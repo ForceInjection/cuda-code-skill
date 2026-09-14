@@ -12,7 +12,7 @@ Type wrappers, predefined value constants, and type aliases that appear in publi
 
 ### NcclDataType[](#nccldatatype "Permalink to this heading")
 
-_class _nccl.core.NcclDataType(_value_ , _names= <not given>_, _*values_ , _module=None_ , _qualname=None_ , _type=None_ , _start=1_ , _boundary=None_)[](#nccl.core.NcclDataType "Permalink to this definition")
+_class _nccl.core.NcclDataType(_* values_)[](#nccl.core.NcclDataType "Permalink to this definition")
     
 
 Bases: `IntEnum`
@@ -24,87 +24,53 @@ Used as the `dtype` of buffer specs and as the `datatype` argument of NCCL colle
 INT8 _ = 0_[](#nccl.core.NcclDataType.INT8 "Permalink to this definition")
     
 
-Signed 8-bit integer.
-
 CHAR _ = 0_[](#nccl.core.NcclDataType.CHAR "Permalink to this definition")
     
-
-Alias of [`INT8`](#nccl.core.NcclDataType.INT8 "nccl.core.NcclDataType.INT8").
 
 UINT8 _ = 1_[](#nccl.core.NcclDataType.UINT8 "Permalink to this definition")
     
 
-Unsigned 8-bit integer.
-
 INT32 _ = 2_[](#nccl.core.NcclDataType.INT32 "Permalink to this definition")
     
-
-Signed 32-bit integer.
 
 INT _ = 2_[](#nccl.core.NcclDataType.INT "Permalink to this definition")
     
 
-Alias of [`INT32`](#nccl.core.NcclDataType.INT32 "nccl.core.NcclDataType.INT32").
-
 UINT32 _ = 3_[](#nccl.core.NcclDataType.UINT32 "Permalink to this definition")
     
-
-Unsigned 32-bit integer.
 
 INT64 _ = 4_[](#nccl.core.NcclDataType.INT64 "Permalink to this definition")
     
 
-Signed 64-bit integer.
-
 UINT64 _ = 5_[](#nccl.core.NcclDataType.UINT64 "Permalink to this definition")
     
-
-Unsigned 64-bit integer.
 
 FLOAT16 _ = 6_[](#nccl.core.NcclDataType.FLOAT16 "Permalink to this definition")
     
 
-IEEE half-precision floating point (2 bytes).
-
 HALF _ = 6_[](#nccl.core.NcclDataType.HALF "Permalink to this definition")
     
-
-Alias of [`FLOAT16`](#nccl.core.NcclDataType.FLOAT16 "nccl.core.NcclDataType.FLOAT16").
 
 FLOAT32 _ = 7_[](#nccl.core.NcclDataType.FLOAT32 "Permalink to this definition")
     
 
-IEEE single-precision floating point (4 bytes).
-
 FLOAT _ = 7_[](#nccl.core.NcclDataType.FLOAT "Permalink to this definition")
     
-
-Alias of [`FLOAT32`](#nccl.core.NcclDataType.FLOAT32 "nccl.core.NcclDataType.FLOAT32").
 
 FLOAT64 _ = 8_[](#nccl.core.NcclDataType.FLOAT64 "Permalink to this definition")
     
 
-IEEE double-precision floating point (8 bytes).
-
 DOUBLE _ = 8_[](#nccl.core.NcclDataType.DOUBLE "Permalink to this definition")
     
-
-Alias of [`FLOAT64`](#nccl.core.NcclDataType.FLOAT64 "nccl.core.NcclDataType.FLOAT64").
 
 BFLOAT16 _ = 9_[](#nccl.core.NcclDataType.BFLOAT16 "Permalink to this definition")
     
 
-Brain floating-point (16-bit truncated single precision; CUDA 11+).
-
 FLOAT8E4M3 _ = 10_[](#nccl.core.NcclDataType.FLOAT8E4M3 "Permalink to this definition")
     
 
-8-bit floating point, 4 exponent + 3 mantissa bits (CUDA >= 11.8, SM >= 90).
-
 FLOAT8E5M2 _ = 11_[](#nccl.core.NcclDataType.FLOAT8E5M2 "Permalink to this definition")
     
-
-8-bit floating point, 5 exponent + 2 mantissa bits (CUDA >= 11.8, SM >= 90).
 
 _classmethod _from_numpy_dtype(_dtype : numpy.dtype_) → [NcclDataType](#nccl.core.NcclDataType "nccl.core.typing.NcclDataType")[](#nccl.core.NcclDataType.from_numpy_dtype "Permalink to this definition")
     
@@ -174,7 +140,7 @@ Constant | Maps to
 
 ### NcclRedOp[](#ncclredop "Permalink to this heading")
 
-_class _nccl.core.NcclRedOp(_value_ , _names= <not given>_, _*values_ , _module=None_ , _qualname=None_ , _type=None_ , _start=1_ , _boundary=None_)[](#nccl.core.NcclRedOp "Permalink to this definition")
+_class _nccl.core.NcclRedOp(_* values_)[](#nccl.core.NcclRedOp "Permalink to this definition")
     
 
 Bases: `IntEnum`
@@ -186,27 +152,17 @@ Used as the `op` argument of reduction collectives ([`Communicator.allreduce()`]
 SUM _ = 0_[](#nccl.core.NcclRedOp.SUM "Permalink to this definition")
     
 
-Element-wise sum (`+`).
-
 PROD _ = 1_[](#nccl.core.NcclRedOp.PROD "Permalink to this definition")
     
-
-Element-wise product (`*`).
 
 MAX _ = 2_[](#nccl.core.NcclRedOp.MAX "Permalink to this definition")
     
 
-Element-wise maximum.
-
 MIN _ = 3_[](#nccl.core.NcclRedOp.MIN "Permalink to this definition")
     
 
-Element-wise minimum.
-
 AVG _ = 4_[](#nccl.core.NcclRedOp.AVG "Permalink to this definition")
     
-
-Sum across all ranks divided by the number of ranks.
 
 ### Predefined reduction operators[](#predefined-reduction-operators "Permalink to this heading")
 
@@ -220,6 +176,60 @@ Constant | Maps to
 `nccl.core.MIN` | [`NcclRedOp.MIN`](#nccl.core.NcclRedOp.MIN "nccl.core.NcclRedOp.MIN")  
 `nccl.core.AVG` | [`NcclRedOp.AVG`](#nccl.core.NcclRedOp.AVG "nccl.core.NcclRedOp.AVG")  
   
+## Team[](#team "Permalink to this heading")
+
+### NCCLTeam[](#ncclteam "Permalink to this heading")
+
+_class _nccl.core.NCCLTeam(_n_ranks : int_, _rank : int_, _stride : int_)[](#nccl.core.NCCLTeam "Permalink to this definition")
+    
+
+Bases: `LowppSpec`
+
+A NCCL team: `(n_ranks, rank, stride)` view over a communicator.
+
+Produced by [`team_world`](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/nccl4py/communicator/class.html#nccl.core.Communicator.team_world "nccl.core.Communicator.team_world"), [`team_lsa`](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/nccl4py/communicator/class.html#nccl.core.Communicator.team_lsa "nccl.core.Communicator.team_lsa"), and [`team_rail`](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/nccl4py/communicator/class.html#nccl.core.Communicator.team_rail "nccl.core.Communicator.team_rail").
+
+n_ranks _: int_[](#nccl.core.NCCLTeam.n_ranks "Permalink to this definition")
+    
+
+rank _: int_[](#nccl.core.NCCLTeam.rank "Permalink to this definition")
+    
+
+stride _: int_[](#nccl.core.NCCLTeam.stride "Permalink to this definition")
+    
+
+## Type aliases[](#type-aliases "Permalink to this heading")
+
+Aliases naming the argument types accepted by public methods. Each expands to a union of concrete types, so a value of any member type is accepted.
+
+nccl.core.NcclBufferSpec[](#nccl.core.NcclBufferSpec "Permalink to this definition")
+    
+
+Represent a union type
+
+E.g. for int | str
+
+nccl.core.NcclScalarSpec[](#nccl.core.NcclScalarSpec "Permalink to this definition")
+    
+
+Represent a union type
+
+E.g. for int | str
+
+nccl.core.NcclDeviceSpec[](#nccl.core.NcclDeviceSpec "Permalink to this definition")
+    
+
+Represent a union type
+
+E.g. for int | str
+
+nccl.core.NcclStreamSpec[](#nccl.core.NcclStreamSpec "Permalink to this definition")
+    
+
+Represent a union type
+
+E.g. for int | str
+
 ## Exceptions[](#exceptions "Permalink to this heading")
 
 ### NcclInvalid[](#ncclinvalid "Permalink to this heading")

@@ -22,6 +22,7 @@ Using NCCL is similar to using any other library in your code:
 Collective communication primitives are common patterns of data transfer among a group of CUDA devices. A communication algorithm involves many processors that are communicating together. Each CUDA device is identified within the communication group by a zero-based index or rank. Each rank uses a communicator object to refer to the collection of GPUs that are intended to work together. The creation of a communicator is the first step needed before launching any communication operation.
 
   * [Creating a Communicator](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/usage/communicators.html)
+    * [Using MIG instances](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/usage/communicators.html#using-mig-instances)
     * [Creating a communicator with options](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/usage/communicators.html#creating-a-communicator-with-options)
     * [Creating a communicator using multiple ncclUniqueIds](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/usage/communicators.html#creating-a-communicator-using-multiple-nccluniqueids)
     * [Shrinking a communicator](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/usage/communicators.html#shrinking-a-communicator)
@@ -79,3 +80,11 @@ Collective communication primitives are common patterns of data transfer among a
     * [Segment Types](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/usage/deviceapi.html#segment-types)
     * [Host-Accessible Device Pointer Functions](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/usage/deviceapi.html#host-accessible-device-pointer-functions)
     * [GIN Device Kernel](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/usage/deviceapi.html#gin-device-kernel)
+  * [Compute Fabric Transport](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/usage/cft.html)
+    * [Requirements](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/usage/cft.html#requirements)
+    * [Device Communicator Setup](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/usage/cft.html#device-communicator-setup)
+    * [Teams and Endpoints](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/usage/cft.html#teams-and-endpoints)
+    * [CFT Operations](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/usage/cft.html#cft-operations)
+    * [CFT Barriers](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/usage/cft.html#cft-barriers)
+    * [Examples](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/usage/cft.html#examples)
+    * [Cross-proxy Fences](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/usage/cft.html#cross-proxy-fences)

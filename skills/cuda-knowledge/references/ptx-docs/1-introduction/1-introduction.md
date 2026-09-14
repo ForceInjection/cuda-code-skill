@@ -34,13 +34,51 @@ The goals for PTX include the following:
   * Provide a scalable programming model that spans GPU sizes from a single unit to many parallel units.
 
 
-##  1.3. [PTX ISA Version 9.3](#ptx-isa-version-9-3)
+##  1.3. [PTX ISA Version 9.4](#ptx-isa-version-9-4)
 
-PTX ISA version 9.3 introduces the following new features:
+PTX ISA version 9.4 introduces the following new features:
 
-  * Adds support for `mma_throughput` pragma.
+  * Adds support for `sm_107` target architecture.
 
-  * Adds support for `clmad` instruction.
+  * Adds support for target `sm_107f` that supports family-specific features.
+
+  * Adds support for target `sm_107a` that supports architecture-specific features.
+
+  * Adds support for instruction types `.u8x4`, `.s8x4`, `.u16x2`, `.s16x2` for `set` instruction.
+
+  * Adds support for `.pzo` qualifier for `cvt` instruction.
+
+  * Adds support for `.rz` rounding mode for `cvt` instruction with `.e4m3x2`, `.e5m2x2`, `.e2m3x2`, `.e3m2x2`, `.e2m1x2` destination types.
+
+  * Adds support for `.multicast::cluster::32b` qualifier for `mbarrier.expect_tx`, `mbarrier.complete_tx`, `mbarrier.arrive`, `mbarrier.arrive_drop`, `cp.async.bulk`, `cp.async.bulk.tensor` and `tcgen05.commit` instructions.
+
+  * Adds support for `.sync_restrict::shared::read::mma::a` qualifier for `tcgen05.commit` instruction.
+
+  * Adds support for `.level::eviction_priority` qualifier for `cp.async.bulk.prefetch` and `cp.async.bulk.prefetch.tensor` instructions.
+
+  * Adds support for `applypriority.async.bulk` and `applypriority.async.bulk.tensor` instructions.
+
+  * Adds support for `.override::global_address` and `.override_attribute` qualifiers for `cp.async.bulk.tensor`, `cp.reduce.async.bulk.tensor`, `cp.async.bulk.prefetch.tensor` instructions.
+
+  * Adds support for `.im2col_no_offs::w` qualifier for `cp.async.bulk.tensor` and `cp.reduce.async.bulk.tensor` instructions.
+
+  * Adds support for `.spcompress` qualifier for `tcgen05.ld` and `tcgen05.ld.red` instructions.
+
+  * Adds support for `spcompress` and `spdecompress` instructions.
+
+  * Adds support for `.ue5m3x2` instruction type for `cvt` instruction.
+
+  * Adds support for `.scaled::n1::ue8m0` qualifier for `cvt` instruction.
+
+  * Adds `UE5M3` as scale type for `tcgen05.mma` and `tcgen05.mma.sp` instructions.
+
+  * Adds support for `.kind::ti16` qualifier for `tcgen05.mma`, `tcgen05.mma.sp`, `tcgen05.mma.ws`, `tcgen05.mma.ws.sp` instructions.
+
+  * Adds support for `add`, `sub`, `mul` and `fma` instructions with `.f16x2`/`.bf16x2`/`.f32x2` types.
+
+  * Adds support for `add`, `sub`, `mul` and `fma` instructions with FP8/FP6/FP4 x4 packed types.
+
+  * Adds support for `.exclusive` qualifier for `tcgen05.alloc` and `tcgen05.dealloc` instructions.
 
   * Adds support for `.phase_type::*` qualifier for `mbarrier.test_wait` and `mbarrier.try_wait` instructions.
 
@@ -48,15 +86,35 @@ PTX ISA version 9.3 introduces the following new features:
 
   * Adds support for `.layout` qualifier for mbarrier instructions and support for `mbarrier.check_layout` instruction.
 
-  * Adds support for `multimem.st.async` and `multimem.red.async` instructions.
+  * Adds support for `.report_mechanism` qualifier for `cp.async.bulk` and `cp.async.bulk.tensor` instructions.
 
-  * Adds support for `.sem` and `.scope` qualifiers for `cp.async.bulk`, `cp.reduce.async.bulk`, `multimem.cp.async.bulk` and `multimem.cp.reduce.async.bulk` instructions.
+  * Adds support for `.decompress::lut::b` qualifier for `tcgen05.mma` instruction.
 
-  * Adds support for `fabric.try_get`, `fabric.try_put`, `fabric.try_red`, `fabric.try_pullred`, `fabric.wait`, `fabric.submit` instructions.
+  * Adds support for `.collector::b::*` qualifier for `tcgen05.mma` instruction.
 
-  * Adds support for `fence.proxy.to_proxykind::from_proxykind_fabric` qualifier for `fence` instruction.
+  * Adds support for `.loc_intermediate` directive and `.nv_intermediate_source_section` construct for intermediate IR source location mapping.
 
-  * Adds support for `.language` directive.
+  * Adds support for `.valid_addr` and `.L1::32B` qualifiers for `prefetch` instruction.
+
+  * Adds support for `.noftz` qualifier with `.f32` type for `atom`, `red`, `cp.reduce.async.bulk`, and `multimem.cp.reduce.async.bulk` instructions.
+
+  * Adds support for `.proxy::readonly` qualifier for `ld` instruction.
+
+  * Adds support for `.minperctamemory` directive and `%perctamemoryoffset`, `%perctamemorysize` special registers for per-CTA global memory.
+
+  * Adds support for `.s8.s4` types for `ldmatrix` instruction for `.m8n16` shape.
+
+  * Adds support for `.sync_restrict::shared::cluster::read` qualifier for `fence.proxy.async::generic` instruction.
+
+  * Adds support for `.acquire` and `.release` qualifiers with `.alias` qualifier for `fence.proxy` instruction.
+
+  * Adds support for `fabric.try_get.async.tensor`, `fabric.try_put.async.tensor`, and `fabric.try_red.async.tensor` instructions.
+
+  * Adds support for `fabric.try_atom` instruction.
+
+  * Adds support for `createpolicy.range.fabric` instruction.
+
+  * Adds support for `.level::cache_hint` qualifier for `fabric.try_get`, `fabric.try_put`, and `fabric.try_red` instructions.
 
 
 ##  1.4. [Document Structure](#document-structure)

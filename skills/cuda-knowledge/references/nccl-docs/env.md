@@ -254,6 +254,32 @@ The `NCCL_IB_ROCE_VERSION_NUM` variable defines the RoCE version associated to t
 
 The default value is 2.
 
+### NCCL_IB_PKEY[](#nccl-ib-pkey "Permalink to this heading")
+
+(since 2.1.4)
+
+The `NCCL_IB_PKEY` variable selects the InfiniBand partition key (PKey) used by NCCL’s queue pairs by its **index** into the local port’s PKey table.
+
+On a partitioned fabric the subnet manager may place the same PKey at a different table index on different hosts, so a fixed index is not necessarily portable across the fabric. In that case, select the partition by value with `NCCL_IB_PKEY_VALUE` instead.
+
+For more information, see the InfiniBand specification Volume 1 or vendor documentation.
+
+#### Values accepted[](#id18 "Permalink to this heading")
+
+The default value is 0 (the first entry of the PKey table).
+
+### NCCL_IB_PKEY_VALUE[](#nccl-ib-pkey-value "Permalink to this heading")
+
+(since 2.31)
+
+The `NCCL_IB_PKEY_VALUE` variable selects the InfiniBand partition key (PKey) by its **value** (for example `0x8111`) rather than by its table index. At connection setup NCCL scans the local port’s PKey table with `ibv_query_pkey()` and resolves the value to the matching index, so the same setting is portable across hosts even when the subnet manager places the PKey at different indices. The membership bit (`0x8000`) is masked out during the comparison, so full and limited members of a partition both match.
+
+When both `NCCL_IB_PKEY_VALUE` and `NCCL_IB_PKEY` are set, `NCCL_IB_PKEY_VALUE` takes precedence. If the requested value is not present in the local PKey table, NCCL fails the connection with a warning.
+
+#### Values accepted[](#id19 "Permalink to this heading")
+
+The default value is -1 (unset), in which case the `NCCL_IB_PKEY` index is used.
+
 ### NCCL_IB_SL[](#nccl-ib-sl "Permalink to this heading")
 
 (since 2.1.4)
@@ -262,7 +288,7 @@ Defines the InfiniBand Service Level.
 
 For more information, see the InfiniBand specification Volume 1 or vendor documentation.
 
-#### Values accepted[](#id18 "Permalink to this heading")
+#### Values accepted[](#id20 "Permalink to this heading")
 
 The default value is 0.
 
@@ -274,7 +300,7 @@ Defines the InfiniBand traffic class field.
 
 For more information, see the InfiniBand specification Volume 1 or vendor documentation.
 
-#### Values accepted[](#id19 "Permalink to this heading")
+#### Values accepted[](#id21 "Permalink to this heading")
 
 The default value is 0.
 
@@ -284,7 +310,7 @@ The default value is 0.
 
 Defines the InfiniBand traffic class for control messages. Control messages are short RDMA write operations which control credit return, contrary to other RDMA operations transmitting large segments of data. This setting allows those messages to use a high priority, low-latency traffic class and avoid being delayed by the rest of the traffic.
 
-#### Values accepted[](#id20 "Permalink to this heading")
+#### Values accepted[](#id22 "Permalink to this heading")
 
 The default value is the traffic class set by NCCL_IB_TC, which defaults to 0 if not set.
 
@@ -294,7 +320,7 @@ The default value is the traffic class set by NCCL_IB_TC, which defaults to 0 if
 
 IB events are reported to the user as warnings. If enabled, NCCL will also stop IB communications upon fatal IB asynchronous events.
 
-#### Values accepted[](#id21 "Permalink to this heading")
+#### Values accepted[](#id23 "Permalink to this heading")
 
 The default value is 1, set to 0 to disable
 
@@ -302,7 +328,7 @@ The default value is 1, set to 0 to disable
 
 (since 2.23) The variable `NCCL_OOB_NET_ENABLE` enables the use of NCCL net for out-of-band communications. Enabling the usage of NCCL net will change the implementation of the allgather performed during the communicator initialization.
 
-#### Values accepted[](#id22 "Permalink to this heading")
+#### Values accepted[](#id24 "Permalink to this heading")
 
 Set the variable to 0 to disable, and to 1 to enable.
 
@@ -310,7 +336,7 @@ Set the variable to 0 to disable, and to 1 to enable.
 
 (since 2.23) If NCCL net is enabled for out-of-band communication (see `NCCL_OOB_NET_ENABLE`), the `NCCL_OOB_NET_IFNAME` variable specifies which network interfaces to use.
 
-#### Values accepted[](#id23 "Permalink to this heading")
+#### Values accepted[](#id25 "Permalink to this heading")
 
 Define to filter interfaces to be used by NCCL for out-of-band communications. The list of accepted interface depends on the network used by NCCL. The list is comma-separated; port numbers can be specified using the `:` symbol. An optional prefix `^` indicates the list is an exclude list. A second optional prefix `=` indicates that the tokens are exact names, otherwise by default NCCL would treat each token as a prefix. If multiple devices are specified, NCCL will select the first matching device in the list.
 
@@ -328,7 +354,7 @@ Example:
 
 For example, if we have 128 NCCL ranks, 1 ncclUniqueId, and a threshold at 64, staggering is performed. However, if 2 ncclUniqueIds are used with 128 NCCL ranks and a threshold at 64, no staggering is done.
 
-#### Values accepted[](#id24 "Permalink to this heading")
+#### Values accepted[](#id26 "Permalink to this heading")
 
 The value of `NCCL_UID_STAGGER_THRESHOLD` must be a strictly positive integer. If unspecified, the default value is 256.
 
@@ -338,7 +364,7 @@ The value of `NCCL_UID_STAGGER_THRESHOLD` must be a strictly positive integer. I
 
 The `NCCL_UID_STAGGER_RATE` variable is used to define the message rate targeted when staggering the communications between NCCL ranks and the ncclUniqueId. If staggering is used (see NCCL_UID_STAGGER_THRESHOLD above), the message rate is used to compute the time a given NCCL rank has to wait.
 
-#### Values accepted[](#id25 "Permalink to this heading")
+#### Values accepted[](#id27 "Permalink to this heading")
 
 The value of `NCCL_UID_STAGGER_RATE` must be a strictly positive integer, expressed in messages/second. If unspecified, the default value is 7000.
 
@@ -348,7 +374,7 @@ The value of `NCCL_UID_STAGGER_RATE` must be a strictly positive integer, expres
 
 Forces NCCL to use a specific network, for example to make sure NCCL uses an external plugin and doesn’t automatically fall back on the internal IB or Socket implementation. Setting this environment variable will override the `netName` configuration in all communicators (see [ncclConfig_t](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/api/types.html#ncclconfig)); if not set (undefined), the network module will be determined by the configuration; if not passing configuration, NCCL will automatically choose the best network module.
 
-#### Values accepted[](#id26 "Permalink to this heading")
+#### Values accepted[](#id28 "Permalink to this heading")
 
 The value of NCCL_NET has to match exactly the name of the NCCL network used (case-insensitive). Internal network names are “IB” (generic IB verbs) and “Socket” (TCP/IP sockets). External network plugins define their own names. Default value is undefined.
 
@@ -370,9 +396,61 @@ Set it to either a suffix string or to a library name to choose among multiple N
 
 For example, setting `NCCL_NET_PLUGIN=foo` will cause NCCL to try to load `foo` and, if `foo` cannot be found, `libnccl-net-foo.so` (provided that it exists on the system).
 
-#### Values accepted[](#id27 "Permalink to this heading")
+#### Values accepted[](#id29 "Permalink to this heading")
 
 Plugin suffix, plugin file name, or “none”.
+
+### NCCL_GIN_PLUGIN[](#nccl-gin-plugin "Permalink to this heading")
+
+(since 2.29.3)
+
+Set it to either a suffix string or to a library name to choose among multiple NCCL GIN (GPU-Initiated Networking) plugins; GIN is used by the device API. It also accepts a comma-separated list which are all considered. This setting will cause NCCL to look for the GIN plugin library using the following strategy, applied to each entry of the list:
+    
+
+  * If NCCL_GIN_PLUGIN is set, attempt loading the library with name specified by NCCL_GIN_PLUGIN;
+
+  * If NCCL_GIN_PLUGIN is set and previous failed, attempt loading libnccl-gin-<NCCL_GIN_PLUGIN>.so;
+
+  * If NCCL_GIN_PLUGIN is not set, attempt loading libnccl-gin.so;
+
+  * Additionally, look for the GIN symbols in the NET plugin;
+
+  * Additionally, use NCCL’s internal GIN implementations.
+
+
+For example, setting `NCCL_GIN_PLUGIN=foo` will cause NCCL to try to load `foo` and, if `foo` cannot be found, `libnccl-gin-foo.so` (provided that it exists on the system).
+
+NCCL does not stop at the first plugin that initializes successfully: every GIN implementation it manages to initialize stays available, and the one to use is picked when a device communicator is created. Only one implementation is chosen per backend using the rank-order from above.
+
+#### Values accepted[](#id31 "Permalink to this heading")
+
+Comma-separated list of plugin suffixes and/or plugin file names, or “none”.
+
+### NCCL_RMA_PLUGIN[](#nccl-rma-plugin "Permalink to this heading")
+
+(since 2.30.7)
+
+Set it to either a suffix string or to a library name to choose among multiple NCCL RMA plugins. The RMA plugin implements host-driven, one-sided network operations; it is used by the host RMA API and by the GIN proxy implementation. It also accepts a comma-separated list, which are tried in order. This setting will cause NCCL to look for the RMA plugin library using the following strategy:
+    
+
+  * If NCCL_RMA_PLUGIN is set, attempt loading the library with name specified by NCCL_RMA_PLUGIN;
+
+  * If NCCL_RMA_PLUGIN is set and previous failed, attempt loading libnccl-rma-<NCCL_RMA_PLUGIN>.so;
+
+  * If NCCL_RMA_PLUGIN is not set, attempt loading libnccl-rma.so;
+
+  * If no plugin was found look for the RMA symbols in the GIN plugin, then in the NET plugin;
+
+  * If no plugin was found (neither user defined nor default), use the internal RMA plugin over InfiniBand.
+
+
+For example, setting `NCCL_RMA_PLUGIN=foo` will cause NCCL to try to load `foo` and, if `foo` cannot be found, `libnccl-rma-foo.so` (provided that it exists on the system).
+
+The first plugin that initializes successfully and reports at least one usable device is the one that is used; the remaining external plugins are then disabled for the lifetime of the process.
+
+#### Values accepted[](#id33 "Permalink to this heading")
+
+Comma-separated list of plugin suffixes and/or plugin file names, or “none”.
 
 ### NCCL_TUNER_PLUGIN[](#nccl-tuner-plugin "Permalink to this heading")
 
@@ -392,7 +470,7 @@ Set it to either a suffix string or to a library name to choose among multiple N
 
 For example, setting `NCCL_TUNER_PLUGIN=foo` will cause NCCL to try to load `foo` and, if `foo` cannot be found, `libnccl-tuner-foo.so` (provided that it exists on the system).
 
-#### Values accepted[](#id28 "Permalink to this heading")
+#### Values accepted[](#id34 "Permalink to this heading")
 
 Plugin suffix, plugin file name, or “none”.
 
@@ -414,7 +492,7 @@ Set it to either a suffix string or to a library name to choose among multiple N
 
 For example, setting `NCCL_PROFILER_PLUGIN=foo` will cause NCCL to try to load `foo` and, if `foo` cannot be found, `libnccl-profiler-foo.so` (provided that it exists on the system).
 
-#### Values accepted[](#id29 "Permalink to this heading")
+#### Values accepted[](#id35 "Permalink to this heading")
 
 Plugin suffix, plugin file name, or “none”.
 
@@ -436,7 +514,7 @@ The `NCCL_ENV_PLUGIN` variable can be used to let NCCL load an external environm
   * If no plugin was found (neither user defined nor default) or the variable is set to “none”, use the internal environment plugin.
 
 
-#### Values accepted[](#id30 "Permalink to this heading")
+#### Values accepted[](#id36 "Permalink to this heading")
 
 Plugin library name (e.g., `/path/to/library/libfoo.so`), suffix (e.g., `foo`), or “none”.
 
@@ -444,9 +522,11 @@ Plugin library name (e.g., `/path/to/library/libfoo.so`), suffix (e.g., `foo`), 
 
 (since 2.4.6)
 
-The `NCCL_IGNORE_CPU_AFFINITY` variable can be used to cause NCCL to ignore the job’s supplied CPU affinity and instead use the GPU affinity only.
+The `NCCL_IGNORE_CPU_AFFINITY` variable controls whether NCCL honors the CPU affinity inherited from the launcher or parent process. By default, NCCL uses the intersection of the inherited CPU affinity and the CPU affinity associated with the GPU. If the intersection is empty, NCCL leaves the inherited CPU affinity unchanged. Setting this variable to 1 makes NCCL ignore the inherited affinity and use the GPU affinity only. NCCL still cannot use CPUs excluded by cpuset, cgroup, or container restrictions.
 
-#### Values accepted[](#id31 "Permalink to this heading")
+This setting does not change process placement or memory binding. See [CPU and memory affinity](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/troubleshooting/performance_and_tuning.html#cpu-memory-affinity) for placement guidance.
+
+#### Values accepted[](#id38 "Permalink to this heading")
 
 The default is 0, set to 1 to cause NCCL to ignore the job’s supplied CPU affinity.
 
@@ -456,7 +536,7 @@ The default is 0, set to 1 to cause NCCL to ignore the job’s supplied CPU affi
 
 The `NCCL_CONF_FILE` variable allows the user to specify a file with the static configuration. This does not accept the `~` character as part of the path; please convert to a relative or absolute path first.
 
-#### Values accepted[](#id32 "Permalink to this heading")
+#### Values accepted[](#id39 "Permalink to this heading")
 
 If unset or if the version is prior to 2.23, NCCL uses .nccl.conf in the home directory if available.
 
@@ -464,7 +544,7 @@ If unset or if the version is prior to 2.23, NCCL uses .nccl.conf in the home di
 
 The `NCCL_DEBUG` variable controls the debug information that is displayed from NCCL. This variable is commonly used for debugging.
 
-#### Values accepted[](#id34 "Permalink to this heading")
+#### Values accepted[](#id41 "Permalink to this heading")
 
 VERSION - Prints the NCCL version at the start of the program.
 
@@ -480,7 +560,7 @@ TRACE - Prints replayable trace information on every call.
 
 The `NCCL_DEBUG_FILE` variable directs the NCCL debug logging output to a file. The filename format can be set to _filename.%h.%p_ where _%h_ is replaced with the hostname and _%p_ is replaced with the process PID. This does not accept the `~` character as part of the path, please convert to a relative or absolute path first.
 
-#### Values accepted[](#id36 "Permalink to this heading")
+#### Values accepted[](#id43 "Permalink to this heading")
 
 The default output file is _stdout_ unless this environment variable is set. The filename can also be set to `/dev/stdout` or `/dev/stderr` to direct NCCL debug logging output to those predefined I/O streams. This also has the effect of making the output line buffered.
 
@@ -496,7 +576,7 @@ The `NCCL_DEBUG_SUBSYS` variable allows the user to filter the `NCCL_DEBUG=INFO`
 
 Prefixing the subsystem name with ‘^’ will disable the logging for that subsystem.
 
-#### Values accepted[](#id38 "Permalink to this heading")
+#### Values accepted[](#id45 "Permalink to this heading")
 
 The default value is INIT,BOOTSTRAP,ENV.
 
@@ -526,7 +606,7 @@ In addition to conversion specifications supported by strftime, `%Xf` can be spe
 
 The `NCCL_DEBUG_TIMESTAMP_LEVELS` variable allows the user to set which log lines get a timestamp depending upon the level of the log.
 
-#### Value accepted[](#id41 "Permalink to this heading")
+#### Value accepted[](#id48 "Permalink to this heading")
 
 The value should be a comma separated list of the levels which should have the timestamp. Valid levels are: `VERSION`, `WARN`, `INFO`, `ABORT`, and `TRACE`. In addition, `ALL` can be used to turn it on for all levels. Setting it to an empty value disables it for all levels. If the value is prefixed with a caret (`^`) then the listed levels will NOT log a timestamp, and the rest will. The default is to enable timestamps for `WARN`, but disable it for the rest.
 
@@ -538,7 +618,7 @@ For example, `NCCL_DEBUG_TIMESTAMP_LEVELS=WARN,INFO,TRACE` will turn it on for w
 
 Enable the use of the CollNet plugin.
 
-#### Value accepted[](#id42 "Permalink to this heading")
+#### Value accepted[](#id49 "Permalink to this heading")
 
 Default is 0, define and set to 1 to use the CollNet plugin.
 
@@ -548,7 +628,7 @@ Default is 0, define and set to 1 to use the CollNet plugin.
 
 A threshold for the number of nodes below which CollNet will not be enabled.
 
-#### Value accepted[](#id43 "Permalink to this heading")
+#### Value accepted[](#id50 "Permalink to this heading")
 
 Default is 2, define and set to an integer.
 
@@ -558,7 +638,7 @@ Default is 2, define and set to an integer.
 
 The `NCCL_CTA_POLICY` variable allows the user to set the policy for the NCCL communicator.
 
-#### Value accepted[](#id44 "Permalink to this heading")
+#### Value accepted[](#id51 "Permalink to this heading")
 
 Set to `DEFAULT` (or `0`, legacy) to use `NCCL_CTA_POLICY_DEFAULT` policy (default). Set to `EFFICIENCY` (or `1`, legacy) to use `NCCL_CTA_POLICY_EFFICIENCY` policy. Set to `ZERO` (or `2`, legacy) to use `NCCL_CTA_POLICY_ZERO` policy.
 
@@ -572,7 +652,7 @@ For more explanation about NCCL policies, please see [NCCL Communicator CTA Poli
 
 The `NCCL_NETDEVS_POLICY` variable allows the user to set the policy for the assignment of network devices to the GPUs. For each GPU, NCCL detects automatically available network devices, taking into account their network bandwidth and the node topology.
 
-#### Value accepted[](#id45 "Permalink to this heading")
+#### Value accepted[](#id52 "Permalink to this heading")
 
 If set to `AUTO` (default), NCCL also takes into account the other GPUs in the same communicator in order to assign network devices. In specific scenarios, this policy might lead to different GPUs from different communicators sharing the same network devices, and therefore impacts performance.
 
@@ -590,9 +670,9 @@ Each rank sharing a GPU allocates its own set of channels and associated resourc
 
 Finally, NVLS is currently not compatible with multiple ranks within the same communicator using the same GPU. If `NCCL_NVLS_ENABLE` is set to 1, communicator initialization will fail when multiple ranks per GPU are detected. If `NCCL_NVLS_ENABLE` is set to 2 (the default), NVLS will be silently disabled.
 
-Disclaimer: This is currently an experimental feature, and is still being tuned. It is not compatible with all configurations. It may exhaust resources and lock NCCL. If erroring or hanging, NCCL may benefit from lower limits on NCCL_MAX_CTAS and NCCL_NET_GDR_LEVEL=LOC.
+Disclaimer: This is currently an experimental feature, and is still being tuned. It is not compatible with all configurations. It may exhaust resources and lock NCCL. Multiple threads in the same process controlling different ranks of the same communicator which are on the same device is not currently supported. If erroring or hanging, NCCL may benefit from lower limits on NCCL_MAX_CTAS and NCCL_NET_GDR_LEVEL=LOC.
 
-#### Values accepted[](#id46 "Permalink to this heading")
+#### Values accepted[](#id53 "Permalink to this heading")
 
 0 (default): Multiple ranks per GPU is not allowed. Communicator initialization will fail if detected.
 
@@ -604,7 +684,7 @@ Disclaimer: This is currently an experimental feature, and is still being tuned.
 
 Path to an XML file to load before detecting the topology. By default, NCCL will load `/var/run/nvidia-topologyd/virtualTopology.xml` if present.
 
-#### Value accepted[](#id47 "Permalink to this heading")
+#### Value accepted[](#id54 "Permalink to this heading")
 
 A path to an accessible file describing part or all of the topology.
 
@@ -616,7 +696,7 @@ Note: For multi-node NVLink systems, despite NCCL_TOPO_DUMP_FILE producing a fil
 
 Path to a file to dump the XML topology to after detection.
 
-#### Value accepted[](#id48 "Permalink to this heading")
+#### Value accepted[](#id55 "Permalink to this heading")
 
 A path to a file which will be created or overwritten.
 
@@ -628,7 +708,7 @@ Note: For multi-node NVLink systems, the dumped file will contain the full NVLin
 
 Give more meaningful names to NCCL CPU threads to ease debugging and analysis.
 
-#### Value accepted[](#id49 "Permalink to this heading")
+#### Value accepted[](#id56 "Permalink to this heading")
 
 0 or 1. Default is 0 (disabled).
 
@@ -642,7 +722,7 @@ They are fine to use for experiments, or to debug a problem, but should generall
 
 The `NCCL_P2P_DISABLE` variable disables the peer to peer (P2P) transport, which uses CUDA direct access between GPUs, using NVLink or PCI.
 
-#### Values accepted[](#id50 "Permalink to this heading")
+#### Values accepted[](#id57 "Permalink to this heading")
 
 Define and set to 1 to disable direct GPU-to-GPU (P2P) communication.
 
@@ -654,7 +734,7 @@ The `NCCL_P2P_LEVEL` variable allows the user to finely control when to use the 
 
 If this isn’t specified, NCCL will attempt to optimally select a value based on the architecture and environment it’s run in.
 
-#### Values accepted[](#id51 "Permalink to this heading")
+#### Values accepted[](#id58 "Permalink to this heading")
 
   * LOC : Never use P2P (always disabled)
 
@@ -692,7 +772,7 @@ Values greater than 4 will be interpreted as SYS. NVL is not supported using the
 
 The `NCCL_P2P_DIRECT_DISABLE` variable forbids NCCL to directly access user buffers through P2P between GPUs of the same process. This is useful when user buffers are allocated with APIs which do not automatically make them accessible to other GPUs managed by the same process and with P2P access.
 
-#### Values accepted[](#id52 "Permalink to this heading")
+#### Values accepted[](#id59 "Permalink to this heading")
 
 Define and set to 1 to disable direct user buffer access across GPUs.
 
@@ -700,7 +780,7 @@ Define and set to 1 to disable direct user buffer access across GPUs.
 
 The `NCCL_SHM_DISABLE` variable disables the Shared Memory (SHM) transports. SHM is used between devices when peer-to-peer cannot happen, therefore, host memory is used. NCCL will use the network (i.e. InfiniBand or IP sockets) to communicate between the CPU sockets when SHM is disabled.
 
-#### Values accepted[](#id53 "Permalink to this heading")
+#### Values accepted[](#id60 "Permalink to this heading")
 
 Define and set to 1 to disable communication through shared memory (SHM).
 
@@ -710,7 +790,7 @@ The `NCCL_BUFFSIZE` variable controls the size of the buffer used by NCCL when c
 
 Use this variable if you encounter memory constraint issues when using NCCL or you think that a different buffer size would improve performance.
 
-#### Values accepted[](#id54 "Permalink to this heading")
+#### Values accepted[](#id61 "Permalink to this heading")
 
 The default is 4194304 (4 MiB).
 
@@ -724,7 +804,7 @@ Use this variable if you think your GPU clocks are low and you want to increase 
 
 You can also use this variable to reduce the number of threads to decrease the GPU workload.
 
-#### Values accepted[](#id55 "Permalink to this heading")
+#### Values accepted[](#id62 "Permalink to this heading")
 
 The default is 512 for recent generation GPUs, and 256 for some older generations.
 
@@ -740,7 +820,7 @@ The old `NCCL_MAX_NRINGS` variable (used until 2.4) still works as an alias in n
 
 This environment variable has been deprecated in favor of `NCCL_MAX_CTAS` which can also be set programmatically using [ncclCommInitRankConfig](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/api/comms.html#ncclcomminitrankconfig). If both are set then the most restrictive value (i.e., the lower value) is used.
 
-#### Values accepted[](#id56 "Permalink to this heading")
+#### Values accepted[](#id63 "Permalink to this heading")
 
 Any value above or equal to 1.
 
@@ -758,7 +838,7 @@ Note that for small message sizes it is possible that NCCL will use fewer channe
 
 This environment variable has been deprecated in favor of `NCCL_MIN_CTAS` which can also be set programmatically using [ncclCommInitRankConfig](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/api/comms.html#ncclcomminitrankconfig). If both are set then the most restrictive value (i.e., the higher value) is used.
 
-#### Values accepted[](#id57 "Permalink to this heading")
+#### Values accepted[](#id64 "Permalink to this heading")
 
 The default is platform dependent. Set to an integer value, up to 12 (up to 2.2), 16 (2.3 and 2.4) or 32 (2.5 and later).
 
@@ -768,7 +848,7 @@ The default is platform dependent. Set to an integer value, up to 12 (up to 2.2)
 
 The `NCCL_CHECKS_DISABLE` variable can be used to disable argument checks on each collective call. Checks are useful during development but can increase the latency. They can be disabled to improve performance in production.
 
-#### Values accepted[](#id58 "Permalink to this heading")
+#### Values accepted[](#id65 "Permalink to this heading")
 
 The default is 0, set to 1 to disable checks.
 
@@ -778,7 +858,7 @@ The default is 0, set to 1 to disable checks.
 
 The `NCCL_CHECK_POINTERS` variable enables checking of the CUDA memory pointers on each collective call. Checks are useful during development but can increase the latency. Replaced by `NCCL_CHECK_MODE=DEBUG_LOCAL` and may be removed in future versions.
 
-#### Values accepted[](#id59 "Permalink to this heading")
+#### Values accepted[](#id66 "Permalink to this heading")
 
 The default is 0, set to 1 to enable checking.
 
@@ -790,7 +870,7 @@ Setting to 1 restores the original behavior of NCCL prior to 2.2.12.
 
 The `NCCL_CHECK_MODE` variable controls the mode of checking the input arguments.
 
-#### Values accepted[](#id60 "Permalink to this heading")
+#### Values accepted[](#id67 "Permalink to this heading")
 
   * DEFAULT: don’t check the input arguments.
 
@@ -807,7 +887,7 @@ The default is `DEFAULT`.
 
 The `NCCL_LAUNCH_MODE` variable controls how NCCL launches CUDA kernels.
 
-#### Values accepted[](#id61 "Permalink to this heading")
+#### Values accepted[](#id68 "Permalink to this heading")
 
 The default value is PARALLEL.
 
@@ -817,7 +897,7 @@ Setting is to GROUP will use cooperative groups (CUDA 9.0 and later) for process
 
 The `NCCL_IB_DISABLE` variable prevents the IB/RoCE transport from being used by NCCL. Instead, NCCL will fall back to using IP sockets.
 
-#### Values accepted[](#id62 "Permalink to this heading")
+#### Values accepted[](#id69 "Permalink to this heading")
 
 Define and set to 1 to disable the use of InfiniBand Verbs for communication (and force another method, e.g. IP sockets).
 
@@ -827,7 +907,7 @@ Define and set to 1 to disable the use of InfiniBand Verbs for communication (an
 
 Threshold above which we send InfiniBand data in a separate message which can leverage adaptive routing.
 
-#### Values accepted[](#id63 "Permalink to this heading")
+#### Values accepted[](#id70 "Permalink to this heading")
 
 Size in bytes, the default value is 8192.
 
@@ -839,7 +919,7 @@ Setting it above NCCL_BUFFSIZE will disable the use of adaptive routing complete
 
 Allowing Receive WRs on the receiver side of the QP to be consumed out-of-order.
 
-#### Values accepted[](#id64 "Permalink to this heading")
+#### Values accepted[](#id71 "Permalink to this heading")
 
 Disabled (0) by default. Set to 1 to force enable out-of-order consumption of Receive WRs on receiver side.
 
@@ -849,7 +929,7 @@ Disabled (0) by default. Set to 1 to force enable out-of-order consumption of Re
 
 Number of IB queue pairs to use for each connection between two ranks. This can be useful on multi-level fabrics which need multiple queue pairs to have good routing entropy. See `NCCL_IB_SPLIT_DATA_ON_QPS` for different ways to split data on multiple QPs, as it can affect performance.
 
-#### Values accepted[](#id65 "Permalink to this heading")
+#### Values accepted[](#id72 "Permalink to this heading")
 
 Number between 1 and 128, default is 1.
 
@@ -859,7 +939,7 @@ Number between 1 and 128, default is 1.
 
 This parameter controls how we use the queue pairs when we create more than one. Set to 1 (split mode), each message will be split evenly on each queue pair. This may cause a visible latency degradation if many QPs are used. Set to 0 (round-robin mode), queue pairs will be used in round-robin mode for each message we send. Operations which do not send multiple messages will not use all QPs.
 
-#### Values accepted[](#id66 "Permalink to this heading")
+#### Values accepted[](#id73 "Permalink to this heading")
 
 0 or 1. Default is 0 (since NCCL 2.20). Setting it to 1 will enable split mode (default in 2.18 and 2.19).
 
@@ -869,7 +949,7 @@ This parameter controls how we use the queue pairs when we create more than one.
 
 The `NCCL_IB_CUDA_SUPPORT` variable is used to force or disable the usage of GPU Direct RDMA. By default, NCCL enables GPU Direct RDMA if the topology permits it. This variable can disable this behavior or force the usage of GPU Direct RDMA in all cases.
 
-#### Values accepted[](#id67 "Permalink to this heading")
+#### Values accepted[](#id74 "Permalink to this heading")
 
 Define and set to 0 to disable GPU Direct RDMA.
 
@@ -881,7 +961,7 @@ Define and set to 1 to force the usage of GPU Direct RDMA.
 
 Enable the use of Relaxed Ordering for the IB Verbs transport. Relaxed Ordering can greatly help the performance of InfiniBand networks in virtualized environments.
 
-#### Values accepted[](#id68 "Permalink to this heading")
+#### Values accepted[](#id75 "Permalink to this heading")
 
 Set to 2 to automatically use Relaxed Ordering if available. Set to 1 to force the use of Relaxed Ordering and fail if not available. Set to 0 to disable the use of Relaxed Ordering. Default is 2.
 
@@ -891,7 +971,7 @@ Set to 2 to automatically use Relaxed Ordering if available. Set to 1 to force t
 
 Enable the use of Adaptive Routing capable data transfers for the IB Verbs transport. Adaptive routing can improve the performance of communications at scale. A system defined Adaptive Routing enabled SL has to be selected accordingly (cf. `NCCL_IB_SL`).
 
-#### Values accepted[](#id69 "Permalink to this heading")
+#### Values accepted[](#id76 "Permalink to this heading")
 
 Enabled (1) by default on IB networks. Disabled (0) by default on RoCE networks. Set to 1 to force use of Adaptive Routing capable data transmission.
 
@@ -901,7 +981,7 @@ Enabled (1) by default on IB networks. Disabled (0) by default on RoCE networks.
 
 Enable the use of Enhanced Connection Establishment (ECE) on IB/RoCE Verbs networks. ECE can be used to enable advanced networking features such as Congestion Control, Adaptive Routing and Selective Repeat. Note: These parameters are not interpreted or controlled by NCCL and are passed through directly to the HCAs via the ECE mechanism.
 
-#### Values accepted[](#id70 "Permalink to this heading")
+#### Values accepted[](#id77 "Permalink to this heading")
 
 Enabled (1) by default (since 2.19). Set to 0 to disable use of ECE network capabilities.
 
@@ -913,7 +993,7 @@ Note: Incorrect configuration of the ECE parameters on a system can adversely af
 
 Sets the default Memory Sync Domain for NCCL kernels (CUDA 12.0 & sm90 and later). Memory Sync Domains can help eliminate interference between the NCCL kernels and the application compute kernels, when they use different domains.
 
-#### Values accepted[](#id71 "Permalink to this heading")
+#### Values accepted[](#id78 "Permalink to this heading")
 
 Default value is `cudaLaunchMemSyncDomainRemote` (1). Currently supported values are 0 and 1.
 
@@ -923,7 +1003,7 @@ Default value is `cudaLaunchMemSyncDomainRemote` (1). Currently supported values
 
 Use CUDA cuMem* functions to allocate memory in NCCL.
 
-#### Values accepted[](#id72 "Permalink to this heading")
+#### Values accepted[](#id79 "Permalink to this heading")
 
 0 or 1. Default is 0 in 2.18 (disabled); since 2.19 this feature is auto-enabled by default if the system supports it (NCCL_CUMEM_ENABLE can still be used to override the autodetection).
 
@@ -933,7 +1013,7 @@ Use CUDA cuMem* functions to allocate memory in NCCL.
 
 Use CUDA cuMem* functions to allocate host memory in NCCL. See [Shared memory](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/troubleshooting/runtime_and_mpi_issues.html#cumem-host-allocations) for more information.
 
-#### Values accepted[](#id73 "Permalink to this heading")
+#### Values accepted[](#id80 "Permalink to this heading")
 
 0 or 1. Default is 0 in 2.23; since 2.24, default is 1 if CUDA driver >= 12.6, CUDA runtime >= 12.2, and cuMem host allocations are supported.
 
@@ -945,7 +1025,7 @@ The `NCCL_NET_GDR_LEVEL` variable allows the user to finely control when to use 
 
 If this isn’t specified, NCCL will attempt to optimally select a value based on the architecture and environment it’s run in.
 
-#### Values accepted[](#id74 "Permalink to this heading")
+#### Values accepted[](#id81 "Permalink to this heading")
 
   * LOC : Never use GPU Direct RDMA (always disabled).
 
@@ -958,7 +1038,7 @@ If this isn’t specified, NCCL will attempt to optimally select a value based o
   * SYS : Use GPU Direct RDMA even across the SMP interconnect between NUMA nodes (e.g., QPI/UPI) (always enabled).
 
 
-#### Integer Values (Legacy)[](#id75 "Permalink to this heading")
+#### Integer Values (Legacy)[](#id82 "Permalink to this heading")
 
 There is also the option to declare `NCCL_NET_GDR_LEVEL` as an integer corresponding to the path type. These numerical values were kept for retro-compatibility, for those who used numerical values before strings were allowed.
 
@@ -983,7 +1063,7 @@ Values greater than 4 will be interpreted as SYS.
 
 The `NCCL_NET_GDR_C2C` variable enables GPU Direct RDMA when sending data via a NIC attached to a CPU (i.e. distance PHB) where the CPU is connected to the GPU via a C2C interconnect. This effectively overrides the `NCCL_NET_GDR_LEVEL` setting for this particular NIC.
 
-#### Values accepted[](#id76 "Permalink to this heading")
+#### Values accepted[](#id83 "Permalink to this heading")
 
 0 or 1. Define and set to 1 to use GPU Direct RDMA to send data to the NIC directly via C2C connected CPUs.
 
@@ -995,11 +1075,51 @@ The `NCCL_NET_GDR_READ` variable enables GPU Direct RDMA when sending data as lo
 
 Note: Reading directly from GPU memory when sending data is known to be slightly slower than reading from CPU memory on some platforms, such as PCI-E.
 
-#### Values accepted[](#id77 "Permalink to this heading")
+#### Values accepted[](#id84 "Permalink to this heading")
 
 0 or 1. Define and set to 1 to use GPU Direct RDMA to send data to the NIC directly (bypassing CPU).
 
 Before 2.4.2, the default value is 0 for all platforms. Since 2.4.2, the default value is 1 for NVLink-based platforms and 0 otherwise.
+
+### NCCL_GDRCOPY_ENABLE[](#nccl-gdrcopy-enable "Permalink to this heading")
+
+The `NCCL_GDRCOPY_ENABLE` variable enables GDRCopy support for CPU-accessible CUDA memory used by NCCL internal control structures.
+
+When enabled, NCCL first tries to load `libgdrapi.so`. If the library is not available or cannot initialize, NCCL can use its internal Linux CUDA DMA-BUF mmap backend when the CUDA driver and GPU support it.
+
+#### Values accepted[](#id85 "Permalink to this heading")
+
+0 or 1. Default value is 0 (disabled).
+
+### NCCL_GDRCOPY_FIFO_ENABLE[](#nccl-gdrcopy-fifo-enable "Permalink to this heading")
+
+The `NCCL_GDRCOPY_FIFO_ENABLE` variable controls whether the communicator work FIFO is allocated in GDRCopy-mapped CUDA memory when GDRCopy support is enabled.
+
+When disabled, NCCL allocates the work FIFO in CUDA host memory instead.
+
+#### Values accepted[](#id86 "Permalink to this heading")
+
+0 or 1. Default value is 1 (enabled).
+
+### NCCL_GDRCOPY_SYNC_ENABLE[](#nccl-gdrcopy-sync-enable "Permalink to this heading")
+
+The `NCCL_GDRCOPY_SYNC_ENABLE` variable controls whether NCCL uses GDRCopy-mapped CUDA memory for network proxy synchronization words such as connection head and tail pointers.
+
+On platforms where NIC writes use PCIe and GPU control synchronization uses a C2C path, enabling this option can avoid an additional network flush when NCCL can map the synchronization word through PCIe. When disabled, NCCL uses the regular host-memory control path and will still issue network flushes when topology requires them.
+
+#### Values accepted[](#id87 "Permalink to this heading")
+
+0 or 1. Default value is 1 (enabled).
+
+### NCCL_GDRCOPY_FLUSH_ENABLE[](#nccl-gdrcopy-flush-enable "Permalink to this heading")
+
+The `NCCL_GDRCOPY_FLUSH_ENABLE` variable controls whether NCCL uses a GDRCopy-mapped CUDA memory read as the receive-side GDRDMA visibility flush.
+
+When disabled, NCCL uses the network transport `iflush` callback for receive buffers that require a flush. When enabled, NCCL uses a CPU read from GDRCopy-mapped CUDA memory to force PCIe write visibility.
+
+#### Values accepted[](#id88 "Permalink to this heading")
+
+0 or 1. Default value is 0 (disabled).
 
 ### NCCL_NET_SHARED_BUFFERS[](#nccl-net-shared-buffers "Permalink to this heading")
 
@@ -1007,7 +1127,7 @@ Before 2.4.2, the default value is 0 for all platforms. Since 2.4.2, the default
 
 Allows the usage of shared buffers for inter-node point-to-point communication. This will use a single large pool for all remote peers, having a constant memory usage instead of increasing linearly with the number of remote peers.
 
-#### Value accepted[](#id78 "Permalink to this heading")
+#### Value accepted[](#id89 "Permalink to this heading")
 
 Default is 1 (enabled). Set to 0 to disable.
 
@@ -1017,7 +1137,7 @@ Default is 1 (enabled). Set to 0 to disable.
 
 Reuse the same connections in the context of PXN. This allows for message aggregation but can also decrease the entropy of network packets.
 
-#### Value accepted[](#id79 "Permalink to this heading")
+#### Value accepted[](#id90 "Permalink to this heading")
 
 Default is 1 (enabled). Set to 0 to disable.
 
@@ -1027,7 +1147,7 @@ Default is 1 (enabled). Set to 0 to disable.
 
 The `NCCL_IGNORE_NET_MISMATCH` variable controls whether NCCL should fail initialization when it detects mismatched Net (network) device counts across ranks. By default, NCCL will ignore Net device count mismatches, but setting this to 0 will cause NCCL to fail initialization if some ranks have access to fewer Net devices than others.
 
-#### Values accepted[](#id80 "Permalink to this heading")
+#### Values accepted[](#id91 "Permalink to this heading")
 
 Default is 1 (ignore mismatch). Set to 0 to fail on Net device count mismatches.
 
@@ -1037,7 +1157,7 @@ Default is 1 (ignore mismatch). Set to 0 to fail on Net device count mismatches.
 
 The `NCCL_IGNORE_COLLNET_MISMATCH` variable controls whether NCCL should fail initialization when it detects mismatched CollNet (collective network) device counts across ranks. By default, NCCL will fail with a system error if some ranks have access to fewer CollNet devices than others, as this typically indicates a misconfiguration that can lead to failures.
 
-#### Values accepted[](#id81 "Permalink to this heading")
+#### Values accepted[](#id92 "Permalink to this heading")
 
 Default is 0 (fail on mismatch). Set to 1 to ignore CollNet device count mismatches and continue with initialization.
 
@@ -1047,7 +1167,7 @@ Default is 0 (fail on mismatch). Set to 1 to ignore CollNet device count mismatc
 
 The `NCCL_SINGLE_RING_THRESHOLD` variable sets the limit under which NCCL will only use one ring. This will limit bandwidth but improve latency.
 
-#### Values accepted[](#id82 "Permalink to this heading")
+#### Values accepted[](#id93 "Permalink to this heading")
 
 The default value is 262144 (256kB) on GPUs with compute capability 7 and above. Otherwise, the default value is 131072 (128kB).
 
@@ -1059,7 +1179,7 @@ Values are integers, in bytes.
 
 The `NCCL_LL_THRESHOLD` variable sets the size limit under which NCCL uses low-latency algorithms.
 
-#### Values accepted[](#id83 "Permalink to this heading")
+#### Values accepted[](#id94 "Permalink to this heading")
 
 The default is 16384 (up to 2.2) or is dependent on the number of ranks (2.3 and later).
 
@@ -1071,7 +1191,7 @@ Values are integers, in bytes.
 
 The `NCCL_TREE_THRESHOLD` variable sets the size limit under which NCCL uses tree algorithms instead of rings.
 
-#### Values accepted[](#id84 "Permalink to this heading")
+#### Values accepted[](#id95 "Permalink to this heading")
 
 The default is dependent on the number of ranks.
 
@@ -1083,7 +1203,7 @@ Values are integers, in bytes.
 
 The `NCCL_ALGO` variable defines which algorithms NCCL will use.
 
-#### Values accepted[](#id85 "Permalink to this heading")
+#### Values accepted[](#id96 "Permalink to this heading")
 
 (since 2.5)
 
@@ -1124,7 +1244,7 @@ The `NCCL_PROTO` variable defines which protocol(s) NCCL will be allowed to use.
 
 Users are discouraged from setting this variable, with the exception of disabling a specific protocol in case a bug in NCCL is suspected. In particular, enabling LL128 on platforms that don’t support it can lead to data corruption.
 
-#### Values accepted[](#id86 "Permalink to this heading")
+#### Values accepted[](#id97 "Permalink to this heading")
 
 (since 2.5) Comma-separated list of protocols (not case sensitive) among: `LL`, `LL128`, and `Simple`. To specify protocols to exclude (instead of to include), start the list with `^`.
 
@@ -1138,7 +1258,7 @@ The default behavior enables all supported algorithms: equivalent to `LL,LL128,S
 
 Disable intra-node communication through NVLink via an intermediate GPU.
 
-#### Value accepted[](#id87 "Permalink to this heading")
+#### Value accepted[](#id98 "Permalink to this heading")
 
 Default is 0, set to 1 to disable this mechanism.
 
@@ -1148,7 +1268,7 @@ Default is 0, set to 1 to disable this mechanism.
 
 Disable inter-node communication using a non-local NIC, using NVLink and an intermediate GPU.
 
-#### Value accepted[](#id88 "Permalink to this heading")
+#### Value accepted[](#id99 "Permalink to this heading")
 
 Default is 0, set to 1 to disable this mechanism.
 
@@ -1158,7 +1278,7 @@ Default is 0, set to 1 to disable this mechanism.
 
 Control in which cases PXN is used for send/receive operations.
 
-#### Value accepted[](#id89 "Permalink to this heading")
+#### Value accepted[](#id100 "Permalink to this heading")
 
 A value of 0 will disable the use of PXN for send/receive. A value of 1 will enable the use of PXN when the NIC preferred by the destination is not accessible through PCI switches. A value of 2 (default) will cause PXN to always be used, even if the NIC is connected through PCI switches, storing data from all GPUs within the node on an intermediate GPU to maximize aggregation.
 
@@ -1168,7 +1288,7 @@ A value of 0 will disable the use of PXN for send/receive. A value of 1 will ena
 
 Allow NCCL to use the PXN mechanism if the peer GPU is connected through C2C + PCIe to the targeted NIC.
 
-#### Value accepted[](#id90 "Permalink to this heading")
+#### Value accepted[](#id101 "Permalink to this heading")
 
 Default is 1 (since NCCL 2.28; it was 0 in NCCL 2.27). Set to 1 to enable and to 0 to disable.
 
@@ -1178,7 +1298,7 @@ Default is 1 (since NCCL 2.28; it was 0 in NCCL 2.27). Set to 1 to enable and to
 
 Dynamically connect peers during runtime (e.g., calling ncclAllreduce()) instead of init stage.
 
-#### Value accepted[](#id91 "Permalink to this heading")
+#### Value accepted[](#id102 "Permalink to this heading")
 
 Default is 1, set to 0 to connect peers at init stage.
 
@@ -1196,7 +1316,7 @@ Using multiple GPUs per process with CUDA graph capture may result in deadlocks 
 
 User buffer registration may reduce the number of data copies between user buffers and the internal buffers of NCCL. The user buffers will be automatically de-registered when the CUDA Graphs are destroyed.
 
-#### Value accepted[](#id93 "Permalink to this heading")
+#### Value accepted[](#id104 "Permalink to this heading")
 
 0 or 1. Default value is 1 (enabled).
 
@@ -1206,7 +1326,7 @@ User buffer registration may reduce the number of data copies between user buffe
 
 Enable user local buffer registration when users explicitly call _ncclCommRegister_.
 
-#### Value accepted[](#id94 "Permalink to this heading")
+#### Value accepted[](#id105 "Permalink to this heading")
 
 0 or 1. Default value is 1 (enabled).
 
@@ -1216,7 +1336,7 @@ Enable user local buffer registration when users explicitly call _ncclCommRegist
 
 Cuda buffers allocated through _cudaMalloc_ (and related memory allocators) are legacy buffers. Registering legacy buffer can cause implicit synchronization, which is unsafe and can possibly cause a hang for NCCL. NCCL disables legacy buffer registration by default, and users should move to cuMem-based memory allocators for buffer registration.
 
-#### Value accepted[](#id95 "Permalink to this heading")
+#### Value accepted[](#id106 "Permalink to this heading")
 
 0 or 1. Default value is 0 (disabled).
 
@@ -1226,7 +1346,7 @@ Cuda buffers allocated through _cudaMalloc_ (and related memory allocators) are 
 
 Enable window memory registration.
 
-#### Value accepted[](#id96 "Permalink to this heading")
+#### Value accepted[](#id107 "Permalink to this heading")
 
 0 or 1. Default value is 1 (enabled).
 
@@ -1238,7 +1358,7 @@ Set CUDA kernel stack size to the maximum stack size amongst all NCCL kernels.
 
 It may avoid a CUDA memory reconfiguration on load. Set to 1 if you experience hang due to CUDA memory reconfiguration.
 
-#### Value accepted[](#id97 "Permalink to this heading")
+#### Value accepted[](#id108 "Permalink to this heading")
 
 0 or 1. Default value is 0 (disabled).
 
@@ -1255,7 +1375,7 @@ Enable/disable support for multiple outstanding NCCL calls from parallel CUDA gr
 
 The ability to disable support is motivated by observed hangs in the CUDA launches when support is enabled and multiple ranks have work launched via cudaGraphLaunch from the same thread.
 
-#### Value accepted[](#id99 "Permalink to this heading")
+#### Value accepted[](#id110 "Permalink to this heading")
 
 0 or 1. Default is 1 (enabled).
 
@@ -1288,9 +1408,21 @@ With `NCCL_GRAPH_STREAM_ORDERING=0` (or `graphStreamOrdering` `0`), NCCL stops e
 
 Network (proxy) transports are unaffected by this setting; NCCL continues to provide its normal host-side ordering guarantees for those transports regardless of the value of `NCCL_GRAPH_STREAM_ORDERING`.
 
-#### Value accepted[](#id101 "Permalink to this heading")
+#### Value accepted[](#id112 "Permalink to this heading")
 
 0 or 1. Default is 1 (enabled).
+
+### NCCL_RMA_EAGER_INIT[](#nccl-rma-eager-init "Permalink to this heading")
+
+(since 2.31)
+
+Controls when the collective one-sided RMA signal setup is initialized. When set to 0 (default), it is initialized at the first [`ncclCommWindowRegister()`](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/api/comms.html#c.ncclCommWindowRegister "ncclCommWindowRegister"). Set to 1 to initialize it at communicator-init time instead; this is required if the communicator issues [`ncclSignal()`](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/api/p2p.html#c.ncclSignal "ncclSignal") or [`ncclWaitSignal()`](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/api/p2p.html#c.ncclWaitSignal "ncclWaitSignal") without first registering a window, which otherwise returns `ncclInvalidUsage`.
+
+This can also be set per communicator with the `rmaEagerInit` field in [ncclConfig_t](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/api/types.html#ncclconfig); the environment variable takes precedence when set.
+
+#### Value accepted[](#id114 "Permalink to this heading")
+
+0 or 1. Default is 0 (init at first window registration).
 
 ### NCCL_DMABUF_ENABLE[](#nccl-dmabuf-enable "Permalink to this heading")
 
@@ -1300,7 +1432,7 @@ Enable GPU Direct RDMA buffer registration using the Linux dma-buf subsystem.
 
 The Linux dma-buf subsystem allows GPU Direct RDMA capable NICs to read and write CUDA buffers directly without CPU involvement.
 
-#### Value accepted[](#id102 "Permalink to this heading")
+#### Value accepted[](#id115 "Permalink to this heading")
 
 0 or 1. Default value is 1 (enabled), but the feature is automatically disabled if the Linux kernel or the CUDA/NIC driver do not support it.
 
@@ -1310,7 +1442,7 @@ The Linux dma-buf subsystem allows GPU Direct RDMA capable NICs to read and writ
 
 The `NCCL_P2P_NET_CHUNKSIZE` controls the size of messages sent through the network for ncclSend/ncclRecv operations.
 
-#### Values accepted[](#id103 "Permalink to this heading")
+#### Values accepted[](#id116 "Permalink to this heading")
 
 The default is 131072 (128 K).
 
@@ -1322,7 +1454,7 @@ Values are integers, in bytes. The recommendation is to use powers of 2, hence 2
 
 The `NCCL_P2P_LL_THRESHOLD` is the maximum message size that NCCL will use the LL protocol for P2P operations.
 
-#### Values accepted[](#id104 "Permalink to this heading")
+#### Values accepted[](#id117 "Permalink to this heading")
 
 Decimal number. Default is 16384.
 
@@ -1332,7 +1464,7 @@ Decimal number. Default is 16384.
 
 `NCCL_ALLOC_P2P_NET_LL_BUFFERS` instructs communicators to allocate dedicated LL buffers for all P2P network connections. This enables all ranks to use the LL protocol for latency-bound send and receive operations below `NCCL_P2P_LL_THRESHOLD` sizes. Intranode P2P transfers always have dedicated LL buffers allocated. If running all-to-all workloads with high numbers of ranks, this will result in a high scaling memory overhead.
 
-#### Values accepted[](#id105 "Permalink to this heading")
+#### Values accepted[](#id118 "Permalink to this heading")
 
 0 or 1. Default value is 0 (disabled).
 
@@ -1342,7 +1474,7 @@ Decimal number. Default is 16384.
 
 The `NCCL_COMM_BLOCKING` variable controls whether NCCL calls are allowed to block or not. This includes all calls to NCCL, including init/finalize functions, as well as communication functions which may also block due to the lazy initialization of connections for send/receive calls. Setting this environment variable will override the `blocking` configuration in all communicators (see [ncclConfig_t](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/api/types.html#ncclconfig)); if not set (undefined), communicator behavior will be determined by the configuration; if not passing configuration, communicators are blocking.
 
-#### Values accepted[](#id106 "Permalink to this heading")
+#### Values accepted[](#id119 "Permalink to this heading")
 
 0 or 1. 1 indicates blocking communicators, and 0 indicates nonblocking communicators. The default value is undefined.
 
@@ -1352,7 +1484,7 @@ The `NCCL_COMM_BLOCKING` variable controls whether NCCL calls are allowed to blo
 
 Set CUDA Cooperative Group Array (CGA) cluster size. On sm90 and later we have an extra level of hierarchy where we can group together several blocks within the Grid, called Thread Block Clusters. Setting this to non-zero will cause NCCL to launch the communication kernels with the Cluster Dimension attribute set accordingly. Setting this environment variable will override the `cgaClusterSize` configuration in all communicators (see [ncclConfig_t](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/api/types.html#ncclconfig)); if not set (undefined), CGA cluster size will be determined by the configuration; if not passing configuration, NCCL will automatically choose the best value.
 
-#### Values accepted[](#id107 "Permalink to this heading")
+#### Values accepted[](#id120 "Permalink to this heading")
 
 0 to 8. Default value is undefined.
 
@@ -1366,7 +1498,7 @@ Increasing the number of CTAs will consume more GPU resources but possibly incre
 
 This environment variable is the replacement for the deprecated environment variable `NCCL_MAX_NCHANNELS`. If both are set then the most restrictive value (i.e., the lower value) is used.
 
-#### Values accepted[](#id108 "Permalink to this heading")
+#### Values accepted[](#id121 "Permalink to this heading")
 
 Set to a positive integer value up to 64 (32 prior to 2.25). Default value is undefined.
 
@@ -1382,7 +1514,7 @@ This parameter is commonly used during benchmarking and testing to force a parti
 
 This environment variable is the replacement for the deprecated environment variable `NCCL_MIN_NCHANNELS`. If both are set then the most restrictive value (i.e., the higher value) is used.
 
-#### Values accepted[](#id109 "Permalink to this heading")
+#### Values accepted[](#id122 "Permalink to this heading")
 
 Set to a positive integer value up to 64 (32 prior to 2.25). Default value is undefined.
 
@@ -1392,7 +1524,7 @@ Set to a positive integer value up to 64 (32 prior to 2.25). Default value is un
 
 Enable the use of NVLink SHARP (NVLS). NVLink SHARP is available in third-generation NVSwitch systems (NVLink4) with Hopper and later GPU architectures, allowing collectives such as `ncclAllReduce` to be offloaded to the NVSwitch domain. The default value is 2.
 
-#### Values accepted[](#id110 "Permalink to this heading")
+#### Values accepted[](#id123 "Permalink to this heading")
 
 0: Disable the use of NVLink SHARP. No NVLink SHARP resources will be allocated.
 
@@ -1406,7 +1538,7 @@ Enable the use of NVLink SHARP (NVLS). NVLink SHARP is available in third-genera
 
 Enable NCCL to combine dual-port IB NICs into a single logical network device. This allows NCCL to more easily aggregate dual-port NIC bandwidth.
 
-#### Values accepted[](#id111 "Permalink to this heading")
+#### Values accepted[](#id124 "Permalink to this heading")
 
 Default is 1 (enabled), define and set to 0 to disable NIC merging
 
@@ -1418,7 +1550,7 @@ Controls how NCCL merges physical HCAs into a virtual HCA. The policy works on t
 
 Note: this is specifically intended for rail-optimized systems, where all physical HCAs are equally distant from the GPUs and distance-based logic could inadvertently merge devices from different rails into a single virtual device.
 
-#### Values accepted[](#id112 "Permalink to this heading")
+#### Values accepted[](#id125 "Permalink to this heading")
 
 `ALL` : (Default) Merge all the devices at the given merge level (see NCCL_NET_MERGE_LEVEL) regardless of their rail assignment.
 
@@ -1430,7 +1562,7 @@ Note: this is specifically intended for rail-optimized systems, where all physic
 
 Enable NCCL to use Multi-Node NVLink (MNNVL) when available. If the system or driver are not Multi-Node NVLink capable then MNNVL will automatically be disabled. This feature also requires NCCL CUMEM support (`NCCL_CUMEM_ENABLE`) to be enabled. MNNVL requires a fully configured and operational IMEX domain for all the nodes that form the NVLink domain. See the CUDA documentation for more details on IMEX domains.
 
-#### Values accepted[](#id113 "Permalink to this heading")
+#### Values accepted[](#id126 "Permalink to this heading")
 
 0: Disable MNNVL support.
 
@@ -1442,7 +1574,7 @@ Enable NCCL to use Multi-Node NVLink (MNNVL) when available. If the system or dr
 
 (since 2.25) Can be used to set the Multi-Node NVLink (MNNVL) UUID to a user defined value. The supplied value will be assigned to both the upper and lower 64-bit words of the 128-bit UUID. Normally the MNNVL UUID is assigned by the Fabric Manager, and it should not need to be overridden.
 
-#### Values accepted[](#id114 "Permalink to this heading")
+#### Values accepted[](#id127 "Permalink to this heading")
 
 64-bit integer value.
 
@@ -1450,7 +1582,7 @@ Enable NCCL to use Multi-Node NVLink (MNNVL) when available. If the system or dr
 
 (since 2.25) Can be used to set the Multi-Node NVLink (MNNVL) Clique Id to a user defined value. Normally the Clique Id is assigned by the Fabric Manager, but this environment variable can be used to “soft” partition MNNVL jobs. i.e. NCCL will only treat ranks with the same <UUID,CLIQUE_ID> as being part of the same NVLink domain.
 
-#### Values accepted[](#id115 "Permalink to this heading")
+#### Values accepted[](#id128 "Permalink to this heading")
 
 32-bit integer value.
 
@@ -1460,7 +1592,7 @@ Enable NCCL to use Multi-Node NVLink (MNNVL) when available. If the system or dr
 
 Enable NCCL’s reliability, availability, and serviceability (RAS) subsystem, which can be used to query the health of NCCL jobs during execution (see [RAS](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/troubleshooting/ras.html)).
 
-#### Values accepted[](#id116 "Permalink to this heading")
+#### Values accepted[](#id129 "Permalink to this heading")
 
 Default is 1 (enabled); define and set to 0 to disable RAS.
 
@@ -1470,7 +1602,7 @@ Default is 1 (enabled); define and set to 0 to disable RAS.
 
 Specify the IP address and port number of a socket that the RAS subsystem will listen on for client connections. RAS can share this socket between multiple processes but that would not be desirable if multiple independent NCCL jobs share a single node (and if those jobs belong to different users, the OS will not allow the socket to be shared). In such cases, each job should be started with a different value (e.g., `localhost:12345`, `localhost:12346`, etc.). Since `localhost` is normally used, only those with access to the nodes where the job is running can connect to the socket. If desired, the address of an externally accessible network interface can be specified instead, which will make RAS accessible from other nodes (such as a cluster’s head node), but that has security implications that should be considered.
 
-#### Values accepted[](#id117 "Permalink to this heading")
+#### Values accepted[](#id130 "Permalink to this heading")
 
 Default is `localhost:28028`. Either a host name or an IP address can be used for the first part; an IPv6 address needs to be enclosed in square brackets (e.g., `[::1]`).
 
@@ -1478,11 +1610,11 @@ Default is `localhost:28028`. Either a host name or an IP address can be used fo
 
 (since 2.24)
 
-Specify the multiplier factor to apply to all the timeouts of the RAS subsystem. RAS relies on multiple timeouts, ranging from 5 to 60 seconds, to determine the state of the application and to maintain its internal communication, with complex interdependencies between different timeouts. This variable can be used to scale up all these timeouts in a safe, consistent manner, should any of the defaults turn out to be too small; e.g., if the NCCL application is subject to high-overhead debugging/tracing/etc., which makes its execution less predictable. If one wants to use the `ncclras` client in such circumstances, its timeout may need to be increased as well (or disabled).
+Specify the multiplier factor to apply to all the timeouts of the RAS subsystem. RAS relies on multiple timeouts, ranging from 5 to 60 seconds, to determine the state of the application and to maintain its internal communication, with complex interdependencies between different timeouts. This variable can be used to scale all these timeouts in a safe, consistent manner. Values greater than 1 increase the timeouts; e.g., if the NCCL application is subject to high-overhead debugging/tracing/etc., which makes its execution less predictable. Values between 0 and 1 reduce the timeouts and are primarily intended for testing. The `ncclras` client applies the same factor to its default socket timeouts.
 
-#### Values accepted[](#id118 "Permalink to this heading")
+#### Values accepted[](#id131 "Permalink to this heading")
 
-Default is 1; define and set to larger values to increase the timeouts.
+Default is 1. A positive floating-point number. Values less than or equal to 0 are ignored and replaced with 1.
 
 ### NCCL_LAUNCH_ORDER_IMPLICIT[](#nccl-launch-order-implicit "Permalink to this heading")
 
@@ -1490,7 +1622,9 @@ Default is 1; define and set to larger values to increase the timeouts.
 
 Implicitly order NCCL operations from different communicators on the same device using the host program order. This ensures the operations will not deadlock. When the CUDA runtime and driver are 12.3+, overlapped execution is permitted. On older CUDA versions the operations will be serialized.
 
-#### Values accepted[](#id120 "Permalink to this heading")
+For per-communicator configuration, see the `launchOrderImplicit` field in [ncclConfig_t](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/api/types.html#ncclconfig). If this environment variable is set, it overrides that communicator config field before initialization.
+
+#### Values accepted[](#id133 "Permalink to this heading")
 
 Default is 0 (disabled); set to 1 to enable.
 
@@ -1500,7 +1634,7 @@ Default is 0 (disabled); set to 1 to enable.
 
 Attempt to catch host threads racing to launch to the same device and if so return a fatal error. Such a race would violate the determinacy of the program order relied upon by NCCL_LAUNCH_ORDER_IMPLICIT.
 
-#### Values accepted[](#id121 "Permalink to this heading")
+#### Values accepted[](#id134 "Permalink to this heading")
 
 Default is 1 (enabled); set to 0 to disable.
 
@@ -1510,7 +1644,7 @@ Default is 1 (enabled); set to 0 to disable.
 
 Use the Linux Abstract Socket mechanism when creating Unix Domain Sockets (UDS) for intra-node CUDA IPC handle exchange. This is enabled by default, but having it enabled can prevent intra-node GPU communication when using multiple containers in certain situations (e.g. different network namespaces).
 
-#### Values accepted[](#id122 "Permalink to this heading")
+#### Values accepted[](#id135 "Permalink to this heading")
 
 Default is 1 (enabled); set to 0 to disable.
 
@@ -1520,6 +1654,6 @@ Default is 1 (enabled); set to 0 to disable.
 
 Enable use of symmetric kernels that use GIN for network communication.
 
-#### Values accepted[](#id123 "Permalink to this heading")
+#### Values accepted[](#id136 "Permalink to this heading")
 
 Default is 1 (enabled); set to 0 to disable

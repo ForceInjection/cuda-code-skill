@@ -1,9 +1,9 @@
-# 15.22. __nv_fp8x2_e5m2
+# 15.23. __nv_fp8x2_e5m2
 
 **Source:** struct____nv__fp8x2__e5m2.html
 
 
-#  15.22. __nv_fp8x2_e5m2
+#  15.23. __nv_fp8x2_e5m2
 
 struct __nv_fp8x2_e5m2
 
@@ -52,6 +52,12 @@ __host__ __device__ inline explicit operator __half2() const
 
 
 Conversion operator to `__half2` data type.
+
+__host__ __device__ inline explicit operator __nv_bfloat162() const
+
+
+
+Conversion operator to `__nv_bfloat162` data type.
 
 __host__ __device__ inline explicit operator float2() const
 

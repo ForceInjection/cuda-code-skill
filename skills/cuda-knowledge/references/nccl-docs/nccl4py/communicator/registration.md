@@ -6,7 +6,7 @@
 
 # Memory Registration Methods[](#memory-registration-methods "Permalink to this heading")
 
-Methods on [`Communicator`](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/nccl4py/communicator/class.html#nccl.core.Communicator "nccl.core.Communicator") for registering buffers and windows for zero-copy and RMA operations. The returned handle classes are documented under [Memory Management](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/nccl4py/memory.html).
+Methods on [`Communicator`](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/nccl4py/communicator/class.html#nccl.core.Communicator "nccl.core.Communicator") for registering buffers and windows for zero-copy and RMA operations. The returned handle classes are documented under [Communicator Resources](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/nccl4py/resources.html).
 
 ## register_buffer[](#register-buffer "Permalink to this heading")
 
@@ -15,7 +15,7 @@ Communicator.register_buffer(_buffer : [Buffer](https://nvidia.github.io/cuda-py
 
 Registers a buffer with this communicator for zero-copy communication.
 
-Registered buffers can enable performance optimizations in NCCL operations. Buffer size is automatically derived from buffer count and dtype. The returned [`RegisteredBufferHandle`](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/nccl4py/resources.html#nccl.core.RegisteredBufferHandle "nccl.core.RegisteredBufferHandle") is tracked by the communicator and may be released explicitly via its `close()` method, or automatically when the communicator is destroyed or aborted.
+Registered buffers can enable performance optimizations in NCCL operations. Buffer size is automatically derived from buffer count and dtype. The returned [`RegisteredBufferHandle`](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/nccl4py/resources.html#nccl.core.RegisteredBufferHandle "nccl.core.RegisteredBufferHandle") is tracked by the communicator and may be released explicitly via its [`close()`](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/nccl4py/resources.html#nccl.core.RegisteredBufferHandle.close "nccl.core.RegisteredBufferHandle.close") method, or automatically when the communicator is destroyed or aborted.
 
 Parameters:
     
@@ -45,7 +45,7 @@ Collectively registers a local buffer into an NCCL window.
 
 This is a collective call: every rank in the communicator must participate, and buffer size must be equal among ranks by default. Buffer size is automatically derived from buffer count and dtype. If called within a group, the handle value may not be filled until `ncclGroupEnd` completes. For non-blocking communicators, the handle may remain `0` until [`get_async_error()`](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/nccl4py/communicator/status.html#nccl.core.Communicator.get_async_error "nccl.core.Communicator.get_async_error") reports success.
 
-The returned [`RegisteredWindowHandle`](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/nccl4py/resources.html#nccl.core.RegisteredWindowHandle "nccl.core.RegisteredWindowHandle") is tracked by the communicator and may be released explicitly via its `close()` method, or automatically when the communicator is destroyed or aborted.
+The returned [`RegisteredWindowHandle`](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/nccl4py/resources.html#nccl.core.RegisteredWindowHandle "nccl.core.RegisteredWindowHandle") is tracked by the communicator and may be released explicitly via its [`close()`](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/nccl4py/resources.html#nccl.core.RegisteredWindowHandle.close "nccl.core.RegisteredWindowHandle.close") method, or automatically when the communicator is destroyed or aborted.
 
 Parameters:
     
@@ -71,7 +71,7 @@ See also
 
 ## WindowFlag[](#windowflag "Permalink to this heading")
 
-_class _nccl.core.WindowFlag(_value_ , _names= <not given>_, _*values_ , _module=None_ , _qualname=None_ , _type=None_ , _start=1_ , _boundary=None_)[](#nccl.core.WindowFlag "Permalink to this definition")
+_class _nccl.core.WindowFlag(_* values_)[](#nccl.core.WindowFlag "Permalink to this definition")
     
 
 Bases: `IntFlag`
@@ -81,14 +81,7 @@ Window registration behavior flags for [`Communicator.register_window()`](#nccl.
 DEFAULT _ = 0_[](#nccl.core.WindowFlag.DEFAULT "Permalink to this definition")
     
 
-Default window registration.
-
 COLL_SYMMETRIC _ = 1_[](#nccl.core.WindowFlag.COLL_SYMMETRIC "Permalink to this definition")
     
 
-Collective symmetric window registration.
-
 STRICT_ORDERING _ = 2_[](#nccl.core.WindowFlag.STRICT_ORDERING "Permalink to this definition")
-    
-
-Strict ordering for window operations.

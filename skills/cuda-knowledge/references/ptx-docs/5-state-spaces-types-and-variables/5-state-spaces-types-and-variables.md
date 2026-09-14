@@ -65,7 +65,7 @@ By convention, bank zero was used for all statically-sized constant variables. T
 
 resulted in `const_buffer` pointing to the start of constant bank two. This pointer could then be used to access the entire 64 KB constant bank. Multiple incomplete array variables declared in the same bank were aliased, with each pointing to the start address of the specified constant bank.
 
-To access data in contant banks 1 through 10, the bank number was required in the state space of the load instruction. For example, an incomplete array in bank 2 was accessed as follows:
+To access data in constant banks 1 through 10, the bank number was required in the state space of the load instruction. For example, an incomplete array in bank 2 was accessed as follows:
     
     
     .extern .const[2] .b32 const_buffer[];
@@ -251,12 +251,12 @@ Variables declared in `.shared` state space refer to the memory addresses in the
 
 Shared memory typically has some optimizations to support the sharing. One example is broadcast; where all threads read from the same address. Another is sequential access from sequential threads.
 
-Maximum capacity for statically allocated shared memory is 48 KB per CTA. Architecture specific targets such as `sm_90a`, support extended shared memory capacity beyond 48 KB per CTA as described below:
+Maximum capacity for statically allocated shared memory is 48 KB per CTA. Architecture specific targets such as `sm_90a`, support extended statically allocated shared memory capacity beyond 48 KB per CTA as described below:
 
-Target architecture | Maximum shared memory size  
+Target architecture | Maximum statically allocated shared memory size  
 ---|---  
 `sm_90a` | 228 KB  
-`sm_100a`, `sm_103a` | 228 KB  
+`sm_100a`, `sm_103a`, `sm_107a` | 228 KB  
 `sm_110a` | 228 KB  
 `sm_120a`, `sm_121a` | 100 KB  
   
@@ -375,6 +375,11 @@ This data format is an 8-bit unsigned floating-point format with 8 bits for expo
 
 This data format is a 7-bit unsigned floating-point format with 4 bits for exponent and 3 bits for mantissa. The `ue4m3` encoding does not support infinity. `NaN` value is limited to `0x7f`. A register variable containing single `ue4m3` value must be declared with `.b8` type having MSB bit padded with zero.
 
+`ue5m3` data format:
+    
+
+This data format is a 8-bit unsigned floating-point format with 5 bits for exponent and 3 bits for mantissa. The `ue5m3` encoding does not support infinity. `NaN` value is limited to `0xff`. A register variable containing single `ue5m3` value must be declared with `.b8` type.
+
 Alternate data formats cannot be used as fundamental types. They are supported as source or destination formats by certain instructions.
 
 ###  5.2.4. [Fixed-point Data format](#fixed-point-data-formats)
@@ -406,12 +411,15 @@ Table 9 Operand types for packed floating point instruction type. Packed floatin
 `.e2m3x2` | `.e2m3`  
 `.e3m2x2` | `.e3m2`  
 `.ue8m0x2` | `.ue8m0`  
+`.ue5m3x2` | `.ue5m3`  
 `.s2f6x2` | `.s2f6`  
 `.e2m1x2` | `.e2m1` | `.b8`  
 `.e4m3x4` | Four | `.e4m3` | `.b32`  
 `.e5m2x4` | `.e5m2`  
 `.e2m3x4` | `.e2m3`  
 `.e3m2x4` | `.e3m2`  
+`.e2m1p4x4` | `.e2m1` wrapped in `.b8` with 4-bit of zero padding at MSB  
+`.ue8m0x4` | `.ue8m0`  
 `.e2m1x4` | `.e2m1` | `.b16`  
   
 ####  5.2.5.2. [Packed Integer Data Types](#packed-integer-data-types)
@@ -642,7 +650,7 @@ Currently, variable initialization is supported only for constant and global sta
 
 Variable names appearing in initializers represent the address of the variable; this can be used to statically initialize a pointer to a variable. Initializers may also contain _var+offset_ expressions, where _offset_ is a byte offset added to the address of _var_. Only variables in `.global` or `.const` state spaces may be used in initializers. By default, the resulting address is the offset in the variable’s state space (as is the case when taking the address of a variable with a `mov` instruction). An operator, `generic()`, is provided to create a generic address for variables used in initializers.
 
-Starting PTX ISA version 7.1, an operator `mask()` is provided, where `mask` is an integer immediate. The only allowed expressions in the `mask()` operator are integer constant expression and symbol expression representing address of variable. The `mask()` operator extracts `n` consecutive bits from the expression used in initializers and inserts these bits at the lowest position of the initialized variable. The number `n` and the starting position of the bits to be extracted is specified by the integer immediate `mask`. PTX ISA version 7.1 only supports extracting a single byte starting at byte boundary from the address of the variable. PTX ISA version 7.3 supports Integer constant expression as an operand in the `mask()` operator.
+Starting PTX ISA version 7.1, an operator `mask()` is provided, where `mask` is an integer constant. The only allowed expressions in the `mask()` operator are integer constant expression and symbol expression representing address of variable. The `mask()` operator extracts `n` consecutive bits from the expression used in initializers and inserts these bits at the lowest position of the initialized variable. The number `n` and the starting position of the bits to be extracted is specified by the integer constant `mask`. PTX ISA version 7.1 only supports extracting a single byte starting at byte boundary from the address of the variable. PTX ISA version 7.3 supports Integer constant expression as an operand in the `mask()` operator.
 
 Supported values for `mask` are: 0xFF, 0xFF00, 0XFF0000, 0xFF000000, 0xFF00000000, 0xFF0000000000, 0xFF000000000000, 0xFF00000000000000.
 
@@ -1005,7 +1013,7 @@ Figure 11 im2col mode bounding box example 1
 
 Figure 12 im2col mode bounding box example 2
 
-The _Bounding-box Upper-_ and _Lower- Corners_ specify only the boundaries and not the number of elements to be accessed. _Pixels-per-Column_ specifies the number of elements to be accessed in the NDHW space.
+The _Bounding-box Upper-_ and _Lower-Corners_ specify only the boundaries and not the number of elements to be accessed. _Pixels-per-Column_ specifies the number of elements to be accessed in the NDHW space.
 
 _Channels-per-Pixel_ specifies the number of elements to access across the C dimension.
 
@@ -1075,7 +1083,7 @@ The traversal stride, in im2col mode, does not impact the total number of elemen
 
 The number of elements traversed along the D, H and W dimensions is strided by the traversal stride for that dimension.
 
-The following example with [Figure 15](#tensor-im2col-mode-example3) illustrates accesse with traversal-strides:
+The following example with [Figure 15](#tensor-im2col-mode-example3) illustrates accesses with traversal-strides:
     
     
     Tensor Size[0] = 64
@@ -1103,13 +1111,13 @@ In im2col mode, when the number of requested pixels in NDHW space specified by _
 
 Similar to tiled mode, zero fill or `OOB-NaN` fill can be performed based on the Fill-Mode specified.
 
-###  5.5.5. [`im2col::w` and `im2col::w::128` modes](#tensor-im2col-w-w128-modes)
+###  5.5.5. [`im2col::w`, `im2col_no_offs::w` and `im2col::w::128` modes](#tensor-im2col-w-w128-modes)
 
 These modes are similar to the im2col mode with the restriction that elements are accessed across the `W` dimension only while keeping the `H` and `D` dimension constant.
 
-All the constraints and rules of the im2col mode apply to these modes as well. Note that the valid [Swizzling Modes](#tensor-swizzling-modes) must be set. In other words, swizzling mode must not be (i) no swizzle and (ii) 128-byte swizzle mode with 32-byte atomicity with 8-byte flip.
+All the constraints and rules of the im2col mode apply to these modes as well. Note that for these modes, the legal [Swizzling Modes](#tensor-swizzling-modes) is required. In other words, swizzling mode must not be set to (i) no swizzle and (ii) 128-byte swizzle mode with 32-byte atomicity with 8-byte flip.
 
-The number of elements accessed in the `im2col::w::128` mode is fixed and is equal to 128. The number of elements accessed in the `im2col::w` mode depends on the Pixels-per-Column field in the TensorMap.
+The number of elements accessed in the `im2col::w::128` mode is fixed and is equal to 128. The number of elements accessed in the `im2col::w` and `im2col_no_offs::w` modes depend on the Pixels-per-Column field in the TensorMap.
 
 ####  5.5.5.1. [Bounding Box](#tensor-im2col-w-w128-modes-bounding-box)
 
@@ -1121,7 +1129,7 @@ The Bounding-Box `Lower-Corner-W` and Bounding-Box `Upper-Corner-W` specify the 
 
 The `W` dimension in the tensor coordinates argument in the PTX instruction specify the location of the first element that is to be accessed in the bounding box.
 
-Number of pixels loaded in `im2col::w` mode is as specified by Pixels-per-Column in the TensorMap. Number of pixels loaded in `im2col::w::128` mode is always 128. So, Pixels-per-Column is ignored in `im2col::w::128` mode.
+Number of pixels loaded in `im2col::w` mode and number of pixels stored or otherwise reduced in `im2col_no_offs::w` mode is specified by Pixels-per-Column in the TensorMap. Number of pixels loaded in `im2col::w::128` mode is always 128. So, Pixels-per-Column is ignored in `im2col::w::128` mode.
 
 [Figure 16](#tensor-im2col-w-w128-modes-example) shows an example of the `im2col::w` and `im2col::w:128` modes.
 
@@ -1135,6 +1143,14 @@ The first element can lie outside of the Bounding Box in the W-dimension only an
 
 Figure 17 im2col::w and im2col::w::128 modes first element outside Bounding Box example
 
+For `im2col_no_offs::w mode`, since the tensor data is being stored or otherwise reduced to global memory, the bounding box must always stay within the tensor boundary limit. In other words, the numeric value for _Lower-Corner-W_ must be non-negative while the value for _Upper-Corner-W_ must be non-positive. In this mode, it also naturally follows that the negative values for tensor coordinates would result in illegal out-of-bounds access and runtime error is raised in such cases. Additionally, note that once out of boundary access is detected, subsequent pixel operations would not be performed even if the total count of the pixel operated is less than the Pixels-per-Column value specified in the TensorMap.
+
+[Figure 18](#tensor-w-no-offs-mode-example) shows an example of the `im2col_no_offs::w` mode.
+
+![_images/tensor-w-no-offs-mode-example.png](https://docs.nvidia.com/cuda/parallel-thread-execution/_images/tensor-w-no-offs-mode-example.png)
+
+Figure 18 im2col_no_offs::w mode example
+
 ####  5.5.5.2. [Traversal Stride](#tensor-im2col-w-w128-modes-traversal-stride)
 
 This is similar to im2col mode with the exception of that the number of elements traversed along only the `W` dimension is strided by the traversal stride as specified in the TensorMap.
@@ -1144,6 +1160,8 @@ This is similar to im2col mode with the exception of that the number of elements
 In `im2col::w` mode, the `wHalo` argument in the PTX instruction specifies how many filter halo elements must be loaded at the end of the image.
 
 In `im2col::w::128` mode, the halo elements are loaded after every 32 elements in the bounding box along the `W` dimension. The `wHalo` argument in the PTX instruction specifies how many halo elements must be loaded after every 32 elements.
+
+Note that for `im2col_no_offs::w` mode, it is illegal to explicitly specify `wHalo` value and instead it always defaults to `0`.
 
 Following is an example of `.im2col::w` mode access:
     
@@ -1161,13 +1179,13 @@ Following is an example of `.im2col::w` mode access:
     wHalo in the instruction = 2 (as 3x3 convolution filter is used)
     
 
-A tensor copy operation with the above parameters loads 128 pixels and the two halo pixels as shown in [Figure 18](#tensor-im2col-w-w128-modes-example3).
+A tensor copy operation with the above parameters loads 128 pixels and the two halo pixels as shown in [Figure 19](#tensor-im2col-w-w128-modes-example3).
 
 ![_images/tensor-im2col-w-w128-modes-example3.png](https://docs.nvidia.com/cuda/parallel-thread-execution/_images/tensor-im2col-w-w128-modes-example3.png)
 
-Figure 18 tensor copy operation with im2col::w mode example
+Figure 19 tensor copy operation with im2col::w mode example
 
-The halo pixels are always loaded in the shared memory next to the main row pixels as shown in [Figure 18](#tensor-im2col-w-w128-modes-example3).
+The halo pixels are always loaded in the shared memory next to the main row pixels as shown in [Figure 19](#tensor-im2col-w-w128-modes-example3).
 
 Following is an example of `.im2col::w::128` mode access:
     
@@ -1184,11 +1202,11 @@ Following is an example of `.im2col::w::128` mode access:
     wHalo in the instruction = 2 (as 3x3 convolution filter is used)
     
 
-A tensor copy operation with the above parameters loads 128 elements such that after every 32 elements, wHalo number of elements are loaded as shown in [Figure 19](#tensor-im2col-w-w128-modes-example4).
+A tensor copy operation with the above parameters loads 128 elements such that after every 32 elements, wHalo number of elements are loaded as shown in [Figure 20](#tensor-im2col-w-w128-modes-example4).
 
 ![_images/tensor-im2col-w-w128-modes-example4.png](https://docs.nvidia.com/cuda/parallel-thread-execution/_images/tensor-im2col-w-w128-modes-example4.png)
 
-Figure 19 tensor copy operation with im2col::w::128 mode example
+Figure 20 tensor copy operation with im2col::w::128 mode example
 
 ####  5.5.5.4. [`wOffset`](#tensor-im2col-w-w128-modes-woffset)
 
@@ -1201,6 +1219,8 @@ The `wOffset` argument in the tensor copy and prefetch instruction adjusts the s
     Bounding Box Upper Corner W += wOffset
     W += wOffset
     
+
+Note that for `im2col_no_offs::w` mode, it is illegal to explicitly specify `wOffset` value and instead it always defaults to `0`.
 
 Following are examples of tensor copy to multiple buffers with various `wHalo` and `wOffset` values:
 
@@ -1230,11 +1250,11 @@ Example 1:
 
 ![_images/tensor-im2col-w-w128-modes-example5.png](https://docs.nvidia.com/cuda/parallel-thread-execution/_images/tensor-im2col-w-w128-modes-example5.png)
 
-Figure 20 tensor copy operation to buffer 1 of Example 1
+Figure 21 tensor copy operation to buffer 1 of Example 1
 
 ![_images/tensor-im2col-w-w128-modes-example6.png](https://docs.nvidia.com/cuda/parallel-thread-execution/_images/tensor-im2col-w-w128-modes-example6.png)
 
-Figure 21 tensor copy operation to buffer 2 of Example 1
+Figure 22 tensor copy operation to buffer 2 of Example 1
 
 Example 2:
     
@@ -1266,15 +1286,15 @@ Example 2:
 
 ![_images/tensor-im2col-w-w128-modes-example7.png](https://docs.nvidia.com/cuda/parallel-thread-execution/_images/tensor-im2col-w-w128-modes-example7.png)
 
-Figure 22 tensor copy operation to buffer 1 of Example 2
+Figure 23 tensor copy operation to buffer 1 of Example 2
 
 ![_images/tensor-im2col-w-w128-modes-example8.png](https://docs.nvidia.com/cuda/parallel-thread-execution/_images/tensor-im2col-w-w128-modes-example8.png)
 
-Figure 23 tensor copy operation to buffer 2 of Example 2
+Figure 24 tensor copy operation to buffer 2 of Example 2
 
 ![_images/tensor-im2col-w-w128-modes-example9.png](https://docs.nvidia.com/cuda/parallel-thread-execution/_images/tensor-im2col-w-w128-modes-example9.png)
 
-Figure 24 tensor copy operation to buffer 3 of Example 2
+Figure 25 tensor copy operation to buffer 3 of Example 2
 
 ###  5.5.6. [Interleave layout](#tensor-interleaved-layout)
 
@@ -1316,23 +1336,23 @@ The following table, where each elements (numbered cell) is 16 byte and the star
 1 | 0 | 3 | 2 | 5 | 4 | 7 | 6  
 … Pattern repeats …  
   
-An example of the 32 byte swizzle mode for NC/(32B)HWC(32B) tensor of 1x2x10x10xC16 dimension, with the innermost dimension holding slice of 16 channels with 2 byte/channel, is shown in [Figure 25](#tensor-32b-swizzle).
+An example of the 32 byte swizzle mode for NC/(32B)HWC(32B) tensor of 1x2x10x10xC16 dimension, with the innermost dimension holding slice of 16 channels with 2 byte/channel, is shown in [Figure 26](#tensor-32b-swizzle).
 
 ![_images/tensor-32B-swizzle.png](https://docs.nvidia.com/cuda/parallel-thread-execution/_images/tensor-32B-swizzle.png)
 
-Figure 25 32-byte swizzle mode example
+Figure 26 32-byte swizzle mode example
 
-[Figure 26](#tensor-32b-swizzle-frag) shows the two fragments of the tensor : one for C/(32B) = 0 and another for C/(32B) = 1.
+[Figure 27](#tensor-32b-swizzle-frag) shows the two fragments of the tensor : one for C/(32B) = 0 and another for C/(32B) = 1.
 
 ![_images/tensor-32B-swizzle-frag.png](https://docs.nvidia.com/cuda/parallel-thread-execution/_images/tensor-32B-swizzle-frag.png)
 
-Figure 26 32-byte swizzle mode fragments
+Figure 27 32-byte swizzle mode fragments
 
-[Figure 27](#tensor-32b-swizzle-dst) shows the destination data layout with 32 byte swizzling.
+[Figure 28](#tensor-32b-swizzle-dst) shows the destination data layout with 32 byte swizzling.
 
 ![_images/tensor-32B-swizzle-dst.png](https://docs.nvidia.com/cuda/parallel-thread-execution/_images/tensor-32B-swizzle-dst.png)
 
-Figure 27 32-byte swizzle mode destination data layout
+Figure 28 32-byte swizzle mode destination data layout
 
   * 64 byte swizzle mode:
 
@@ -1345,23 +1365,23 @@ The following table, where each elements (numbered cell) is 16 byte and the star
 3 | 2 | 1 | 0 | 7 | 6 | 5 | 4  
 … Pattern repeats …  
   
-An example of the 64 byte swizzle mode for NHWC tensor of 1x10x10x64 dimension, with 2 bytes / channel and 32 channels, is shown in [Figure 28](#tensor-64b-swizzle).
+An example of the 64 byte swizzle mode for NHWC tensor of 1x10x10x64 dimension, with 2 bytes / channel and 32 channels, is shown in [Figure 29](#tensor-64b-swizzle).
 
 ![_images/tensor-64B-swizzle.png](https://docs.nvidia.com/cuda/parallel-thread-execution/_images/tensor-64B-swizzle.png)
 
-Figure 28 64-byte swizzle mode example
+Figure 29 64-byte swizzle mode example
 
-Each colored cell represents 8 channels. [Figure 29](#tensor-64b-swizzle-src) shows the source data layout.
+Each colored cell represents 8 channels. [Figure 30](#tensor-64b-swizzle-src) shows the source data layout.
 
 ![_images/tensor-64B-swizzle-src.png](https://docs.nvidia.com/cuda/parallel-thread-execution/_images/tensor-64B-swizzle-src.png)
 
-Figure 29 64-byte swizzle mode source data layout
+Figure 30 64-byte swizzle mode source data layout
 
-[Figure 30](#tensor-64b-swizzle-dst) shows the destination data layout with 64 byte swizzling.
+[Figure 31](#tensor-64b-swizzle-dst) shows the destination data layout with 64 byte swizzling.
 
 ![_images/tensor-64B-swizzle-dst.png](https://docs.nvidia.com/cuda/parallel-thread-execution/_images/tensor-64B-swizzle-dst.png)
 
-Figure 30 64-byte swizzle mode destination data layout
+Figure 31 64-byte swizzle mode destination data layout
 
   * 96 byte swizzle mode:
 
@@ -1372,11 +1392,11 @@ The following table where each element (numbered cell) is 16 byte shows the swiz
 1 | 0 | 3 | 2 | 5 | 4 | 7 | 6  
 … Pattern repeats …  
   
-An example of the data layout in global memory and its swizzled data layout in shared memory where each element (colored cell) is 16 bytes and the starting address is 256 bytes aligned is shown in [Figure 31](#tensor-96b-swizzle).
+An example of the data layout in global memory and its swizzled data layout in shared memory where each element (colored cell) is 16 bytes and the starting address is 256 bytes aligned is shown in [Figure 32](#tensor-96b-swizzle).
 
 ![_images/tensor-96B-swizzle.png](https://docs.nvidia.com/cuda/parallel-thread-execution/_images/tensor-96B-swizzle.png)
 
-Figure 31 96-byte swizzle mode example
+Figure 32 96-byte swizzle mode example
 
   * 128 byte swizzle mode:
 
@@ -1399,23 +1419,23 @@ The following table, where each elements (numbered cell) is 16 byte and the star
 7 | 6 | 5 | 4 | 3 | 2 | 1 | 0  
 … Pattern repeats …  
   
-An example of the 128 byte swizzle mode for NHWC tensor of 1x10x10x64 dimension, with 2 bytes / channel and 64 channels, is shown in [Figure 32](#tensor-128b-swizzle).
+An example of the 128 byte swizzle mode for NHWC tensor of 1x10x10x64 dimension, with 2 bytes / channel and 64 channels, is shown in [Figure 33](#tensor-128b-swizzle).
 
 ![_images/tensor-128B-swizzle.png](https://docs.nvidia.com/cuda/parallel-thread-execution/_images/tensor-128B-swizzle.png)
 
-Figure 32 128-byte swizzle mode example
+Figure 33 128-byte swizzle mode example
 
-Each colored cell represents 8 channels. [Figure 33](#tensor-128b-swizzle-src) shows the source data layout.
+Each colored cell represents 8 channels. [Figure 34](#tensor-128b-swizzle-src) shows the source data layout.
 
 ![_images/tensor-128B-swizzle-src.png](https://docs.nvidia.com/cuda/parallel-thread-execution/_images/tensor-128B-swizzle-src.png)
 
-Figure 33 128-byte swizzle mode source data layout
+Figure 34 128-byte swizzle mode source data layout
 
-[Figure 34](#tensor-128b-swizzle-dst) shows the destination data layout with 128 byte swizzling.
+[Figure 35](#tensor-128b-swizzle-dst) shows the destination data layout with 128 byte swizzling.
 
 ![_images/tensor-128B-swizzle-dst.png](https://docs.nvidia.com/cuda/parallel-thread-execution/_images/tensor-128B-swizzle-dst.png)
 
-Figure 34 128-byte swizzle mode destination data layout
+Figure 35 128-byte swizzle mode destination data layout
 
     * 32-byte atomicity sub-mode:
 
@@ -1432,21 +1452,21 @@ The following table where each element (numbered cell) is 16 byte shows the swiz
   
 This sub-mode requires 32 byte alignment at shared memory.
 
-An example of the data layout in global memory and its swizzled data layout in shared memory where each element (colored cell) is 16 bytes is shown in [Figure 35](#tensor-128b-swizzle-32b-atom)
+An example of the data layout in global memory and its swizzled data layout in shared memory where each element (colored cell) is 16 bytes is shown in [Figure 36](#tensor-128b-swizzle-32b-atom)
 
 ![_images/tensor-128B-swizzle-32B-atom.png](https://docs.nvidia.com/cuda/parallel-thread-execution/_images/tensor-128B-swizzle-32B-atom.png)
 
-Figure 35 128-byte swizzle mode example with 32-byte atomicity
+Figure 36 128-byte swizzle mode example with 32-byte atomicity
 
     * 32-byte atomicity with 8-byte flip sub-mode:
 
 The swizzling pattern for this sub-mode is similar to the 32-byte atomicity sub-mode except that there is a flip of adjacent 8-bytes within the 16-byte data at every alternate shared memory line. Note that this mode is legal only when `cp.async.bulk.tensor` specifies the copy direction as `.shared::cluster.global` or otherwise `.shared::cta.global`.
 
-An example of the data layout in global memory and its swizzled data layout in shared memory where each element (colored cell) is 16 bytes (two 8-byte sub-elements for each 16-byte colored cell are shown to show the flip) is shown in [Figure 36](#tensor-128b-swizzle-32b-atom-8b-flip)
+An example of the data layout in global memory and its swizzled data layout in shared memory where each element (colored cell) is 16 bytes (two 8-byte sub-elements for each 16-byte colored cell are shown to show the flip) is shown in [Figure 37](#tensor-128b-swizzle-32b-atom-8b-flip)
 
 ![_images/tensor-128B-swizzle-32B-atom-8B-flip.png](https://docs.nvidia.com/cuda/parallel-thread-execution/_images/tensor-128B-swizzle-32B-atom-8B-flip.png)
 
-Figure 36 128-byte swizzle mode example with 32-byte atomicity with 8-byte flip
+Figure 37 128-byte swizzle mode example with 32-byte atomicity with 8-byte flip
 
     * 64-byte atomicity sub-mode:
 
@@ -1461,11 +1481,11 @@ The following table where each element (numbered cell) is 16 byte shows the swiz
   
 This sub-mode requires 64-byte alignment at shared memory.
 
-An example of the data layout in global memory and its swizzled data layout in shared memory where each element (colored cell) is 16 bytes is shown in [Figure 37](#tensor-128b-swizzle-64b-atom)
+An example of the data layout in global memory and its swizzled data layout in shared memory where each element (colored cell) is 16 bytes is shown in [Figure 38](#tensor-128b-swizzle-64b-atom)
 
 ![_images/tensor-128B-swizzle-64B-atom.png](https://docs.nvidia.com/cuda/parallel-thread-execution/_images/tensor-128B-swizzle-64B-atom.png)
 
-Figure 37 128-byte swizzle mode example with 64-byte atomicity
+Figure 38 128-byte swizzle mode example with 64-byte atomicity
 
 
 [Table 14](#valid-combination-of-swizzle-atomicity-with-swizzling-mode) lists the valid combination of swizzle-atomicity with the swizzling-mode.

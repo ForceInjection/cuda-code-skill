@@ -4582,4 +4582,4 @@ NVCL_EVENT_SCHED_BLOCKING_SYNC = 0x04
 
 Copyright © 2026 NVIDIA Corporation
 
-![](https://docs.nvidia.com/akam/13/pixel_6b113425?a=dD1jM2VhNTQ4NDliMmJjYjU4NWIwZmJkMWJkZmUzZmExZTBhYjdlNDkyJmpzPW9mZg==)
+![](https://docs.nvidia.com/akam/13/pixel_6b113556?a=dD1lNzc5ZTcxYjBjOTJjYzExZTc4MDc1NmJmYjdmNGEyNDkwM2Y1MjdkJmpzPW9mZg==)

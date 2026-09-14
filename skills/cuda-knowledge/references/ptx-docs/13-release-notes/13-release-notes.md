@@ -1,13 +1,13 @@
 # 13. Release Notes
 
 
-This section describes the history of change in the PTX ISA and implementation. The first section describes ISA and implementation changes in the current release of PTX ISA version 9.3, and the remaining sections provide a record of changes in previous releases of PTX ISA versions back to PTX ISA version 2.0.
+This section describes the history of change in the PTX ISA and implementation. The first section describes ISA and implementation changes in the current release of PTX ISA version 9.4, and the remaining sections provide a record of changes in previous releases of PTX ISA versions back to PTX ISA version 2.0.
 
 
-[Table 62](#release-notes-ptx-release-history) shows the PTX release history.
+[Table 71](#release-notes-ptx-release-history) shows the PTX release history.
 
 
-Table 62 PTX Release History PTX ISA Version | CUDA Release | Supported Targets  
+Table 71 PTX Release History PTX ISA Version | CUDA Release | Supported Targets  
 ---|---|---  
 PTX ISA 1.0 | CUDA 1.0 | `sm_{10,11}`  
 PTX ISA 1.1 | CUDA 1.1 | `sm_{10,11}`  
@@ -56,18 +56,23 @@ PTX ISA 8.8 | CUDA 12.9, driver r575 | `sm_{10,11,12,13}`, `sm_20`, `sm_{30,32,3
 PTX ISA 9.0 | CUDA 13.0, driver r580 | `sm_{10,11,12,13}`, `sm_20`, `sm_{30,32,35,37}`, `sm_{50,52,53}`, `sm_{60,61,62}`, `sm_{70,72,75}`, `sm_{80,86,87,88,89}`, `sm_{90,90a}`, `sm_{100,100f,100a,103,103f,103a}`, `sm_{110,110f,110a}`, `sm_{120,120f,120a,121,121f,121a}`  
 PTX ISA 9.1 | CUDA 13.1, driver r590 | `sm_{10,11,12,13}`, `sm_20`, `sm_{30,32,35,37}`, `sm_{50,52,53}`, `sm_{60,61,62}`, `sm_{70,72,75}`, `sm_{80,86,87,88,89}`, `sm_{90,90a}`, `sm_{100,100f,100a,103,103f,103a}`, `sm_{110,110f,110a}`, `sm_{120,120f,120a,121,121f,121a}`  
 PTX ISA 9.2 | CUDA 13.2, driver r595 | `sm_{10,11,12,13}`, `sm_20`, `sm_{30,32,35,37}`, `sm_{50,52,53}`, `sm_{60,61,62}`, `sm_{70,72,75}`, `sm_{80,86,87,88,89}`, `sm_{90,90a}`, `sm_{100,100f,100a,103,103f,103a}`, `sm_{110,110f,110a}`, `sm_{120,120f,120a,121,121f,121a}`  
-PTX ISA 9.3 | CUDA 13.3, driver r610 | `sm_{10,11,12,13}`, `sm_20`, `sm_{30,32,35,37}`, `sm_{50,52,53}`, `sm_{60,61,62}`, `sm_{70,72,75}`, `sm_{80,86,87,88,89}`, `sm_{90,90a}`, `sm_{100,100f,100a,103,103f,103a}`, `sm_{110,110f,110a}`, `sm_{120,120f,120a,121,121f,121a}`
+PTX ISA 9.3 | CUDA 13.3, driver r610 | `sm_{10,11,12,13}`, `sm_20`, `sm_{30,32,35,37}`, `sm_{50,52,53}`, `sm_{60,61,62}`, `sm_{70,72,75}`, `sm_{80,86,87,88,89}`, `sm_{90,90a}`, `sm_{100,100f,100a,103,103f,103a}`, `sm_{110,110f,110a}`, `sm_{120,120f,120a,121,121f,121a}`  
+PTX ISA 9.4 | CUDA 13.4, driver r615 | `sm_{10,11,12,13}`, `sm_20`, `sm_{30,32,35,37}`, `sm_{50,52,53}`, `sm_{60,61,62}`, `sm_{70,72,75}`, `sm_{80,86,87,88,89}`, `sm_{90,90a}`, `sm_{100,100f,100a,103,103f,103a,107,107f,107a}`, `sm_{110,110f,110a}`, `sm_{120,120f,120a,121,121f,121a}`
 
 
-[Table 63](#release-notes-a-spec-f-spec-ptx-feature-release-history) shows the release history of arch-specific and family-specific PTX instructions. Apart from PTX instructions, other features and constructs that are architecture-specific and family-specific are described in following sections:
+[Table 72](#release-notes-a-spec-f-spec-ptx-feature-release-history) shows the release history of arch-specific and family-specific PTX instructions. Apart from PTX instructions, other features and constructs that are architecture-specific and family-specific are described in following sections:
 
 
   * [Restriction on Tensor Copy instructions](#data-movement-and-conversion-instructions-tensor-copy-restrictions)  
   
   * [TensorCore 5th Generation Matrix Shape Target ISA Notes](#tcgen05-matrix-shape-target-isa-note)
 
+  * [TensorCore 5th Generation Instruction Memory Descriptor Target ISA Notes](#tcgen05-instruction-memory-descriptor-target-isa-note)
 
-Table 63 Arch-specific/ Family-specific PTX Features Release History Instruction | Variant | PTX ISA Version | Supported Targets  
+  * [Block Scaling for tcgen05.mma](#tcgen05-block-scaling)
+
+
+Table 72 Arch-specific/ Family-specific PTX Features Release History Instruction | Variant | PTX ISA Version | Supported Targets  
 ---|---|---|---  
 `tensormap.replace` | Base variant | 8.3 | `sm_90a`  
 8.6 | `sm_100a`, `sm_120a`  
@@ -80,11 +85,13 @@ Table 63 Arch-specific/ Family-specific PTX Features Release History Instruction
 8.8 | `sm_100f`, `sm_120f`  
 9.0 | `sm_110f`  
 `.swizzle_mode` for `.field3` with value `4` for `new_val` | 8.8 | `sm_103a`  
+9.4 | `sm_107a`  
 `wgmma.mma_async`, `wgmma.mma_async.sp`, `wgmma.fence`, `wgmma.commit_group`, `wgmma.wait_group` | Base variant | 8.0 | `sm_90a`  
 `setmaxnreg` | Base variant | 8.0 | `sm_90a`  
 8.6 | `sm_100a`, `sm_120a`  
 8.8 | `sm_100f`, `sm_120f`  
 9.0 | `sm_110f`  
+`set` | Types `.u8x4`, `.s8x4`, `.u16x2`, `.s16x2` | 9.4 | `sm_107f`  
 `multimem.ld_reduce`, `multimem.st`, `multimem.red` | Types `.e5m2`, `.e4m3`, `.e5m2x2`, `.e4m3x2`, `.e4m3x4`, `.e5m2x4` | 8.6 | `sm_100a`, `sm_120a`, `sm_121a`  
 8.8 | `sm_100f`  
 9.0 | `sm_110f`  
@@ -107,6 +114,10 @@ Table 63 Arch-specific/ Family-specific PTX Features Release History Instruction
 `.f16x2` to `.e2m1x2`/ `.e2m3x2`/`.e3m2x2` | 9.1 | `sm_100f`, `sm_110f`, `sm_120f`  
 `.bf16x2` to `.e2m1x2`/ `.e2m3x2`/`.e3m2x2`/`.e4m3x2`/ `.e5m2x2` | 9.1 | `sm_100f`, `sm_110f`, `sm_120f`  
 `.e2m1x2`/`.e2m3x2`/ `.e3m2x2`/`.e4m3x2`/`.e5m2x2` to `.bf16x2` | 9.2 | `sm_100f`, `sm_110f`, `sm_120f`  
+`.ue5m3x2` type | 9.4 | `sm_107f`  
+Qualifier `.scaled::n1::ue8m0` | 9.4 | `sm_107f`  
+Qualifier `.pzo` | 9.4 | `sm_107f`  
+`.rz` rounding mode for `.e4m3x2`/`.e5m2x2`/`.e2m3x2`/ `.e3m2x2`/`.e2m1x2` types | 9.4 | `sm_107f`  
 `cp.async.bulk.tensor` | `.tile::gather4` and `.im2col::w` with `.shared::cluster` as destination state space | 8.6 | `sm_100a`  
 8.8 | `sm_100f`  
 9.0 | `sm_110f`  
@@ -116,9 +127,15 @@ Table 63 Arch-specific/ Family-specific PTX Features Release History Instruction
 `.cta_group` | 8.6 | `sm_100a`  
 8.8 | `sm_100f`  
 9.0 | `sm_110f`  
+Qualifier `.multicast::cluster::32b` | 9.4 | `sm_107f`  
+Qualifier `.im2col_no_offs::w` | 9.4 | `sm_107f`  
+Qualifiers `.override::global_address` and `.override_attribute` | 9.4 | `sm_107f`  
+Qualifier `.report_mechanism` | 9.4 | `sm_107f`  
 `cp.async.bulk.prefetch.tensor` | `.tile::gather4`, `.im2col::w`, `.im2col::w::128` | 8.6 | `sm_100a`  
 8.8 | `sm_100f`  
 9.0 | `sm_110f`  
+Qualifier `.level::eviction_priority` | 9.4 | `sm_107f`  
+Qualifiers `.override::global_address` and `.override_attribute` | 9.4 | `sm_107f`  
 `redux.sync` | Type `.f32` and `.abs`, `.NaN` qualifiers | 8.6 | `sm_100a`  
 8.8 | `sm_100f`  
 `clusterlaunchcontrol.try_cancel` | `.multicast::cluster::all` | 8.6 | `sm_100a`, `sm_120a`  
@@ -133,6 +150,7 @@ Table 63 Arch-specific/ Family-specific PTX Features Release History Instruction
 | 8.6 | `sm_100a`, `sm_120a`  
 8.8 | `sm_100f`, `sm_120f`  
 9.0 | `sm_110f`  
+Types `.s8`, `.s4` for `.m8n16` shape | 9.4 | `sm_90a`, `sm_100f`, `sm_110f`, `sm_120f`  
 `stmatrix` | 
 
   * Shapes `.m16n8`
@@ -144,14 +162,21 @@ Table 63 Arch-specific/ Family-specific PTX Features Release History Instruction
 `tcgen05.alloc`, `tcgen05.dealloc`, `tcgen05.relinquish_alloc_permit` | Base variant | 8.6 | `sm_100a`  
 8.8 | `sm_100f`  
 9.0 | `sm_110f`  
+`tcgen05.alloc`, `tcgen05.dealloc` | Qualifier `.exclusive` | 9.4 | `sm_107f`  
 `tcgen05.ld`, `tcgen05.st`, `tcgen05.wait`, `tcgen05.cp`, `tcgen05.fence`, `tcgen05.commit` | Base variant | 8.6 | `sm_100a`  
 8.8 | `sm_100f`  
 9.0 | `sm_110f`  
+`tcgen05.commit` | Base variant | 8.6 | `sm_100a`  
+8.8 | `sm_100f`  
+9.0 | `sm_110f`  
+Qualifier `.sync_restrict::shared::read::mma::a` | 9.4 | `sm_107f`  
+Qualifier `.multicast::cluster::32b` | 9.4 | `sm_107f`  
 `tcgen05.ld.red` | Base variant | 8.8 | `sm_103f`  
 9.0 | `sm_110f`  
 `tcgen05.shift` | Base variant | 8.6 | `sm_100a`  
 8.8 | `sm_103a`  
 9.0 | `sm_110a`  
+9.4 | `sm_107a`  
 `tcgen05.mma` | Base variant | 8.6 | `sm_100a`  
 8.8 | `sm_100f`  
 9.0 | `sm_110f`  
@@ -162,6 +187,10 @@ Argument `scale-input-d` | 8.6 | `sm_100a`
 Qualifiers `.scale_vec::1X`, `.scale_vec::2X`, `.scale_vec::4X` | 8.6 | `sm_100a`  
 Qualifiers `.block16`, `.block32` | 8.8 | `sm_100f`, `sm_110f`  
 K shape value `96` | 8.8 | `sm_103a`  
+9.4 | `sm_107a`  
+Qualifier `.decompress::lut::b` | 9.4 | `sm_107f`  
+Qualifiers `.collector::b::*` | 9.4 | `sm_107f`  
+Qualifier `.kind::ti16` | 9.4 | `sm_107f`  
 `tcgen05.mma.sp` | Base variant | 8.6 | `sm_100a`  
 8.8 | `sm_100f`  
 9.0 | `sm_110f`  
@@ -170,15 +199,19 @@ Kind `.kind::i8` | 8.6 | `sm_100a`
 Kind `.kind::mxf4nvf4` and `.kind::mxf4` | 8.6 | `sm_100a`  
 8.8 | `sm_103a`  
 9.0 | `sm_110a`  
+9.4 | `sm_107a`  
 Argument `scale-input-d` | 8.6 | `sm_100a`  
 8.8 | `sm_100f`  
 Qualifiers `.scale_vec::1X`, `.scale_vec::2X`, `.scale_vec::4X` | 8.6 | `sm_100a`  
 Qualifiers `.block16`, `.block32` | 8.8 | `sm_100f`, `sm_110f`  
+Qualifiers `.collector::b::*` | 9.4 | `sm_107f`  
+Qualifier `.kind::ti16` | 9.4 | `sm_107f`  
 `tcgen05.mma.ws`, `tcgen05.mma.ws.sp` | Base variant | 8.6 | `sm_100a`  
 8.8 | `sm_100f`  
 9.0 | `sm_110f`  
 Kind `.kind::i8` | 8.6 | `sm_100a`  
 9.0 | `sm_110a`  
+Qualifier `.kind::ti16` | 9.4 | `sm_107f`  
 `mma` | 
 
   * Types `.e3m2`, `.e2m3`, `.e2m1`
@@ -195,11 +228,106 @@ Kind `.kind::i8` | 8.6 | `sm_100a`
 8.8 | `sm_120f`  
 Kind `.kind::mxf4nvf4` and `.kind::mxf4` | 8.7 | `sm_120a`, `sm_121a`  
 `add`, `sub`, `min`, `max`, `neg` | Types `.u8x4`, `.s8x4` | 9.2 | `sm_120f`  
-`add` | Types `.u16x2`, `.s16x2`, `.u32` with `.sat` qualifier | 9.2 | `sm_120f`
+`add` | Types `.u16x2`, `.s16x2`, `.u32` with `.sat` qualifier | 9.2 | `sm_120f`  
+`add`, `sub`, `mul`, `fma` | Types `.f16x2`, `.bf16x2`, `.f32x2` | 9.4 | `sm_107f`  
+FP8/FP6/FP4 x4 packed types | 9.4 | `sm_100a`, `sm_103a`  
+`applypriority.async.bulk`, `applypriority.async.bulk.tensor` | Base variant | 9.4 | `sm_107f`  
+`cp.async.bulk` | Qualifier `.multicast::cluster::32b` | 9.4 | `sm_107f`  
+Qualifier `.report_mechanism` | 9.4 | `sm_107f`  
+`cp.async.bulk.prefetch` | Qualifier `.level::eviction_priority` | 9.4 | `sm_107f`  
+`cp.reduce.async.bulk.tensor` | Qualifier `.im2col_no_offs::w` | 9.4 | `sm_107f`  
+Qualifiers `.override::global_address` and `.override_attribute` | 9.4 | `sm_107f`  
+`mbarrier.expect_tx`, `mbarrier.complete_tx`, `mbarrier.arrive`, `mbarrier.arrive_drop` | Qualifier `.multicast::cluster::32b` | 9.4 | `sm_107f`  
+`spcompress`, `spdecompress` | Base variant | 9.4 | `sm_107a`  
+`tcgen05.ld{.red}.spcompress` | Base variant | 9.4 | `sm_107a`
 
 
-##  13.1. [Changes in PTX ISA Version 9.3](#changes-in-ptx-isa-version-9-3)  
+##  13.1. [Changes in PTX ISA Version 9.4](#changes-in-ptx-isa-version-9-4)  
   
+New Features
+
+PTX ISA version 9.4 introduces the following new features:
+
+  * Adds support for `sm_107` target architecture.
+
+  * Adds support for target `sm_107f` that supports family-specific features.
+
+  * Adds support for target `sm_107a` that supports architecture-specific features.
+
+  * Adds support for instruction types `.u8x4`, `.s8x4`, `.u16x2`, `.s16x2` for `set` instruction.
+
+  * Adds support for `.pzo` qualifier for `cvt` instruction.
+
+  * Adds support for `.rz` rounding mode for `cvt` instruction with `.e4m3x2`, `.e5m2x2`, `.e2m3x2`, `.e3m2x2`, `.e2m1x2` destination types.
+
+  * Adds support for `.multicast::cluster::32b` qualifier for `mbarrier.expect_tx`, `mbarrier.complete_tx`, `mbarrier.arrive`, `mbarrier.arrive_drop`, `cp.async.bulk`, `cp.async.bulk.tensor` and `tcgen05.commit` instructions.
+
+  * Adds support for `.sync_restrict::shared::read::mma::a` qualifier for `tcgen05.commit` instruction.
+
+  * Adds support for `.level::eviction_priority` qualifier for `cp.async.bulk.prefetch` and `cp.async.bulk.prefetch.tensor` instructions.
+
+  * Adds support for `applypriority.async.bulk` and `applypriority.async.bulk.tensor` instructions.
+
+  * Adds support for `.override::global_address` and `.override_attribute` qualifiers for `cp.async.bulk.tensor`, `cp.reduce.async.bulk.tensor`, `cp.async.bulk.prefetch.tensor` instructions.
+
+  * Adds support for `.im2col_no_offs::w` qualifier for `cp.async.bulk.tensor` and `cp.reduce.async.bulk.tensor` instructions.
+
+  * Adds support for `.spcompress` qualifier for `tcgen05.ld` and `tcgen05.ld.red` instructions.
+
+  * Adds support for `spcompress` and `spdecompress` instructions.
+
+  * Adds support for `.ue5m3x2` instruction type for `cvt` instruction.
+
+  * Adds support for `.scaled::n1::ue8m0` qualifier for `cvt` instruction.
+
+  * Adds `UE5M3` as scale type for `tcgen05.mma` and `tcgen05.mma.sp` instructions.
+
+  * Adds support for `.kind::ti16` qualifier for `tcgen05.mma`, `tcgen05.mma.sp`, `tcgen05.mma.ws`, `tcgen05.mma.ws.sp` instructions.
+
+  * Adds support for `add`, `sub`, `mul` and `fma` instructions with `.f16x2`/`.bf16x2`/`.f32x2` types.
+
+  * Adds support for `add`, `sub`, `mul` and `fma` instructions with FP8/FP6/FP4 x4 packed types.
+
+  * Adds support for `.exclusive` qualifier for `tcgen05.alloc` and `tcgen05.dealloc` instructions.
+
+  * Adds support for `.report_mechanism` qualifier for `cp.async.bulk` and `cp.async.bulk.tensor` instructions.
+
+  * Adds support for `.decompress::lut::b` qualifier for `tcgen05.mma` instruction.
+
+  * Adds support for `.collector::b::*` qualifier for `tcgen05.mma` instruction.
+
+  * Adds support for `.loc_intermediate` directive and `.nv_intermediate_source_section` construct for intermediate IR source location mapping.
+
+  * Adds support for `.valid_addr` and `.L1::32B` qualifiers for `prefetch` instruction.
+
+  * Adds support for `.noftz` qualifier with `.f32` type for `atom`, `red`, `cp.reduce.async.bulk`, and `multimem.cp.reduce.async.bulk` instructions.
+
+  * Adds support for `.proxy::readonly` qualifier for `ld` instruction.
+
+  * Adds support for `.minperctamemory` directive and `%perctamemoryoffset`, `%perctamemorysize` special registers for per-CTA global memory.
+
+  * Adds support for `.s8.s4` types for `ldmatrix` instruction for `.m8n16` shape.
+
+  * Adds support for `.sync_restrict::shared::cluster::read` qualifier for `fence.proxy.async::generic` instruction.
+
+  * Adds support for `.acquire` and `.release` qualifiers with `.alias` qualifier for `fence.proxy` instruction.
+
+  * Adds support for `fabric.try_get.async.tensor`, `fabric.try_put.async.tensor`, and `fabric.try_red.async.tensor` instructions.
+
+  * Adds support for `fabric.try_atom` instruction.
+
+  * Adds support for `createpolicy.range.fabric` instruction.
+
+  * Adds support for `.level::cache_hint` qualifier for `fabric.try_get`, `fabric.try_put`, and `fabric.try_red` instructions.
+
+
+Semantic Changes and Clarifications
+
+  * None
+
+
+##  13.2. [Changes in PTX ISA Version 9.3](#changes-in-ptx-isa-version-9-3)
+
 New Features
 
 PTX ISA version 9.3 introduces the following new features:
@@ -230,7 +358,7 @@ Semantic Changes and Clarifications
   * Clarified that `red.async` instruction supports `sys` scope and not `cluster` scope with `.release` qualifier.
 
 
-##  13.2. [Changes in PTX ISA Version 9.2](#changes-in-ptx-isa-version-9-2)
+##  13.3. [Changes in PTX ISA Version 9.2](#changes-in-ptx-isa-version-9-2)
 
 New Features
 
@@ -252,7 +380,7 @@ Semantic Changes and Clarifications
   * For `wgmma.mma_async` instruction with `.atype` and `.btype` as `.e4m3`/`.e5m2` and `.dtype` as `.f32`, current implementation does accumulation at higher than half precision but lower than single precision.
 
 
-##  13.3. [Changes in PTX ISA Version 9.1](#changes-in-ptx-isa-version-9-1)
+##  13.4. [Changes in PTX ISA Version 9.1](#changes-in-ptx-isa-version-9-1)
 
 New Features
 
@@ -274,7 +402,7 @@ Semantic Changes and Clarifications
 None.
 
 
-##  13.4. [Changes in PTX ISA Version 9.0](#changes-in-ptx-isa-version-9-0)
+##  13.5. [Changes in PTX ISA Version 9.0](#changes-in-ptx-isa-version-9-0)
 
 New Features
 
@@ -309,7 +437,7 @@ Semantic Changes and Clarifications
   * All `tcgen05` instructions(`tcgen05.alloc`, `tcgen05.dealloc`, `tcgen05.relinquish_alloc_permit`, `tcgen05.cp`, `tcgen05.shift`, `tcgen05.mma`, `tcgen05.mma.sp`, `tcgen05.mma.ws, tcgen05.mma.ws.sp`, `tcgen05.commit`) within a kernel must specify the same value for the `.cta_group` qualifier.
 
 
-##  13.5. [Changes in PTX ISA Version 8.8](#changes-in-ptx-isa-version-8-8)
+##  13.6. [Changes in PTX ISA Version 8.8](#changes-in-ptx-isa-version-8-8)
 
 New Features
 
@@ -335,9 +463,9 @@ PTX ISA version 8.8 introduces the following new features:
 
   * Extends `ld`, `ld.global.nc` and `st` instructions to support 256b load/store operations.
 
-  * [Table 64](#changes-in-ptx-isa-8-8-family-specific-features) shows the list of features that are supported on family-specific targets:
+  * [Table 73](#changes-in-ptx-isa-8-8-family-specific-features) shows the list of features that are supported on family-specific targets:
 
-Table 64 List of features promoted to family-specific architecture Feature | Supported targets  
+Table 73 List of features promoted to family-specific architecture Feature | Supported targets  
 ---|---  
 `.m16n8`, `.m16n16`, `.m8n16` shapes and `.b8` type for `ldmatrix`/`stmatrix` | `sm_100f`, `sm_101f`, `sm_120f`  
 Shapes for `tcgen05` `.16x64b` `.16x128b`, `.16x256b`, `.16x32bx2`, `.32x32b`, `.4x256b`, `.32x128b`, `.64x128b`, `.128x256b`, `.128x128b`, `.31x256b` | `sm_100f`, `sm_101f`  
@@ -368,7 +496,7 @@ Semantic Changes and Clarifications
   * Clarified the behavior of float-to-integer conversions for `NaN` input.
 
 
-##  13.6. [Changes in PTX ISA Version 8.7](#changes-in-ptx-isa-version-8-7)
+##  13.7. [Changes in PTX ISA Version 8.7](#changes-in-ptx-isa-version-8-7)
 
 New Features
 
@@ -398,7 +526,7 @@ Semantic Changes and Clarifications
   * Updated [Instruction descriptor](#tcgen05-instruction-descriptor) of `tcgen05.mma` instruction to clarify the bits that are reserved for future use.
 
 
-##  13.7. [Changes in PTX ISA Version 8.6](#changes-in-ptx-isa-version-8-6)
+##  13.8. [Changes in PTX ISA Version 8.6](#changes-in-ptx-isa-version-8-6)
 
 New Features
 
@@ -460,7 +588,7 @@ Semantic Changes and Clarifications
 None.
 
 
-##  13.8. [Changes in PTX ISA Version 8.5](#changes-in-ptx-isa-version-8-5)
+##  13.9. [Changes in PTX ISA Version 8.5](#changes-in-ptx-isa-version-8-5)
 
 New Features
 
@@ -474,7 +602,7 @@ Semantic Changes and Clarifications
   * Values `0b0000`, `0b0101`, `0b1010`, `0b1111` for sparsity metadata (operand `e`) of instruction `mma.sp` are invalid and their usage results in undefined behavior.
 
 
-##  13.9. [Changes in PTX ISA Version 8.4](#changes-in-ptx-isa-version-8-4)
+##  13.10. [Changes in PTX ISA Version 8.4](#changes-in-ptx-isa-version-8-4)
 
 New Features
 
@@ -492,7 +620,7 @@ Semantic Changes and Clarifications
 None.
 
 
-##  13.10. [Changes in PTX ISA Version 8.3](#changes-in-ptx-isa-version-8-3)
+##  13.11. [Changes in PTX ISA Version 8.3](#changes-in-ptx-isa-version-8-3)
 
 New Features
 
@@ -512,7 +640,7 @@ Semantic Changes and Clarifications
 None.
 
 
-##  13.11. [Changes in PTX ISA Version 8.2](#changes-in-ptx-isa-version-8-2)
+##  13.12. [Changes in PTX ISA Version 8.2](#changes-in-ptx-isa-version-8-2)
 
 New Features
 
@@ -522,7 +650,7 @@ PTX ISA version 8.2 introduces the following new features:
 
   * Extends `lop3` instruction to allow predicate destination.
 
-  * Extends `multimem.ld_reduce` instruction to support `.acc::f32` qualifer to allow `.f32` precision of the intermediate accumulation.
+  * Extends `multimem.ld_reduce` instruction to support `.acc::f32` qualifier to allow `.f32` precision of the intermediate accumulation.
 
   * Extends the asynchronous warpgroup-level matrix multiply-and-accumulate operation `wgmma.mma_async` to support `.sp` modifier that allows matrix multiply-accumulate operation when input matrix A is sparse.
 
@@ -532,7 +660,7 @@ Semantic Changes and Clarifications
 The `.multicast::cluster` qualifier on `cp.async.bulk` and `cp.async.bulk.tensor` instructions is optimized for target architecture `sm_90a` and may have substantially reduced performance on other targets and hence `.multicast::cluster` is advised to be used with `sm_90a`.
 
 
-##  13.12. [Changes in PTX ISA Version 8.1](#changes-in-ptx-isa-version-8-1)
+##  13.13. [Changes in PTX ISA Version 8.1](#changes-in-ptx-isa-version-8-1)
 
 New Features
 
@@ -542,7 +670,7 @@ PTX ISA version 8.1 introduces the following new features:
 
   * Adds support for `.oob` modifier on half-precision `fma` instruction.
 
-  * Adds support for `.satfinite` saturation modifer on `cvt` instruction for `.f16`, `.bf16` and `.tf32` formats.
+  * Adds support for `.satfinite` saturation modifier on `cvt` instruction for `.f16`, `.bf16` and `.tf32` formats.
 
   * Extends support for `cvt` with `.e4m3`/`.e5m2` to `sm_89`.
 
@@ -564,7 +692,7 @@ Semantic Changes and Clarifications
 None.
 
 
-##  13.13. [Changes in PTX ISA Version 8.0](#changes-in-ptx-isa-version-8-0)
+##  13.14. [Changes in PTX ISA Version 8.0](#changes-in-ptx-isa-version-8-0)
 
 New Features
 
@@ -604,7 +732,7 @@ Semantic Changes and Clarifications
 None.
 
 
-##  13.14. [Changes in PTX ISA Version 7.8](#changes-in-ptx-isa-version-7-8)
+##  13.15. [Changes in PTX ISA Version 7.8](#changes-in-ptx-isa-version-7-8)
 
 New Features
 
@@ -662,7 +790,7 @@ Semantic Changes and Clarifications
 None.
 
 
-##  13.15. [Changes in PTX ISA Version 7.7](#changes-in-ptx-isa-version-7-7)
+##  13.16. [Changes in PTX ISA Version 7.7](#changes-in-ptx-isa-version-7-7)
 
 New Features
 
@@ -676,7 +804,7 @@ Semantic Changes and Clarifications
 None.
 
 
-##  13.16. [Changes in PTX ISA Version 7.6](#changes-in-ptx-isa-version-7-6)
+##  13.17. [Changes in PTX ISA Version 7.6](#changes-in-ptx-isa-version-7-6)
 
 New Features
 
@@ -694,7 +822,7 @@ Semantic Changes and Clarifications
 None.
 
 
-##  13.17. [Changes in PTX ISA Version 7.5](#changes-in-ptx-isa-version-7-5)
+##  13.18. [Changes in PTX ISA Version 7.5](#changes-in-ptx-isa-version-7-5)
 
 New Features
 
@@ -718,7 +846,7 @@ Semantic Changes and Clarifications
 None.
 
 
-##  13.18. [Changes in PTX ISA Version 7.4](#changes-in-ptx-isa-version-7-4)
+##  13.19. [Changes in PTX ISA Version 7.4](#changes-in-ptx-isa-version-7-4)
 
 New Features
 
@@ -742,7 +870,7 @@ Semantic Changes and Clarifications
 None.
 
 
-##  13.19. [Changes in PTX ISA Version 7.3](#changes-in-ptx-isa-version-7-3)
+##  13.20. [Changes in PTX ISA Version 7.3](#changes-in-ptx-isa-version-7-3)
 
 New Features
 
@@ -758,7 +886,7 @@ Semantic Changes and Clarifications
 The unimplemented version of `alloca` from the older PTX ISA specification has been replaced with new stack manipulation instructions in PTX ISA version 7.3.
 
 
-##  13.20. [Changes in PTX ISA Version 7.2](#changes-in-ptx-isa-version-7-2)
+##  13.21. [Changes in PTX ISA Version 7.2](#changes-in-ptx-isa-version-7-2)
 
 New Features
 
@@ -776,7 +904,7 @@ Semantic Changes and Clarifications
 None.
 
 
-##  13.21. [Changes in PTX ISA Version 7.1](#changes-in-ptx-isa-version-7-1)
+##  13.22. [Changes in PTX ISA Version 7.1](#changes-in-ptx-isa-version-7-1)
 
 New Features
 
@@ -800,7 +928,7 @@ Semantic Changes and Clarifications
 None.
 
 
-##  13.22. [Changes in PTX ISA Version 7.0](#changes-in-ptx-isa-version-7-0)
+##  13.23. [Changes in PTX ISA Version 7.0](#changes-in-ptx-isa-version-7-0)
 
 New Features
 
@@ -846,7 +974,7 @@ Semantic Changes and Clarifications
 None.
 
 
-##  13.23. [Changes in PTX ISA Version 6.5](#changes-in-ptx-isa-version-6-5)
+##  13.24. [Changes in PTX ISA Version 6.5](#changes-in-ptx-isa-version-6-5)
 
 New Features
 
@@ -875,7 +1003,7 @@ Semantic Changes and Clarifications
 None.
 
 
-##  13.24. [Changes in PTX ISA Version 6.4](#changes-in-ptx-isa-version-6-4)
+##  13.25. [Changes in PTX ISA Version 6.4](#changes-in-ptx-isa-version-6-4)
 
 New Features
 
@@ -907,7 +1035,7 @@ Semantic Changes and Clarifications
   * Clarified that in `cvt` instruction, modifier `.ftz` can only be specified when either `.atype` or `.dtype` is `.f32`.
 
 
-##  13.25. [Changes in PTX ISA Version 6.3](#changes-in-ptx-isa-version-6-3)
+##  13.26. [Changes in PTX ISA Version 6.3](#changes-in-ptx-isa-version-6-3)
 
 New Features
 
@@ -917,7 +1045,7 @@ PTX ISA version 6.3 introduces the following new features:
 
   * Adds support for a new instruction `nanosleep` that suspends a thread for a specified duration.
 
-  * Adds support for `.alias` directive which allows definining alias to function symbol.
+  * Adds support for `.alias` directive which allows defining alias to function symbol.
 
   * Extends `atom` instruction to perform `.f16` addition operation and `.cas.b16` operation.
 
@@ -934,10 +1062,10 @@ Semantic Changes and Clarifications
 
   * Clarified that layout of fragment returned by `wmma` operation is architecture dependent and passing `wmma` fragments around functions compiled for different link compatible SM architectures may not work as expected.
 
-  * Clarified that atomicity for `{atom/red}.f16x2}` operations is guranteed separately for each of the two `.f16` elements but not guranteed to be atomic as single 32-bit access.
+  * Clarified that atomicity for `{atom/red}.f16x2}` operations is guaranteed separately for each of the two `.f16` elements but not guaranteed to be atomic as single 32-bit access.
 
 
-##  13.26. [Changes in PTX ISA Version 6.2](#changes-in-ptx-isa-version-6-2)
+##  13.27. [Changes in PTX ISA Version 6.2](#changes-in-ptx-isa-version-6-2)
 
 New Features
 
@@ -962,7 +1090,7 @@ Semantic Changes and Clarifications
   * In the memory consistency model, the definition of _morally strong operations_ was updated to exclude fences from the requirement of _complete overlap_ since fences do not access memory.
 
 
-##  13.27. [Changes in PTX ISA Version 6.1](#changes-in-ptx-isa-version-6-1)
+##  13.28. [Changes in PTX ISA Version 6.1](#changes-in-ptx-isa-version-6-1)
 
 New Features
 
@@ -978,7 +1106,7 @@ Semantic Changes and Clarifications
 None.
 
 
-##  13.28. [Changes in PTX ISA Version 6.0](#changes-in-ptx-isa-version-6-0)
+##  13.29. [Changes in PTX ISA Version 6.0](#changes-in-ptx-isa-version-6-0)
 
 New Features
 
@@ -1024,7 +1152,7 @@ Semantic Changes and Clarifications
   * Support for variadic functions which was unimplemented has been removed from the spec.
 
 
-##  13.29. [Changes in PTX ISA Version 5.0](#changes-in-ptx-isa-version-5-0)
+##  13.30. [Changes in PTX ISA Version 5.0](#changes-in-ptx-isa-version-5-0)
 
 New Features
 
@@ -1052,7 +1180,7 @@ Semantics of cache modifiers on `ld` and `st` instructions were clarified to ref
 Semantics of `volatile` operations on `ld` and `st` instructions were clarified to reflect how `volatile` operations are handled by optimizing compiler.
 
 
-##  13.30. [Changes in PTX ISA Version 4.3](#changes-in-ptx-isa-version-4-3)
+##  13.31. [Changes in PTX ISA Version 4.3](#changes-in-ptx-isa-version-4-3)
 
 New Features
 
@@ -1076,7 +1204,7 @@ Semantic Changes and Clarifications
 None.
 
 
-##  13.31. [Changes in PTX ISA Version 4.2](#changes-in-ptx-isa-version-4-2)
+##  13.32. [Changes in PTX ISA Version 4.2](#changes-in-ptx-isa-version-4-2)
 
 New Features
 
@@ -1084,7 +1212,7 @@ PTX ISA version 4.2 introduces the following new features:
 
   * Support for `sm_53` target architecture.
 
-  * Support for arithmetic, comparsion and texture instructions for `.f16` and `.f16x2` types.
+  * Support for arithmetic, comparison and texture instructions for `.f16` and `.f16x2` types.
 
   * Support for `memory_layout` field for surfaces and `suq` instruction support for querying this field.
 
@@ -1096,7 +1224,7 @@ Semantics for parameter passing under ABI were updated to indicate `ld.param` an
 Semantics of `{atom/red}.add.f32` were updated to indicate subnormal inputs and results are flushed to sign-preserving zero for atomic operations on global memory; whereas atomic operations on shared memory preserve subnormal inputs and results and don’t flush them to zero.
 
 
-##  13.32. [Changes in PTX ISA Version 4.1](#changes-in-ptx-isa-version-4-1)
+##  13.33. [Changes in PTX ISA Version 4.1](#changes-in-ptx-isa-version-4-1)
 
 New Features
 
@@ -1116,7 +1244,7 @@ Semantic Changes and Clarifications
 None.
 
 
-##  13.33. [Changes in PTX ISA Version 4.0](#changes-in-ptx-isa-version-4-0)
+##  13.34. [Changes in PTX ISA Version 4.0](#changes-in-ptx-isa-version-4-0)
 
 New Features
 
@@ -1140,7 +1268,7 @@ Semantic Changes and Clarifications
 The `vote` instruction semantics were updated to clearly indicate that an inactive thread in a warp contributes a 0 for its entry when participating in `vote.ballot.b32`.
 
 
-##  13.34. [Changes in PTX ISA Version 3.2](#changes-in-ptx-isa-version-3-2)
+##  13.35. [Changes in PTX ISA Version 3.2](#changes-in-ptx-isa-version-3-2)
 
 New Features
 
@@ -1158,7 +1286,7 @@ Semantic Changes and Clarifications
 The `vavrg2` and `vavrg4` instruction semantics were updated to indicate that instruction adds 1 only if Va[i] + Vb[i] is non-negative, and that the addition result is shifted by 1 (rather than being divided by 2).
 
 
-##  13.35. [Changes in PTX ISA Version 3.1](#changes-in-ptx-isa-version-3-1)
+##  13.36. [Changes in PTX ISA Version 3.1](#changes-in-ptx-isa-version-3-1)
 
 New Features
 
@@ -1190,7 +1318,7 @@ PTX 3.1 redefines the default addressing for global variables in initializers, f
 Instruction `mad.f32` requires a rounding modifier for `sm_20` and higher targets. However for PTX ISA version 3.0 and earlier, ptxas does not enforce this requirement and `mad.f32` silently defaults to `mad.rn.f32`. For PTX ISA version 3.1, ptxas generates a warning and defaults to `mad.rn.f32`, and in subsequent releases ptxas will enforce the requirement for PTX ISA version 3.2 and later.
 
 
-##  13.36. [Changes in PTX ISA Version 3.0](#changes-in-ptx-isa-version-3-0)
+##  13.37. [Changes in PTX ISA Version 3.0](#changes-in-ptx-isa-version-3-0)
 
 New Features
 
@@ -1228,7 +1356,7 @@ PTX modules no longer allow duplicate `.version` directives. This feature was un
 Unimplemented instructions `suld.p` and `sust.p.{u32,s32,f32}` have been removed.
 
 
-##  13.37. [Changes in PTX ISA Version 2.3](#changes-in-ptx-isa-version-2-3)
+##  13.38. [Changes in PTX ISA Version 2.3](#changes-in-ptx-isa-version-2-3)
 
 New Features
 
@@ -1247,7 +1375,7 @@ Bit field extract and insert instructions BFE and BFI now indicate that the `len
 Unimplemented instructions `{atom,red}.{min,max}.f32` have been removed.
 
 
-##  13.38. [Changes in PTX ISA Version 2.2](#changes-in-ptx-isa-version-2-2)
+##  13.39. [Changes in PTX ISA Version 2.2](#changes-in-ptx-isa-version-2-2)
 
 New Features
 
@@ -1264,7 +1392,7 @@ Semantic Changes and Clarifications
 None.
 
 
-##  13.39. [Changes in PTX ISA Version 2.1](#changes-in-ptx-isa-version-2-1)
+##  13.40. [Changes in PTX ISA Version 2.1](#changes-in-ptx-isa-version-2-1)
 
 New Features
 
@@ -1291,7 +1419,7 @@ Semantic Changes and Clarifications
 A warning is emitted if `.minnctapersm` is specified without also specifying `.maxntid`.
 
 
-##  13.40. [Changes in PTX ISA Version 2.0](#changes-in-ptx-isa-version-2-0)
+##  13.41. [Changes in PTX ISA Version 2.0](#changes-in-ptx-isa-version-2-0)
 
 New Features
 

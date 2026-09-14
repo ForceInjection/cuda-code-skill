@@ -8,7 +8,9 @@
 
 Use the pages below to narrow the problem down before changing NCCL settings.
 
-  * [GPU troubleshooting](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/troubleshooting/gpu_troubleshooting.html) covers GPU-to-GPU, GPU-to-NIC, ACS, topology, and multi-node NVLink issues.
+  * [Diagnostics](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/troubleshooting/diagnostics.html) covers NCCL’s built-in diagnostics that can help identify and potentialy fix problems.
+
+  * [GPU troubleshooting](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/troubleshooting/gpu_troubleshooting.html) covers GPU-to-GPU, GPU-to-NIC, IOMMU, ACS, topology, and multi-node NVLink issues.
 
   * [Networking Troubleshooting](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/troubleshooting/networking_troubleshooting.html) covers interface selection, low-level fabric checks, latency and bandwidth tests, and InfiniBand or RoCE diagnostics.
 

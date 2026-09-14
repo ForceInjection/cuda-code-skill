@@ -30,9 +30,7 @@ All NCCL operations called after this will be batched together and executed when
 
 ## group_end[](#group-end "Permalink to this heading")
 
-nccl.core.group_end(_*_ , _simulate : Literal[False] = False_) → None[](#nccl.core.group_end "Permalink to this definition")
-nccl.core.group_end(_*_ , _simulate : Literal[True]_) → [GroupSimInfo](#nccl.core.GroupSimInfo "nccl.core.GroupSimInfo")
-nccl.core.group_end(_*_ , _simulate : bool_) → [GroupSimInfo](#nccl.core.GroupSimInfo "nccl.core.GroupSimInfo") | None
+nccl.core.group_end(_*_ , _simulate : bool = False_) → [GroupSimInfo](#nccl.core.GroupSimInfo "nccl.core.group.GroupSimInfo") | None[](#nccl.core.group_end "Permalink to this definition")
     
 
 Ends a group of NCCL operations.
@@ -61,6 +59,3 @@ Result of an NCCL group simulation.
 Returned by [`group_end()`](#nccl.core.group_end "nccl.core.group_end") when called with `simulate=True`.
 
 estimated_time _: float_[](#nccl.core.GroupSimInfo.estimated_time "Permalink to this definition")
-    
-
-Estimated execution time for the simulated group operations, in seconds.

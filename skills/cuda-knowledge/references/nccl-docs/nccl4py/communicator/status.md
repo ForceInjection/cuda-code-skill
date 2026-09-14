@@ -78,7 +78,7 @@ Raises:
 
 ## NcclCommMemStat[](#ncclcommmemstat "Permalink to this heading")
 
-_class _nccl.core.NcclCommMemStat(_value_ , _names= <not given>_, _*values_ , _module=None_ , _qualname=None_ , _type=None_ , _start=1_ , _boundary=None_)[](#nccl.core.NcclCommMemStat "Permalink to this definition")
+_class _nccl.core.NcclCommMemStat(_* values_)[](#nccl.core.NcclCommMemStat "Permalink to this definition")
     
 
 Bases: `IntEnum`
@@ -90,22 +90,14 @@ Used as the `stat` argument of [`Communicator.get_mem_stat()`](#nccl.core.Commun
 GPU_MEM_SUSPEND _ = 0_[](#nccl.core.NcclCommMemStat.GPU_MEM_SUSPEND "Permalink to this definition")
     
 
-Communicator-allocated GPU memory that can be released by [`Communicator.suspend()`](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/nccl4py/communicator/lifecycle.html#nccl.core.Communicator.suspend "nccl.core.Communicator.suspend") (bytes).
-
 GPU_MEM_SUSPENDED _ = 1_[](#nccl.core.NcclCommMemStat.GPU_MEM_SUSPENDED "Permalink to this definition")
     
-
-Whether communicator-allocated GPU memory is currently suspended (`0` = active, `1` = suspended).
 
 GPU_MEM_PERSIST _ = 2_[](#nccl.core.NcclCommMemStat.GPU_MEM_PERSIST "Permalink to this definition")
     
 
-Communicator-allocated GPU memory that cannot be suspended (bytes).
-
 GPU_MEM_TOTAL _ = 3_[](#nccl.core.NcclCommMemStat.GPU_MEM_TOTAL "Permalink to this definition")
     
-
-Total communicator-allocated GPU memory tracked by NCCL (bytes).
 
 ## get_error_string[](#get-error-string "Permalink to this heading")
 

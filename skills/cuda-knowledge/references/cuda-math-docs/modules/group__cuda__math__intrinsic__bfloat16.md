@@ -7,7 +7,7 @@
 
 This section describes nv_bfloat16 precision intrinsic functions.
 
-To use these functions, include the header file `cuda_bf16.h` in your program. All of the functions defined here are available in device code. Some of the functions are also available to host compilers, please refer to respective functions’ documentation for details.
+To use these functions, include the header file `cuda_bf16.h` in your program. All of the functions defined here are available in SIMT device code. Some of the functions are also available to host compilers, please refer to respective functions’ documentation for details. The functions which are annotated with `__tile__` are available in tile code. For information about tile programming with CUDA Tile C++, please see the CUDA Programming Guide.
 
 NOTE: Aggressive floating-point optimizations performed by host or device compilers may affect numeric behavior of the functions implemented in this header. Specific examples are:
 

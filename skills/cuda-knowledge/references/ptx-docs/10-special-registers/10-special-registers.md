@@ -63,6 +63,10 @@ The special registers are:
 
   * `%current_graph_exec`
 
+  * `%perctamemoryoffset`
+
+  * `%perctamemorysize`
+
 
 ##  10.1. [Special Registers: `%tid`](#special-registers-tid)
 
@@ -718,7 +722,7 @@ Syntax (predefined)
 
 Description
 
-A predefined, read-only special register initialized with the nunber of CTAs within a cluster across all dimensions.
+A predefined, read-only special register initialized with the number of CTAs within a cluster across all dimensions.
 
 PTX ISA Notes
 
@@ -1324,4 +1328,74 @@ Examples
     
     
     mov.u64  r1, %current_graph_exec;
+    
+
+
+##  10.34. [Special Registers: `%perctamemoryoffset`](#special-registers-perctamemoryoffset)
+
+`%perctamemoryoffset`
+
+Per-CTA global memory base offset for the current CTA.
+
+Syntax (predefined)
+    
+    
+    .sreg .u64 %perctamemoryoffset;
+    
+
+Description
+
+A predefined, read-only 64-bit special register. Returns the 64-bit address of the current CTA’s memory slice from the per-CTA global memory region.
+
+Usage of this special register is valid only inside entry functions that also specify directive `.minperctamemory`.
+
+PTX ISA Notes
+
+Introduced in PTX ISA version 9.4.
+
+Target ISA Notes
+
+Requires `sm_80` or higher.
+
+Examples
+    
+    
+    mov.u64  %rd0, %perctamemoryoffset;
+    
+
+
+##  10.35. [Special Registers: `%perctamemorysize`](#special-registers-perctamemorysize)
+
+`%perctamemorysize`
+
+Size of the per-CTA global memory slice in bytes.
+
+Syntax (predefined)
+    
+    
+    .sreg .u32 %perctamemorysize;
+    
+
+Description
+
+A predefined, read-only 32-bit special register initialized with the size (in bytes) of the per-CTA global memory region. This is the pitch between consecutive CTA regions in the per-CTA global memory.
+
+The value is guaranteed to be a multiple of 1024 bytes.
+
+Usage of this special register is valid only inside entry functions that also specify directive `.minperctamemory`.
+
+The value of this special register is 0 on Driver that doesn’t support allocation of per CTA global memory. On Drivers supporting such allocation, value is guaranteed to be greater or equal than the size specified by `.minperctamemory` directive.
+
+PTX ISA Notes
+
+Introduced in PTX ISA version 9.4.
+
+Target ISA Notes
+
+Requires `sm_80` or higher.
+
+Examples
+    
+    
+    mov.u32  %r0, %perctamemorysize;
     

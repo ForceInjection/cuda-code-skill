@@ -96,7 +96,7 @@ int barrierCount[](#c.ncclDevCommRequirements.barrierCount "Permalink to this
 
     
 
-Specifies the number of network/rail hybrid barriers to allocate (see `ncclBarrierSession`; available since NCCL 2.28.7).
+Specifies the number of network/rail hybrid barriers to allocate (see [`ncclBarrierSession`](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/api/device_gin.html#_CPPv4I0E18ncclBarrierSession "ncclBarrierSession"); available since NCCL 2.28.7).
 
 int ginSignalCount[](#c.ncclDevCommRequirements.ginSignalCount "Permalink to this definition")  
 
@@ -114,15 +114,19 @@ bool ginForceEnable[](#c.ncclDevCommRequirements.ginForceEnable "Permalink to
 
     
 
-**Deprecated.** Forces GIN (GPU-Initiated Networking) support to be enabled by automatically setting `ginConnectionType` to `NCCL_GIN_CONNECTION_FULL`. This field is deprecated in favor of explicitly setting [`ginConnectionType`](#c.ncclDevCommRequirements.ginConnectionType "ginConnectionType") to the desired value. When set to `true`, it overrides the `ginConnectionType` field. New code should use [`ginConnectionType`](#c.ncclDevCommRequirements.ginConnectionType "ginConnectionType") directly instead of this field. Available since NCCL 2.28.7, deprecated since NCCL 2.29.7.
+**Deprecated.** Forces GIN (GPU-Initiated Networking) support to be enabled by automatically setting `ginConnectionType` to [`NCCL_GIN_CONNECTION_FULL`](#c.ncclGinConnectionType_t.NCCL_GIN_CONNECTION_FULL "ncclGinConnectionType_t.NCCL_GIN_CONNECTION_FULL"). This field is deprecated in favor of explicitly setting [`ginConnectionType`](#c.ncclDevCommRequirements.ginConnectionType "ginConnectionType") to the desired value. When set to `true`, it overrides the `ginConnectionType` field. New code should use [`ginConnectionType`](#c.ncclDevCommRequirements.ginConnectionType "ginConnectionType") directly instead of this field. Available since NCCL 2.28.7, deprecated since NCCL 2.29.7.
 
 [ncclGinConnectionType_t](#c.ncclGinConnectionType_t "ncclGinConnectionType_t") ginConnectionType[](#c.ncclDevCommRequirements.ginConnectionType "Permalink to this definition")  
 
     
 
-Specifies the type of GIN (GPU-Initiated Networking) connection to establish for the device communicator. This field controls whether GIN is enabled and how it is configured. When set to `NCCL_GIN_CONNECTION_FULL`, GIN is initialized and all ranks connect to all other ranks in the communicator. When set to `NCCL_GIN_CONNECTION_RAIL`, GIN is initialized and each rank connects to other ranks in the same rail team. If GIN resources are requested via `ginSignalCount`, `ginCounterCount`, `barrierCount`, or `railGinBarrierCount` while this field is set to `NCCL_GIN_CONNECTION_NONE`, device communicator creation will fail with `ncclInvalidArgument`. Available since NCCL 2.29.7.
+Specifies the type of GIN connection to establish (see [`ncclGinConnectionType_t`](#c.ncclGinConnectionType_t "ncclGinConnectionType_t")). If GIN resources are requested (e.g., `ginSignalCount`, `ginCounterCount`, `barrierCount`, or `railGinBarrierCount`) while this field is [`NCCL_GIN_CONNECTION_NONE`](#c.ncclGinConnectionType_t.NCCL_GIN_CONNECTION_NONE "ncclGinConnectionType_t.NCCL_GIN_CONNECTION_NONE"), device communicator creation fails with `ncclInvalidArgument`. Available since NCCL 2.29.7.
 
-See [`ncclGinConnectionType_t`](#c.ncclGinConnectionType_t "ncclGinConnectionType_t") for possible values.
+int ginCustomStride[](#c.ncclDevCommRequirements.ginCustomStride "Permalink to this definition")  
+
+    
+
+Specifies the rank stride when [`ginConnectionType`](#c.ncclDevCommRequirements.ginConnectionType "ginConnectionType") is [`NCCL_GIN_CONNECTION_CUSTOM_STRIDE`](#c.ncclGinConnectionType_t.NCCL_GIN_CONNECTION_CUSTOM_STRIDE "ncclGinConnectionType_t.NCCL_GIN_CONNECTION_CUSTOM_STRIDE"). Available since NCCL 2.31.
 
 ncclDevResourceRequirements_t *resourceRequirementsList[](#c.ncclDevCommRequirements.resourceRequirementsList "Permalink to this definition")  
 
@@ -159,6 +163,18 @@ bool ginVaSignalsRequired[](#c.ncclDevCommRequirements.ginVaSignalsRequired "
     
 
 Specifies whether GIN VA signals are required. Set to false if kernels using this communicator do not use GIN VA signals (such as [`ncclGin_WeakVASignalInc`](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/api/device_gin.html#_CPPv423ncclGin_WeakVASignalInc "ncclGin_WeakVASignalInc") and [`ncclGin_StrongVASignalAdd`](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/api/device_gin.html#_CPPv425ncclGin_StrongVASignalAdd "ncclGin_StrongVASignalAdd")). Default is true. Available since NCCL 2.30.5.
+
+int cftCaps[](#c.ncclDevCommRequirements.cftCaps "Permalink to this definition")  
+
+    
+
+Bitmask of CFT capabilities requested for the device communicator (see [Device API - CFT](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/api/device_cft.html#device-api-cft)). Set [`NCCL_CFT`](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/api/device_cft.html#c.NCCL_CFT "NCCL_CFT") for unicast CFT logical endpoint support, [`NCCL_CFT_MULTIMEM`](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/api/device_cft.html#c.NCCL_CFT_MULTIMEM "NCCL_CFT_MULTIMEM") for multicast CFT support, [`NCCL_CFT_NONE`](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/api/device_cft.html#c.NCCL_CFT_NONE "NCCL_CFT_NONE") for no CFT support (default). Available since NCCL 2.31.
+
+int cftBarrierCount[](#c.ncclDevCommRequirements.cftBarrierCount "Permalink to this definition")  
+
+    
+
+Specifies the number of CFT barriers to allocate (see [`ncclCftBarrierSession`](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/api/device_cft.html#_CPPv4I0E21ncclCftBarrierSession "ncclCftBarrierSession")). Available since NCCL 2.31.
 
 ### ncclCommQueryProperties[](#ncclcommqueryproperties "Permalink to this heading")
 
@@ -218,7 +234,7 @@ Whether ranks in the same [LSA](https://docs.nvidia.com/deeplearning/nccl/user-g
 
     
 
-The GIN type supported by the communicator. If equal to `NCCL_GIN_TYPE_NONE`, a [`ncclDevComm`](#c.ncclDevComm "ncclDevComm") cannot be created with GIN connection type `NCCL_GIN_CONNECTION_FULL`.
+The GIN type supported by the communicator. If equal to [`NCCL_GIN_TYPE_NONE`](#c.ncclGinType_t.NCCL_GIN_TYPE_NONE "ncclGinType_t.NCCL_GIN_TYPE_NONE"), a [`ncclDevComm`](#c.ncclDevComm "ncclDevComm") cannot be created with GIN connection type [`NCCL_GIN_CONNECTION_FULL`](#c.ncclGinConnectionType_t.NCCL_GIN_CONNECTION_FULL "ncclGinConnectionType_t.NCCL_GIN_CONNECTION_FULL").
 
 int nLsaTeams[](#c.ncclCommProperties_t.nLsaTeams "Permalink to this definition")  
 
@@ -230,65 +246,89 @@ The number of [LSA](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/us
 
     
 
-The railed GIN type supported by the communicator. If equal to `NCCL_GIN_TYPE_NONE`, a [`ncclDevComm`](#c.ncclDevComm "ncclDevComm") cannot be created with GIN connection type `NCCL_GIN_CONNECTION_RAIL`. Available since NCCL 2.29.7.
+The railed GIN type supported by the communicator. If equal to [`NCCL_GIN_TYPE_NONE`](#c.ncclGinType_t.NCCL_GIN_TYPE_NONE "ncclGinType_t.NCCL_GIN_TYPE_NONE"), a [`ncclDevComm`](#c.ncclDevComm "ncclDevComm") cannot be created with GIN connection type [`NCCL_GIN_CONNECTION_RAIL`](#c.ncclGinConnectionType_t.NCCL_GIN_CONNECTION_RAIL "ncclGinConnectionType_t.NCCL_GIN_CONNECTION_RAIL"). Available since NCCL 2.29.7.
+
+uint64_t commHash[](#c.ncclCommProperties_t.commHash "Permalink to this definition")  
+
+    
+
+Communicator hash identifier shared across all ranks in the communicator. Available since NCCL 2.31.
+
+int ginMinStride[](#c.ncclCommProperties_t.ginMinStride "Permalink to this definition")  
+
+    
+
+The minimum value allowed for `ginCustomStride`. This value is based on the network connectivity. For example, when [NCCL_CROSS_NIC](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/env.html#env-nccl-cross-nic) is `0`, `ginMinStride` is increased so that strides spanning rail boundaries are not possible. `ginMinStride` is `INT_MAX` if GIN connectivity does not follow a uniform stride pattern, in which case [`NCCL_GIN_CONNECTION_CUSTOM_STRIDE`](#c.ncclGinConnectionType_t.NCCL_GIN_CONNECTION_CUSTOM_STRIDE "ncclGinConnectionType_t.NCCL_GIN_CONNECTION_CUSTOM_STRIDE") cannot be used. Available since NCCL 2.31.
 
 ### ncclGinType_t[](#ncclgintype-t "Permalink to this heading")
 
-type ncclGinType_t[](#c.ncclGinType_t "Permalink to this definition")  
+enum ncclGinType_t[](#c.ncclGinType_t "Permalink to this definition")  
 
     
 
 GIN type. Communication between different GIN types is not supported. Possible values include:
 
-NCCL_GIN_TYPE_NONE[](#c.ncclGinType_t.NCCL_GIN_TYPE_NONE "Permalink to this definition")  
+enumerator NCCL_GIN_TYPE_NONE[](#c.ncclGinType_t.NCCL_GIN_TYPE_NONE "Permalink to this definition")  
 
     
 
 GIN is not supported.
 
-NCCL_GIN_TYPE_PROXY[](#c.ncclGinType_t.NCCL_GIN_TYPE_PROXY "Permalink to this definition")  
+enumerator NCCL_GIN_TYPE_PROXY[](#c.ncclGinType_t.NCCL_GIN_TYPE_PROXY "Permalink to this definition")  
 
     
 
 Host Proxy GIN type.
 
-NCCL_GIN_TYPE_GDAKI[](#c.ncclGinType_t.NCCL_GIN_TYPE_GDAKI "Permalink to this definition")  
+enumerator NCCL_GIN_TYPE_GDAKI[](#c.ncclGinType_t.NCCL_GIN_TYPE_GDAKI "Permalink to this definition")  
 
     
 
 GPUDirect Async Kernel-Initiated (GDAKI) GIN type.
 
-NCCL_GIN_TYPE_GPI[](#c.ncclGinType_t.NCCL_GIN_TYPE_GPI "Permalink to this definition")  
+enumerator NCCL_GIN_TYPE_GPI[](#c.ncclGinType_t.NCCL_GIN_TYPE_GPI "Permalink to this definition")  
 
     
 
 GPU-Push Interface (GPI) GIN type. Requires SpectrumX - see SpectrumX documentation for details. Added as an experimental feature in NCCL 2.30.6.
 
+enumerator NCCL_GIN_TYPE_EFA_GDA[](#c.ncclGinType_t.NCCL_GIN_TYPE_EFA_GDA "Permalink to this definition")  
+
+    
+
+AWS EFA GPUDirect Async (GDA) GIN type. Requires the AWS OFI plugin for NCCL - see AWS EFA [documentation](https://github.com/aws/aws-ofi-nccl) for details. Available since NCCL 2.31.
+
 ### ncclGinConnectionType_t[](#ncclginconnectiontype-t "Permalink to this heading")
 
-type ncclGinConnectionType_t[](#c.ncclGinConnectionType_t "Permalink to this definition")  
+enum ncclGinConnectionType_t[](#c.ncclGinConnectionType_t "Permalink to this definition")  
 
     
 
 Specifies the type of GIN connection for device communicators. This enum controls whether GIN (GPU-Initiated Networking) resources should be allocated and what connection type to use. Used in [`ncclDevCommRequirements`](#c.ncclDevCommRequirements "ncclDevCommRequirements") when creating device communicators. Available since NCCL 2.29.7.
 
-NCCL_GIN_CONNECTION_NONE[](#c.ncclGinConnectionType_t.NCCL_GIN_CONNECTION_NONE "Permalink to this definition")  
+enumerator NCCL_GIN_CONNECTION_NONE[](#c.ncclGinConnectionType_t.NCCL_GIN_CONNECTION_NONE "Permalink to this definition")  
 
     
 
 No GIN connectivity.
 
-NCCL_GIN_CONNECTION_FULL[](#c.ncclGinConnectionType_t.NCCL_GIN_CONNECTION_FULL "Permalink to this definition")  
+enumerator NCCL_GIN_CONNECTION_FULL[](#c.ncclGinConnectionType_t.NCCL_GIN_CONNECTION_FULL "Permalink to this definition")  
 
     
 
 Full GIN connectivity. Each rank is connected to all other ranks.
 
-NCCL_GIN_CONNECTION_RAIL[](#c.ncclGinConnectionType_t.NCCL_GIN_CONNECTION_RAIL "Permalink to this definition")  
+enumerator NCCL_GIN_CONNECTION_RAIL[](#c.ncclGinConnectionType_t.NCCL_GIN_CONNECTION_RAIL "Permalink to this definition")  
 
     
 
 Railed GIN connectivity. Each rank is connected to other ranks in the same rail team.
+
+enumerator NCCL_GIN_CONNECTION_CUSTOM_STRIDE[](#c.ncclGinConnectionType_t.NCCL_GIN_CONNECTION_CUSTOM_STRIDE "Permalink to this definition")  
+
+    
+
+Strided GIN connectivity. Each rank is connected to other ranks separated by a fixed stride. Available since NCCL 2.31.
 
 ## Host-Accessible Device Pointer Functions[](#host-accessible-device-pointer-functions "Permalink to this heading")
 

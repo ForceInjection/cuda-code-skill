@@ -68,11 +68,11 @@ The access size of a memory instruction is the total number of bytes accessed in
 
 The address must be naturally aligned to a multiple of the access size. If an address is not properly aligned, the resulting behavior is undefined. For example, among other things, the access may proceed by silently masking off low-order address bits to achieve proper rounding, or the instruction may fault.
 
-The address size may be either 32-bit or 64-bit. 128-bit adresses are not supported. Addresses are zero-extended to the specified width as needed, and truncated if the register width exceeds the state space address width for the target architecture.
+The address size may be either 32-bit or 64-bit. 128-bit addresses are not supported. Addresses are zero-extended to the specified width as needed, and truncated if the register width exceeds the state space address width for the target architecture.
 
 Address arithmetic is performed using integer arithmetic and logical instructions. Examples include pointer arithmetic and pointer comparisons. All addresses and address computations are byte-based; there is no support for C-style pointer arithmetic.
 
-The `mov` instruction can be used to move the address of a variable into a pointer. The address is an offset in the state space in which the variable is declared. Load and store operations move data between registers and locations in addressable state spaces. The syntax is similar to that used in many assembly languages, where scalar variables are simply named and addresses are de-referenced by enclosing the address expression in square brackets. Address expressions include variable names, address registers, address register plus byte offset, and immediate address expressions which evaluate at compile-time to a constant address.
+The `mov` instruction can be used to move the address of a variable into a pointer. The address is an offset in the state space in which the variable is declared. The state space specified by memory instructions must match the state space of the address operand, otherwise the behavior is undefined. Load and store operations move data between registers and locations in addressable state spaces. The syntax is similar to that used in many assembly languages, where scalar variables are simply named and addresses are de-referenced by enclosing the address expression in square brackets. Address expressions include variable names, address registers, address register plus byte offset, and immediate address expressions which evaluate at compile-time to a constant address.
 
 Here are a few examples:
     
@@ -173,17 +173,18 @@ Table 15 Convert Instruction Precision and Format Table 1 | **Destination Format
 **tf32** | – | – | – | – | – | – | – | – | – | – | – | – | –  
 Table 16 Convert Instruction Precision and Format Table 2 | **Destination Format**  
 ---|---  
-**f16** | **f32** | **bf16** | **e4m3** | **e5m2** | **e2m3** | **e3m2** | **e2m1** | **ue8m0** | **s2f6**  
-**Source Format** | **f16** | – | f2f | f2f | f2f | f2f | f2f | f2f | f2f | – | –  
-**f32** | f2f | – | f2f | f2f | f2f | f2f | f2f | f2f | f2f | f2f  
-**bf16** | f2f | f2f | – | f2f | f2f | f2f | f2f | f2f | f2f | f2f  
-**e4m3** | f2f | – | f2f | – | – | – | – | – | – | –  
-**e5m2** | f2f | – | f2f | – | – | – | – | – | – | –  
-**e2m3** | f2f | – | f2f | – | – | – | – | – | – | –  
-**e3m2** | f2f | – | f2f | – | – | – | – | – | – | –  
-**e2m1** | f2f | – | f2f | – | – | – | – | – | – | –  
-**ue8m0** | – | – | f2f | – | – | – | – | – | – | –  
-**s2f6** | – | – | f2f | – | – | – | – | – | – | –  
+**f16** | **f32** | **bf16** | **e4m3** | **e5m2** | **e2m3** | **e3m2** | **e2m1** | **ue8m0** | **ue5m3** | **s2f6**  
+**Source Format** | **f16** | – | f2f | f2f | f2f | f2f | f2f | f2f | f2f | – | f2f | –  
+**f32** | f2f | – | f2f | f2f | f2f | f2f | f2f | f2f | f2f | f2f | f2f  
+**bf16** | f2f | f2f | – | f2f | f2f | f2f | f2f | f2f | f2f | f2f | f2f  
+**e4m3** | f2f | – | f2f | – | – | – | – | – | – | – | –  
+**e5m2** | f2f | – | f2f | – | – | – | – | – | – | – | –  
+**e2m3** | f2f | – | f2f | – | – | – | – | – | – | – | –  
+**e3m2** | f2f | – | f2f | – | – | – | – | – | – | – | –  
+**e2m1** | f2f | – | f2f | – | – | – | – | – | – | – | –  
+**ue8m0** | – | – | f2f | – | – | – | – | – | – | – | –  
+**ue5m3** | – | – | f2f | – | – | – | – | – | – | – | –  
+**s2f6** | – | – | f2f | – | – | – | – | – | – | – | –  
   
 **Notes**
 

@@ -17,7 +17,7 @@
 
 ## Local Documentation
 
-**Complete CUDA Runtime API 13.1 documentation is available locally at `cuda-runtime-docs/`**
+**Complete CUDA Runtime API 13.4 documentation is available locally at `cuda-runtime-docs/`**
 
 The documentation has been converted to markdown with:
 

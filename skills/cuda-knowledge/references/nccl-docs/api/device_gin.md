@@ -32,7 +32,7 @@ void put(ncclTeam team, int peer, ncclWindow_t dstWnd, size_t dstOffset, ncclWin
 
 Schedules a device-initiated, one-sided data transfer operation from a local buffer to a remote buffer on a peer.
 
-_peer_ is a rank within _team_ (see [Teams](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/usage/deviceapi.html#devapi-teams)); it may refer to the local rank (a loopback). The destination and source buffers are each specified using the window (_dstWnd_ , _srcWnd_) and a byte-based offset (_dstOffset_ , _srcOffset_). _bytes_ specifies the data transfer count in bytes. If GIN is initialized with connection type `NCCL_GIN_CONNECTION_RAIL`, _peer_ must be within the same rail team as the local rank.
+_peer_ is a rank within _team_ (see [Teams](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/usage/deviceapi.html#devapi-teams)); it may refer to the local rank (a loopback). The destination and source buffers are each specified using the window (_dstWnd_ , _srcWnd_) and a byte-based offset (_dstOffset_ , _srcOffset_). _bytes_ specifies the data transfer count in bytes. If GIN is initialized with connection type [`NCCL_GIN_CONNECTION_RAIL`](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/api/device_setup.html#c.ncclGinConnectionType_t.NCCL_GIN_CONNECTION_RAIL "ncclGinConnectionType_t.NCCL_GIN_CONNECTION_RAIL"), _peer_ must be within the same rail team as the local rank.
 
 Arguments beyond the first seven are optional. _remoteAction_ and _localAction_ specify actions to undertake on the destination peer and on the local rank when the payload has been settled and the input has been consumed (respectively). They default to `ncclGin_None` (no action); other options include `ncclGin_Signal{Inc|Add}` (for _remoteAction_) and `ncclGin_CounterInc` (for _localAction_); see [Signals and Counters](#devapi-signals) below for more details. _coop_ indicates the set of threads participating in this operation (see [Thread Groups](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/usage/deviceapi.html#devapi-coops)); it defaults to `ncclCoopThread` (a single device thread), which is the recommended model. _bufType_ specifies the physical memory composition of the source and destination buffers (see [Segment Types](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/usage/deviceapi.html#devapi-segment-types)); it defaults to `ncclGin_SegmentDevice`.
 
@@ -46,7 +46,7 @@ void get(ncclTeam team, int peer, ncclWindow_t remoteWnd, size_t remoteOffset, n
 
 Schedules a device-initiated, one-sided data transfer operation from a remote buffer to a local buffer (available since NCCL 2.30.3).
 
-_peer_ is a rank within _team_ (see [Teams](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/usage/deviceapi.html#devapi-teams)); it may refer to the local rank (a loopback). The remote and local buffers are each specified using the window (_remoteWnd_ , _localWnd_) and a byte-based offset (_remoteOffset_ , _localOffset_). _bytes_ specifies the data transfer count in bytes. If GIN is initialized with connection type `NCCL_GIN_CONNECTION_RAIL`, _peer_ must be within the same rail team as the local rank. _bufType_ specifies the physical memory composition of the source and destination buffers (see [Segment Types](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/usage/deviceapi.html#devapi-segment-types)); it defaults to `ncclGin_SegmentDevice`.
+_peer_ is a rank within _team_ (see [Teams](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/usage/deviceapi.html#devapi-teams)); it may refer to the local rank (a loopback). The remote and local buffers are each specified using the window (_remoteWnd_ , _localWnd_) and a byte-based offset (_remoteOffset_ , _localOffset_). _bytes_ specifies the data transfer count in bytes. If GIN is initialized with connection type [`NCCL_GIN_CONNECTION_RAIL`](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/api/device_setup.html#c.ncclGinConnectionType_t.NCCL_GIN_CONNECTION_RAIL "ncclGinConnectionType_t.NCCL_GIN_CONNECTION_RAIL"), _peer_ must be within the same rail team as the local rank. _bufType_ specifies the physical memory composition of the source and destination buffers (see [Segment Types](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/usage/deviceapi.html#devapi-segment-types)); it defaults to `ncclGin_SegmentDevice`.
 
 void flush(Coop coop, cuda::memory_order ord = cuda::memory_order_acquire)[](#_CPPv4N7ncclGin5flushE4CoopN4cuda12memory_orderE "Permalink to this definition")  
 
@@ -335,3 +335,54 @@ Synchronizes all threads of all team members that participate in the barrier ses
 
 
 The fence values are bit flags and compose via bitwise OR. To request both `Put` and `Get` semantics, pass `ncclGinFenceLevel::Put | ncclGinFenceLevel::Get`. `ncclGinFenceLevel::Relaxed` is preserved as a deprecated alias for `None` for source-level backward compatibility; new code should use `None`.
+
+### ncclBarrierSession[](#ncclbarriersession "Permalink to this heading")
+
+template<typename Coop>  
+class ncclBarrierSession[](#_CPPv4I0E18ncclBarrierSession "Permalink to this definition")  
+
+    
+
+A class representing a hybrid barrier session. It combines a memory barrier over the [LSA](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/usage/bufferreg.html#device-api-lsa) team ([`ncclLsaBarrierSession`](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/api/device_memory.html#_CPPv4I0E21ncclLsaBarrierSession "ncclLsaBarrierSession")) with a network barrier ([`ncclGinBarrierSession`](#_CPPv4I0E21ncclGinBarrierSession "ncclGinBarrierSession")).
+
+ncclBarrierSession([Coop](#_CPPv4I0E18ncclBarrierSession "ncclBarrierSession::Coop") coop, ncclTeamTagWorld tag, [ncclGin](#_CPPv47ncclGin "ncclGin") gin, uint32_t index, bool multimem = false)[](#_CPPv4N18ncclBarrierSession18ncclBarrierSessionE4Coop16ncclTeamTagWorld7ncclGin8uint32_tb "Permalink to this definition")  
+
+    
+
+Initializes a new hybrid barrier session covering the world team (see [Teams](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/usage/deviceapi.html#devapi-teams)). _coop_ represents a cooperative group (see [Thread Groups](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/usage/deviceapi.html#devapi-coops)). _gin_ is a previously initialized [`ncclGin`](#_CPPv47ncclGin "ncclGin") object, used for the network part of the barrier. _index_ identifies the underlying barrier to use (it should be unique for each _coop_ ; typically set to `blockIdx.x` to ensure uniqueness between CTAs). _multimem_ requests memory multicast for the LSA part of the barrier.
+
+ncclBarrierSession([Coop](#_CPPv4I0E18ncclBarrierSession "ncclBarrierSession::Coop") coop, ncclTeamTagRail tag, [ncclGin](#_CPPv47ncclGin "ncclGin") gin, uint32_t index)[](#_CPPv4N18ncclBarrierSession18ncclBarrierSessionE4Coop15ncclTeamTagRail7ncclGin8uint32_t "Permalink to this definition")  
+
+    
+
+Initializes a new hybrid barrier session covering the rail team, i.e., all peers on the same rail as the local rank (see [Teams](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/usage/deviceapi.html#devapi-teams)).
+
+ncclBarrierSession([Coop](#_CPPv4I0E18ncclBarrierSession "ncclBarrierSession::Coop") coop, ncclTeamTagLsa tag, ncclDevComm const &comm, uint32_t index, bool multimem = false)[](#_CPPv4N18ncclBarrierSession18ncclBarrierSessionE4Coop14ncclTeamTagLsaRK11ncclDevComm8uint32_tb "Permalink to this definition")  
+
+    
+
+Initializes a new hybrid barrier session covering the LSA team. Since no network traffic is involved, this variant takes the device communicator _comm_ (created using [`ncclDevCommCreate()`](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/api/device_setup.html#c.ncclDevCommCreate "ncclDevCommCreate")) instead of an [`ncclGin`](#_CPPv47ncclGin "ncclGin") object, and only the LSA barrier takes part in the session.
+
+ncclBarrierSession([Coop](#_CPPv4I0E18ncclBarrierSession "ncclBarrierSession::Coop") coop, ncclTeam innerTeam, ncclTeam outerTeam, [ncclGin](#_CPPv47ncclGin "ncclGin") gin, ncclLsaBarrierHandle innerBarHandle, ncclGinBarrierHandle outerBarHandle, uint32_t index, bool multimem = false, ncclMultimemHandle innerMmHandle = {})[](#_CPPv4N18ncclBarrierSession18ncclBarrierSessionE4Coop8ncclTeam8ncclTeam7ncclGin20ncclLsaBarrierHandle20ncclGinBarrierHandle8uint32_tb18ncclMultimemHandle "Permalink to this definition")  
+
+    
+
+Initializes a new hybrid barrier session. This is the general-purpose variant, to be used when the teams and the barrier locations are not the ones baked into the constructors above. _innerTeam_ and _innerBarHandle_ describe the memory barrier, while _outerTeam_ and _outerBarHandle_ describe the network barrier. _innerMmHandle_ provides the multicast handle backing the _multimem_ implementation of the memory barrier.
+
+void sync([Coop](#_CPPv4I0E18ncclBarrierSession "ncclBarrierSession::Coop") coop, cuda::memory_order order, ncclGinFenceLevel fence = ncclGinFenceLevel::Put | ncclGinFenceLevel::Get)[](#_CPPv4N18ncclBarrierSession4syncE4CoopN4cuda12memory_orderE17ncclGinFenceLevel "Permalink to this definition")  
+
+    
+
+Synchronizes all threads of all team members that participate in the barrier session. _fence_ selects which prior network operations must be complete after the barrier returns; it has the same meaning and the same default as in [`ncclGinBarrierSession::sync()`](#_CPPv4N21ncclGinBarrierSession4syncE4CoopN4cuda12memory_orderE17ncclGinFenceLevel "ncclGinBarrierSession::sync").
+
+The selected barrier implementation is decided at run-time from the session’s team, the GIN connectivity of the device communicator (see `ginConnectionType`), and _fence_.
+
+[ncclLsaBarrierSession](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/api/device_memory.html#_CPPv4I0E21ncclLsaBarrierSession "ncclLsaBarrierSession")<[Coop](#_CPPv4I0E18ncclBarrierSession "ncclBarrierSession::Coop")> &lsaBarrier()[](#_CPPv4N18ncclBarrierSession10lsaBarrierEv "Permalink to this definition")  
+
+    
+
+[ncclGinBarrierSession](#_CPPv4I0E21ncclGinBarrierSession "ncclGinBarrierSession")<[Coop](#_CPPv4I0E18ncclBarrierSession "ncclBarrierSession::Coop")> &ginBarrier()[](#_CPPv4N18ncclBarrierSession10ginBarrierEv "Permalink to this definition")  
+
+    
+
+Returns the reference to the memory barrier or the rail network barrier underlying this hybrid session, so that it can be driven individually.

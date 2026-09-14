@@ -22,3 +22,6 @@ __pycache__/
 *.global.cu
 *.nvcc_clean.cu
 *.ptx
+
+# Scraper raw download caches (re-downloadable via --force)
+skills/cuda-knowledge/references/*-raw/
