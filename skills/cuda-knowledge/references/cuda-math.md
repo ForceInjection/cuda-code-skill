@@ -4,7 +4,7 @@
 
 ## Table of Contents
 
-- [Local Documentation](#local-documentation) — 45 markdown files, 548 KB
+- [Local Documentation](#local-documentation) — 45 markdown files, 455 KB
 - [When to Use CUDA Math API Documentation](#when-to-use-cuda-math-api-documentation) — Device intrinsics, narrow-precision types, casting
 - [Quick Search Examples](#quick-search-examples) — Fast intrinsics, FP8, half, bfloat16, SIMD
 - [Precision Hierarchy](#precision-hierarchy) — Standard vs intrinsic functions
@@ -20,10 +20,10 @@
 The documentation has been converted to markdown with:
 
 - ✅ All device function signatures and descriptions preserved
-- ✅ 45 files: 14 modules + 30 data structures (548 KB)
+- ✅ 45 files: 14 modules + 30 data structures (455 KB)
 - ✅ Full searchability with grep/ripgrep
 - ✅ Type layouts and bit-field definitions preserved
-- ✅ Navigation, duplicate TOC, and footer removed (22% size reduction)
+- ✅ Navigation, duplicate TOC, and footer removed (27% size reduction)
 
 **Note:** All functions are `__device__` unless noted. For `__host__ __device__` variants see Standard C math.
 
@@ -239,6 +239,6 @@ grep "^__device__.*unsigned int\|vadd\|vmax\|vsub" cuda-math-docs/modules/group_
 ## Version Information
 
 - **CUDA Math API Version**: 13.4
-- **Total Size**: 548 KB (22% reduction from 704K raw)
+- **Total Size**: 455 KB (27% reduction from 617K raw)
 - **Files**: 14 modules + 30 data structures + 1 index
 - **Source**: https://docs.nvidia.com/cuda/cuda-math-api/

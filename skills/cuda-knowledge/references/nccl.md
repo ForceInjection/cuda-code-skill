@@ -4,7 +4,7 @@
 
 ## Table of Contents
 
-- [Local Documentation](#local-documentation) — 61 markdown files, 876 KB
+- [Local Documentation](#local-documentation) — 61 markdown files, 753 KB
 - [When to Use NCCL Documentation](#when-to-use-nccl-documentation) — Collectives, P2P, multi-GPU, multi-node
 - [Quick Search Examples](#quick-search-examples) — AllReduce, comm creation, env vars, errors
 - [Key API Functions](#key-api-functions) — Communicators, collectives, P2P
@@ -21,7 +21,7 @@
 The documentation has been converted to markdown with:
 
 - ✅ All function signatures, parameters, and return values preserved
-- ✅ 61 files organized by topic (876 KB)
+- ✅ 61 files organized by topic (753 KB)
 - ✅ Full searchability with grep/ripgrep
 - ✅ Environment variable reference
 - ✅ Usage guide + API reference + troubleshooting sections

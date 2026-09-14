@@ -4,7 +4,7 @@
 
 ## Table of Contents
 
-- [Local Documentation](#local-documentation) — 505 markdown files, 6.8MB
+- [Local Documentation](#local-documentation) — 505 markdown files, 5.6MB
 - [When to Use PTX Documentation](#when-to-use-ptx-documentation) — Inspecting code, inline PTX, TensorCore ops
 - [Quick Search Examples](#quick-search-examples) — WGMMA fragments, TMA swizzling, specific instructions
 - [Documentation Structure](#documentation-structure) — Chapter organization

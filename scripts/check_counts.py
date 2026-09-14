@@ -1,14 +1,15 @@
 #!/usr/bin/env python3
 """Verify documented file counts match actual filesystem.
 
-File sizes are documented as `du -sh` (disk usage), which includes filesystem
-block overhead. This script compares counts exactly and sizes within tolerance.
+File sizes are documented as summed file bytes (deterministic on every
+platform). `du -sh` was rejected because its block-size accounting differs
+between filesystems — macOS and Linux CI disagreed on the same tree.
+Counts are compared exactly and sizes within tolerance.
 
 Usage: python3 scripts/check_counts.py
 """
 
 import re
-import subprocess
 import sys
 from pathlib import Path
 
@@ -38,9 +39,9 @@ GUIDE_DIR = {
 }
 
 SKILL_MD_CHECKS = [
-    ("PTX ISA", "ptx-docs", 505, "6.8MB"), ("CUDA Runtime API", "cuda-runtime-docs", 101, "1.2MB"),
-    ("CUDA Driver API", "cuda-driver-docs", 135, "2.0MB"), ("cuBLAS", "cublas-docs", 320, "2.9MB"),
-    ("CUDA Math API", "cuda-math-docs", 45, "548K"), ("NCCL", "nccl-docs", 61, "876K"),
+    ("PTX ISA", "ptx-docs", 505, "5.6MB"), ("CUDA Runtime API", "cuda-runtime-docs", 101, "892K"),
+    ("CUDA Driver API", "cuda-driver-docs", 135, "1.8MB"), ("cuBLAS", "cublas-docs", 320, "2.1MB"),
+    ("CUDA Math API", "cuda-math-docs", 45, "455K"), ("NCCL", "nccl-docs", 61, "753K"),
 ]
 
 
@@ -48,10 +49,15 @@ def count_md_files(d: Path) -> int:
     return len(list(d.rglob("*.md")))
 
 
-def du_size_str(d: Path) -> str:
-    """Return 'du -sh' style size string, e.g. '2.3M' or '528K'."""
-    result = subprocess.run(["du", "-sh", str(d)], capture_output=True, text=True)
-    return result.stdout.split()[0]  # e.g. "2.3M" or "528K"
+def byte_size_str(d: Path) -> str:
+    """Return deterministic size string from summed .md file bytes.
+
+    e.g. '5.6M' or '455K' — identical on macOS dev machines and Linux CI.
+    """
+    total = sum(f.stat().st_size for f in d.rglob("*.md"))
+    if total >= 1024 * 1024:
+        return f"{total / 1024 / 1024:.1f}M"
+    return f"{round(total / 1024)}K"
 
 
 def parse_size(s: str) -> float:
@@ -102,7 +108,7 @@ def main() -> int:
     print("\n=== cuda-knowledge/SKILL.md Counts ===")
     for api_name, dir_name, expected_files, expected_size in SKILL_MD_CHECKS:
         actual_files = count_md_files(REFS_DIR / dir_name)
-        actual_size = du_size_str(REFS_DIR / dir_name)
+        actual_size = byte_size_str(REFS_DIR / dir_name)
 
         if actual_files != expected_files:
             print(f"  ✗ {api_name}: {expected_files} documented, {actual_files} actual files")

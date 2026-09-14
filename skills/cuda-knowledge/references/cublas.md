@@ -4,7 +4,7 @@
 
 ## Table of Contents
 
-- [Local Documentation](#local-documentation) — 320 markdown files, 2.9MB
+- [Local Documentation](#local-documentation) — 320 markdown files, 2.1MB
 - [When to Use cuBLAS Documentation](#when-to-use-cublas-documentation) — GEMM, batched ops, cuBLASLt, FP8
 - [Quick Search Examples](#quick-search-examples) — GEMM, epilogues, compute types, FP8
 - [cuBLAS vs cuBLASLt vs cuBLASXt](#cublas-vs-cublaslt-vs-cublasxt) — Which API to use
@@ -21,7 +21,7 @@
 The documentation has been converted to markdown with:
 
 - ✅ All function signatures, parameters, and return values preserved
-- ✅ 320 files organized by chapter (2.9 MB)
+- ✅ 320 files organized by chapter (2.1 MB)
 - ✅ Full searchability with grep/ripgrep
 - ✅ Type, enum, and function names preserved (redundant URLs removed)
 - ✅ Detailed descriptions, notes, and caveats

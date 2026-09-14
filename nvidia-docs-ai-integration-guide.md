@@ -67,16 +67,16 @@
 
 ## 3. 覆盖了哪些文档
 
-转换后的文档覆盖 vLLM 开发最常用的 6 套参考资料，总计约 15 MB、1178 个文件（含搜索指南） ：
+转换后的文档覆盖 vLLM 开发最常用的 6 套参考资料，总计约 12 MB、1178 个文件（含搜索指南） ：
 
 | 文档集                | 文件数 | 大小   | 主要内容                                       |
 | --------------------- | ------ | ------ | ---------------------------------------------- |
-| PTX ISA 9.4           | 505    | 6.8 MB | 完整指令集，`wgmma`、`cp.async`、`mbarrier` 等 |
-| CUDA Runtime API 13.4 | 101    | 1.2 MB | 38 模块 + 62 数据结构                          |
-| CUDA Driver API 13.4  | 135    | 2.0 MB | 50 模块（含虚拟内存、 context 管理）           |
-| CUDA Math API 13.4    | 45     | 548 KB | `half` / `bfloat16` / FP8 内置函数，类型转换   |
-| cuBLAS 13.4           | 320    | 2.9 MB | GEMM、`cuBLASLt`、FP8 GEMM、epilogue 融合      |
-| NCCL                  | 61     | 876 KB | API + 使用指南 + 全量环境变量                  |
+| PTX ISA 9.4           | 505    | 5.6 MB | 完整指令集，`wgmma`、`cp.async`、`mbarrier` 等 |
+| CUDA Runtime API 13.4 | 101    | 892 KB | 38 模块 + 62 数据结构                          |
+| CUDA Driver API 13.4  | 135    | 1.8 MB | 50 模块（含虚拟内存、 context 管理）           |
+| CUDA Math API 13.4    | 45     | 455 KB | `half` / `bfloat16` / FP8 内置函数，类型转换   |
+| cuBLAS 13.4           | 320    | 2.1 MB | GEMM、`cuBLASLt`、FP8 GEMM、epilogue 融合      |
+| NCCL                  | 61     | 753 KB | API + 使用指南 + 全量环境变量                  |
 
 文档经过清洗：去掉重复 TOC、导航栏、冗余 URL、版权声明等噪音，**体积压缩 76-83%**，只保留你真正需要的内容。
 
